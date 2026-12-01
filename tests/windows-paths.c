@@ -7,10 +7,28 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#if defined(__CYGWIN__) && !defined(CHEZWEB_WINDOWS_PATHS)
+#include <sys/cygwin.h>
+#endif
 extern int file_path_posix(char *, int);
 static void is(const char *in, const char *out)
 {
  char buf[256];
+#if defined(__CYGWIN__) && !defined(CHEZWEB_WINDOWS_PATHS)
+ /* Native Cygwin decides drive mounts; the installer may use /c, while
+  * a build runner uses /cygdrive/c. Test against that machine's mounts. */
+ char native[256];
+ if ((in[0] && in[1] == ':') || in[0] == '\') {
+  if (cygwin_conv_path(CCP_WIN_A_TO_POSIX, in, native, sizeof native) == 0) {
+   size_t n = strlen(native), m = strlen(in);
+   if (m && (in[m-1] == '\' || in[m-1] == '/') && n && native[n-1] != '/') {
+    assert(n + 1 < sizeof native); native[n++] = '/'; native[n] = 0;
+   }
+   out = native;
+  }
+ }
+#endif
+
  snprintf(buf, sizeof buf, "%s", in);
  int changed = file_path_posix(buf, sizeof buf);
  if (strcmp(buf, out)) { fprintf(stderr, "FAIL %s -> %s, not %s\n", in, buf, out); assert(0); }
@@ -18,7 +36,7 @@ static void is(const char *in, const char *out)
 }
 int main(void)
 {
-#ifdef CHEZWEB_WINDOWS_PATHS
+#if defined(CHEZWEB_WINDOWS_PATHS) || defined(__CYGWIN__)
  is("C:\\Users\\pedro\\doc.md", "/c/Users/pedro/doc.md");
  is("c:/Users/pedro/doc.md", "/c/Users/pedro/doc.md");
  is("D:\\", "/d/");
