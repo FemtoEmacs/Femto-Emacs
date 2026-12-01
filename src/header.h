@@ -67,7 +67,9 @@
 #define ID_COLOR_TERM_REVERSE 33   /*   and reverse video */
 #define ID_COLOR_TERM_CURSOR 34    /*   the cursor, drawn by the editor */
 #define ID_COLOR_STRIKE    35      /* prose: ~~struck text~~ */
-#define ID_COLOR_TERM_POOL 36      /*   then faces made for the colour pairs */
+#define ID_COLOR_GRAMMAR   36      /* grammar.scm: a sentence RASP rejected */
+#define ID_COLOR_GRAMMAR_NODE 37   /*   and the words of a part of its tree */
+#define ID_COLOR_TERM_POOL 38      /* terminal.c: faces made for the colour pairs */
 #define ID_COLOR_LAST      127     /*   programs use (backgrounds, 256 colours) */
 extern void term_face(int id, long fg, long bg, int attr);   /* interface.c */
 
@@ -222,7 +224,6 @@ extern char lisp_query[];
 extern char *prog_name;         /* Name used to invoke editor. */
 extern keymap_t *key_map;       /* Command key mappings. */
 extern keymap_t keymap[];
-extern keymap_t idle_key;
 extern keymap_t *key_return;    /* Command key return */
 extern command_t commands[];
 
@@ -351,7 +352,6 @@ extern void editor_mouse_event(void);
 extern int mouse_button, mouse_col, mouse_row, mouse_release;
 extern int mark_active;
 extern int read_key_byte(void);
-extern int read_nonmouse_key_byte(void);
 extern void kmacro_start(void);
 extern void kmacro_end(void);
 extern void kmacro_call(void);
@@ -491,9 +491,6 @@ extern void associate_b2w(buffer_t *, window_t *);
 extern void disassociate_b(window_t *);
 extern void hijack_window(window_t *, buffer_t *);
 extern void restore_hijacked_window(window_t *);
-#ifdef __CYGWIN__
-extern int windows_path_to_posix(char *, size_t);
-#endif
 extern int getfilename(char *, char *, int);
 extern int getfilename_default(char *, char *, int);
 extern int getcommand(char *, int);
@@ -512,7 +509,6 @@ extern void match_paren_backwards(buffer_t *, char, char);
 extern void call_lisp(char *, char *, int);
 extern int call_lisp_event(char *, char *);
 extern int menu_hit(int row, int col);
-extern void clear_button_hover(void);
 extern void fe_set_completions(char *names);
 extern void menu_press(int row, int index);
 extern int call_lisp_highlight(buffer_t *, point_t, char_t *, int, char_t *);
@@ -561,3 +557,11 @@ extern void note_runtime_failure(void);
 extern unsigned long runtime_failure_serial(void);
 
 extern int chez_tester_clipboard_isolated(void);
+
+/* Windows integration retained across the 1.27 source merge. */
+extern keymap_t idle_key;
+extern int read_nonmouse_key_byte(void);
+extern void clear_button_hover(void);
+#ifdef __CYGWIN__
+extern int windows_path_to_posix(char *, size_t);
+#endif

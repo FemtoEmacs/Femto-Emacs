@@ -42,7 +42,7 @@ explained in [Building from sources](#building-from-sources).
 
 [Download Chezweb 1.26 for Windows x86-64 (Setup.exe)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.26/Chezweb-Windows-x86_64-Setup.exe)
 
-Built from the Chezweb 1.26 sources. [Release notes, checksums, and matching sources](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.26)
+Built from `429a1147e699` for Chezweb 1.26. [Release notes, checksums, and matching sources](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.26)
 
 Run the installer to add **Chezweb**, **Chezweb GUI**, and **Uninstall**
 to your Start menu. It installs for your account and bundles Cygwin and
@@ -769,3 +769,14 @@ The [native/browser interaction tests](demanding/interactions/fresh/natbrowser-i
 and [split-pane tests](demanding/interactions/fresh/vsplit.md) are human-run guides.
 Use `sh demanding/make-tests.sh` to prepare fresh test copies; this also
 backs up previous test files and installs the test backdoor configuration.
+
+## Link Grammar diagnostics
+
+With Link Grammar L-2.6, `C-x r` shows diagnostics in `*grammar*`:
+dictionary fallback/regex candidates, words omitted by the best partial
+parse, and a foldable **Connector links (chosen reading)** section. TAB or
+RET expands that section. Diagnostic lines start with a hyphen.
+Timeouts and parser failures are shown as **not checked**, and are not
+underlined as grammatical rejections. Existing RASP results remain supported.
+Run `make check-rules` in the separate linkgram project to test named grammar
+rules with and without their dictionary extensions.

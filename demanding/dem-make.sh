@@ -21,7 +21,8 @@ if [ "${1:-}" = clean ]; then
 	      dem-replace.txt dem-replace-line.txt dem-paragraph.txt dem-list.md \
 	      dem-list.org dem-headings.org dem-malformed.txt dem-unicode.txt \
 	      dem-clipboard.txt dem-huge.txt dem-backup.txt dem-backup-link.txt \
-	      dem-hard.txt dem-hard-twin.txt dem-autosave.txt dem-autosave-big.txt
+	      dem-hard.txt dem-hard-twin.txt dem-autosave.txt dem-autosave-big.txt \
+	      dem-grammar.md
 	echo "removed"
 	exit 0
 fi
@@ -170,6 +171,30 @@ made dem-hard.txt
 made dem-autosave.txt
 awk 'BEGIN { for (i = 0; i < 180000; i++) printf "line %06d of eleven megabytes, too large to be auto-saved..\n", i }' > dem-autosave-big.txt
 made dem-autosave-big.txt
+
+# the grammar checker (dem-grammar.gls): sentences with abbreviations, a
+# sentence across a line break, a list, a heading, a code block, and a
+# sentence ending in a colon, with what it announces in a list item
+cat > dem-grammar.md <<'GRAMMAR'
+# Grammar checker test
+
+The authors (Smith et al. 2020) used Fig. 2 to show it. These tools helps me
+write! Is it e.g. a good test? Yes.
+
+- A list item, with a sentence. And another one.
+- A second item.
+
+```
+int main(void) { return 0; }  /* code. Not prose. */
+```
+
+Dr. Costa wrote 3.14 in Table 3. Then he left.
+
+In 1976, when they won the Turing Award, they said in their acceptance lecture:
+
+- A physical symbol system has the necessary and sufficient means for general intelligent action.
+GRAMMAR
+made dem-grammar.md
 
 if [ "${1:-}" = huge ]; then
 	echo "  dem-huge.txt (1.28 GB): a minute or two"

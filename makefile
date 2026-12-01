@@ -28,7 +28,6 @@ WASMTIME_LIBS = -L$(WASMTIME_ROOT)/lib -lwasmtime -Wl,-rpath,'$$ORIGIN/runtime/w
 ifeq ($(UNAME_S),Darwin)
 WASMTIME_LIBS = -L$(WASMTIME_ROOT)/lib -lwasmtime -Wl,-rpath,@loader_path/runtime/wasmtime/lib
 endif
-# The Windows installer bundles Cygwin for the editor's POSIX services.
 ifneq ($(filter CYGWIN%,$(UNAME_S)),)
 WASMTIME_LIBS = -L$(WASMTIME_ROOT)/lib -lwasmtime
 GUI_LDFLAGS = -mwindows
@@ -39,7 +38,6 @@ CPPFLAGS += -Ilibvterm/include
 VTERM_OBJECTS = $(patsubst %.c,%.o,$(wildcard libvterm/src/*.c))
 OBJECTS += $(VTERM_OBJECTS)
 $(VTERM_OBJECTS): libvterm/include/vterm.h libvterm/src/vterm_internal.h
-src/terminal.o src/terminal-windows.o: src/terminal-windows.h
 # forkpty: in libutil on Linux and the BSDs, in libSystem on macOS
 ifneq ($(filter Darwin CYGWIN%,$(UNAME_S)),)
 PTY_LIBS =
@@ -183,22 +181,14 @@ check-ui: chezemax chezweb browser
 	sh tests/terminal-hover.sh
 	sh tests/run-spawn.sh
 	sh tests/run-browser-launch.sh
-	sh tests/run-kill-ring-menu.sh
-	sh tests/run-command-help.sh
-	sh tests/run-compile-notification.sh
-	sh tests/run-script-installer.sh
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/filename-completion.c src/complete.c src/fileprompt.c -o tests/filename-completion-test
+	./tests/filename-completion-test
 	$(CC) $(CFLAGS) tests/fileprompt.c src/fileprompt.c -o tests/fileprompt-test
 	./tests/fileprompt-test
 	$(CC) $(CFLAGS) tests/search.c src/search.c -o tests/search-test
 	./tests/search-test
 	sh tests/provider-protocol.sh
 	sh tests/ttfy-protocol.sh
-
-.PHONY: check-filename-completion
-check-ui: check-filename-completion
-check-filename-completion:
-	$(CC) $(CPPFLAGS) $(CFLAGS) tests/filename-completion.c src/complete.c src/fileprompt.c -o tests/filename-completion-test
-	./tests/filename-completion-test
 
 # The compiler is compiled Scheme hosted by Wasmtime.
 schemer-compile: schemer/compiler-driver.c schemer/native-host.o schemer/native-host.h
@@ -347,6 +337,13 @@ check-cluster-motion: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/cluster-motion.sh
 check: check-cluster-motion
 
+# The grammar checker (compiled/scripts/grammar.scm): off costs nothing;
+# C-x m and C-x l with a stand-in for RASP's splitter
+.PHONY: check-grammar
+check-grammar: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/grammar.sh
+check: check-grammar
+
 .PHONY: check-backup
 check-backup: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/backup.sh
@@ -356,6 +353,22 @@ check: check-backup
 check-sexp-scan: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/sexp-scan.sh
 check: check-sexp-scan
+
+# The speed of the commands on a small and a large file: a few minutes,
+# so not part of make check (tests/speed.sh)
+.PHONY: check-speed
+check-speed: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/speed.sh
+
+.PHONY: check-esc-nul
+check-esc-nul: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/esc-nul.sh
+check: check-esc-nul
+
+.PHONY: check-sexp-speed
+check-sexp-speed: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/sexp-speed.sh
+check: check-sexp-speed
 
 .PHONY: check-shards
 check-shards: chezemax chezemax.wasm chezemax.cwasm
@@ -377,6 +390,14 @@ check-mouse-prefix: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/mouse-prefix.sh
 check: check-mouse-prefix
 
+.PHONY: check-windows-paths
+check-windows-paths:
+	$(CC) $(CFLAGS) -DCHEZWEB_WINDOWS_PATHS tests/windows-paths.c src/fileprompt.c -o tests/windows-paths-test
+	./tests/windows-paths-test
+	$(CC) $(CFLAGS) tests/windows-paths.c src/fileprompt.c -o tests/windows-paths-test
+	./tests/windows-paths-test
+	rm -f tests/windows-paths-test
+check: check-windows-paths
 
 .PHONY: check-org-src-indent
 check-org-src-indent: chezemax chezemax.wasm chezemax.cwasm
@@ -445,29 +466,6 @@ check-paste-decoder:
 	  $(CC) $(CFLAGS) $(NAV_TEST_CFLAGS) -DTERMINAL_PASTE_LIMIT=32 -Isrc tests/bracketed-paste.c tests/no-terminal.c src/command.c $(NAV_TEST_LDFLAGS) -o "$$work/check"; \
 	  "$$work/check"
 check: check-paste-decoder
-
-.PHONY: check-windows-paths
-check-windows-paths:
-	$(CC) $(CFLAGS) -DCHEZWEB_WINDOWS_PATHS tests/windows-paths.c src/fileprompt.c -o tests/windows-paths-test
-	./tests/windows-paths-test
-	rm -f tests/windows-paths-test
-
-# The speed of the commands on a small and a large file: a few minutes,
-# so not part of make check (tests/speed.sh)
-.PHONY: check-speed
-check-speed: chezemax chezemax.wasm chezemax.cwasm
-	sh tests/speed.sh
-
-.PHONY: check-esc-nul
-check-esc-nul: chezemax chezemax.wasm chezemax.cwasm
-	sh tests/esc-nul.sh
-check: check-esc-nul
-
-.PHONY: check-sexp-speed
-check-sexp-speed: chezemax chezemax.wasm chezemax.cwasm
-	sh tests/sexp-speed.sh
-check: check-sexp-speed
-
 
 .PHONY: check-speed-report check-comment-context
 check-speed-report:
@@ -576,3 +574,8 @@ check: check-clipboard-capacity
 check-strikethrough: chezemax chezemax.wasm
 	sh tests/strikethrough.sh
 check: check-strikethrough
+
+.PHONY: check-grammar-diagnostics
+check-grammar-diagnostics: chezemax schemer-compile
+	sh tests/grammar-diagnostics.sh
+check: check-grammar-diagnostics

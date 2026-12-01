@@ -263,6 +263,11 @@ text in that language starts (0 for the whole buffer).  #f: none."
           (set! *tex-highlight-text* (bytevector-copy text))
           (set! *tex-highlight-colors* (bytevector-copy colors))))))
 
+;;; Faces painted over a buffer's own colours, by another script: #f, or a
+;;; procedure of BUFFER START TEXT COLORS (grammar.scm: the sentences RASP
+;;; rejected).  While it is #f the hook costs one test.
+(define *highlight-overlay* #f)
+
 ;;; For the C core's highlight hook: TEXT is a bytevector that starts at
 ;;; offset START of the buffer BUFFER, COLORS a bytevector to fill.
 (define highlight-buffer-text
@@ -280,4 +285,5 @@ text in that language starts (0 for the whole buffer).  #f: none."
                (if (eq? (language-highlighter lang) latex-highlight)
                    (highlight-tex-slice lang text colors)
                    (highlight-octets lang text (bytevector-length text) colors)))))
+       (when *highlight-overlay* (*highlight-overlay* buffer start text colors))
        #t))))

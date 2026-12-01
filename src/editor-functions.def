@@ -264,7 +264,7 @@ extern void fe_tester_history_stats(long a, long b, long c, long d, long e, long
  {"fe-gui-set-colors", wrap_fe_gui_set_colors},
  {"fe-gui-set-option", wrap_fe_gui_set_option},
 
-/* Windows editor commands retained through the Schemer-only migration. */
+/* Windows editor commands. */
 extern int fe_mouse_menu_hit(void);
 extern char *fe_file_prompt_default(char *question, char *initial);
 extern char *fe_install_script(char *name, int overwrite);

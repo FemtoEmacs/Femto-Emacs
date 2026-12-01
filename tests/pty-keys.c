@@ -45,7 +45,6 @@ static FILE *screen;
 static int master;
 static char observed[65536];
 static size_t observed_len;
-static long deadline;
 
 static long now_ms(void)
 {
@@ -60,7 +59,7 @@ static void drain(long ms)
 	long end = now_ms() + ms;
 	for (;;) {
 		long left = end - now_ms();
-		if (left <= 0) return;
+		if (left < 0) left = 0;
 		fd_set r;
 		FD_ZERO(&r);
 		FD_SET(master, &r);
@@ -80,13 +79,13 @@ static void drain(long ms)
 			memcpy(observed + observed_len, buf, (size_t) k);
 			observed_len += (size_t) k;
 			observed[observed_len] = 0;
-		} else if (n == 0 || errno != EINTR) {
+		} else if (left == 0 || (n < 0 && errno != EINTR)) {
 			return;
 		}
 	}
 }
 
-static int type_text(const char *s, int at_once)
+static void type_text(const char *s, int at_once)
 {
 	char out[4096];
 	size_t n = 0;
@@ -105,23 +104,17 @@ static int type_text(const char *s, int at_once)
 		size_t k = 0;
 		while (k < n) {
 			ssize_t w = write(master, out + k, n - k);
-			if (w <= 0) { if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR) return 0; if (now_ms() >= deadline) return 0; drain(10); continue; }
+			if (w <= 0) return;
 			k += (size_t) w;
 		}
 		drain(30);
-		return 1;
+		return;
 	}
 	/* one key at a time, as typed */
 	for (size_t k = 0; k < n; k++) {
-		while (write(master, out + k, 1) != 1) {
-			if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)
-				return 0;
-			if (now_ms() >= deadline) return 0;
-			drain(10);
-		}
+		if (write(master, out + k, 1) != 1) return;
 		drain(30);
 	}
-	return 1;
 }
 
 /* the bytes of PATH into the terminal; the program's output is read
@@ -184,41 +177,15 @@ int main(int argc, char **argv)
 		_exit(127);
 	}
 
-	int flags = fcntl(master, F_GETFL);
-	if (flags < 0 || fcntl(master, F_SETFL, flags | O_NONBLOCK) < 0) {
-		perror("nonblocking PTY master");
-		kill(pid, SIGKILL);
-		return 2;
-	}
-	deadline = now_ms() + timeout;
-	int trace = getenv("CHEZWEB_PTY_TRACE") != NULL;
-	int status = 0, child_done = 0;
+	long start = now_ms();
 	char line[4096];
 	while (fgets(line, sizeof line, script)) {
-		if (waitpid(pid, &status, WNOHANG) == pid) { child_done = 1; break; }
 		line[strcspn(line, "\n")] = '\0';
-		if (trace) fprintf(stderr, "PTY step: %s\n", line);
 		if (strncmp(line, "wait ", 5) == 0) drain(atol(line + 5));
-		else if (strncmp(line, "keys ", 5) == 0) {
-			if (!type_text(line + 5, 0)) {
-				/* A closed PTY can precede waitpid reporting the exit. */
-				for (int tries = 0; tries < 100; tries++) {
-					if (waitpid(pid, &status, WNOHANG) == pid) { child_done = 1; break; }
-					if (errno != EIO) break;
-					usleep(10000);
-				}
-				if (child_done) break;
-				fprintf(stderr, "Could not send keys: %s\n", line + 5);
-				kill(pid, SIGKILL);
-				waitpid(pid, NULL, 0);
-				fclose(script);
-				fclose(screen);
-				return 124;
-			}
-		}
-		else if (strncmp(line, "paste ", 6) == 0) (void) type_text(line + 6, 1);
+		else if (strncmp(line, "keys ", 5) == 0) type_text(line + 5, 0);
+		else if (strncmp(line, "paste ", 6) == 0) type_text(line + 6, 1);
 		else if (strncmp(line, "send-file ", 10) == 0) {
-			if (!send_file(line + 10, deadline)) {
+			if (!send_file(line + 10, start + timeout)) {
 				fprintf(stderr, "Timed out or failed: %s\n", line);
 				kill(pid, SIGKILL);
 				waitpid(pid, NULL, 0);
@@ -240,7 +207,7 @@ int main(int argc, char **argv)
 				struct stat st;
 				if (is_screen ? strstr(observed, target) != NULL :
 				    (stat(target, &st) == 0 && st.st_size > 0)) break;
-				if (now_ms() >= deadline) {
+				if (now_ms() - start > timeout) {
 					fprintf(stderr, "Timed out: %s\n", line);
 					kill(pid, SIGKILL);
 					waitpid(pid, NULL, 0);
@@ -255,10 +222,11 @@ int main(int argc, char **argv)
 	fclose(script);
 
 	/* the program should end by itself now */
-	while (!child_done) {
+	int status = 0;
+	for (;;) {
 		pid_t r = waitpid(pid, &status, WNOHANG);
 		if (r == pid) break;
-		if (now_ms() >= deadline) {
+		if (now_ms() - start > timeout) {
 			kill(pid, SIGKILL);
 			waitpid(pid, &status, 0);
 			drain(100);

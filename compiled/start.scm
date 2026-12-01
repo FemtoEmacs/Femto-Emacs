@@ -21,10 +21,8 @@
 ;;; (compiled-key!, editor.scm), then the scripts' EDITOR-EVENT
 (start-hook! hook-event
   (lambda (kind arg)
-    (sync-undo-recording)
-    ;; A key command might immediately replace the completion message.
-    ;; Deliver it at an idle boundary instead, outside prompts.
-    (when (and *compile-scripts-log* (string=? kind "idle")) (compile-scripts-check))
+    (when *compile-scripts-log* (compile-scripts-check))
+    (sync-undo-recording)               ; core.scm: before the event's command
     (cond ((string=? kind "init") (start-up) #t)
           (else (or (compiled-editor-event kind arg)
                     (editor-event kind arg))))))
@@ -46,6 +44,7 @@
 (start-hook! hook-change
   (lambda (id kind offset text)
     (record-change id kind offset text)
+    (when *after-change* (*after-change* id kind offset text))
     #t))
 
 ;;; Word wrap: a length below 0 asks whether FILE wraps

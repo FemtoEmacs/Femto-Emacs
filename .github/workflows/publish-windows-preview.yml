@@ -1,0 +1,113 @@
+name: Publish Windows preview
+
+on:
+  workflow_call:
+    inputs:
+      source_sha:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chezweb-windows-preview-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.run_id }}
+      SOURCE_SHA: ${{ inputs.source_sha }}
+      INSTALLER: Chezweb-Windows-x86_64-Setup.exe
+      SOURCES: Chezweb-Windows-corresponding-source.zip
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Chezweb-Windows-x86_64-test
+          path: installer
+      - uses: actions/download-artifact@v4
+        with:
+          name: Chezweb-Windows-corresponding-source
+          path: source
+      - name: Publish installer and matching source as a prerelease
+        run: |
+          set -euo pipefail
+          test "$SOURCE_SHA" = "$(gh api "repos/$GH_REPO/git/ref/heads/windows" --jq .object.sha)" || exit 0
+          (cd installer/build/windows && sha256sum -c SHA256SUMS)
+          mv "installer/build/windows/$INSTALLER" installer/
+          cp installer/build/windows/installed-packages.txt installer/
+          test "$(git get-tar-commit-id < <(gzip -dc source/Chezweb-source.tar.gz))" = "$SOURCE_SHA"
+          test -d source/cygwin-sources
+          version=$(tar -xOzf source/Chezweb-source.tar.gz src/header.h | sed -n 's/^#define VERSION.*Chezweb \([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')
+          test -n "$version"
+          echo "CHEZWEB_VERSION=$version" >> "$GITHUB_ENV"
+          (cd source && zip -q -0 -r "../installer/$SOURCES" .)
+          (cd installer && sha256sum "$INSTALLER" "$SOURCES" installed-packages.txt > RELEASE-SHA256SUMS)
+          tag="chezweb-windows-preview-$SOURCE_SHA"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --draft --prerelease --latest=false \
+              --target "$SOURCE_SHA" --title "Chezweb $version for Windows (${SOURCE_SHA:0:12})" \
+              --notes "Chezweb $version for Windows x86-64, built from $SOURCE_SHA. Build and editor checks passed. Installed terminal behavior can be checked manually in Wine. [Build run](https://github.com/$GH_REPO/actions/runs/$RUN_ID)."
+          fi
+          if [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then
+            gh release upload "$tag" "installer/$INSTALLER" "installer/$SOURCES" installer/installed-packages.txt installer/RELEASE-SHA256SUMS --clobber
+            gh release edit "$tag" --draft=false --prerelease --latest=false
+          fi
+          gh release view "$tag" --json isDraft,assets |
+            jq -e --arg installer "$INSTALLER" --arg sources "$SOURCES" '
+              (.isDraft | not) and
+              (([.assets[].name] | sort) == ([$installer, $sources, "installed-packages.txt", "RELEASE-SHA256SUMS"] | sort))
+            '
+          url="https://github.com/$GH_REPO/releases/download/$tag/$INSTALLER"
+          expected=$(sha256sum "installer/$INSTALLER" | cut -d' ' -f1)
+          actual=$(curl -q -fsSL --retry 3 --max-time 60 "$url" | sha256sum | cut -d' ' -f1)
+          test "$expected" = "$actual"
+          echo "PREVIEW_TAG=$tag" >> "$GITHUB_ENV"
+
+      - name: Point the master README to the published preview
+        if: env.PREVIEW_TAG != ''
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            test "$SOURCE_SHA" = "$(gh api "repos/$GH_REPO/git/ref/heads/windows" --jq .object.sha)" || exit 0
+            gh api "repos/$GH_REPO/contents/README.md?ref=master" > readme.json
+            jq -e --arg repo "$GH_REPO" --arg tag "$PREVIEW_TAG" \
+              --arg revision "${SOURCE_SHA:0:12}" --arg installer "$INSTALLER" --arg version "$CHEZWEB_VERSION" '
+              . as $readme
+              | (.content | gsub("\n"; "") | @base64d) as $old
+              | ($old | split("\n\n")) as $paragraphs
+              | [$paragraphs | to_entries[]
+                 | select(.value | test("^\\[Download (the Chezweb Windows x86-64 |Chezweb [0-9]+[.][0-9]+ for Windows x86-64 )"))
+                 | .key] as $matches
+              | (if ($matches | length) != 1
+                then error("Expected one Windows preview link in the README")
+                else $matches[0]
+                end) as $i
+              | if ($paragraphs[$i + 1] | test("^(Built from |Preview built from |This preview |The 11 November 2026 test build)"))
+                then .
+                else error("Expected the Windows preview description after the link")
+                end
+              | ("https://github.com/" + $repo + "/releases") as $base
+              | ($paragraphs
+                 | .[$i] = "[Download Chezweb \($version) for Windows x86-64 (Setup.exe)](\($base)/download/\($tag)/\($installer))"
+                 | .[$i + 1] = "Built from `\($revision)` for Chezweb \($version). [Release notes, checksums, and matching sources](\($base)/tag/\($tag))"
+                 | join("\n\n")) as $new
+              | if $new == $old then {changed: false}
+                else {changed: true, request: {
+                  branch: "master", sha: $readme.sha,
+                  message: "Update Windows preview download to \($revision)",
+                  content: ($new | @base64)}}
+                end
+            ' readme.json > result.json
+            if ! jq -e .changed result.json >/dev/null; then exit 0; fi
+            jq .request result.json > update.json
+            if gh api --method PUT "repos/$GH_REPO/contents/README.md" --input update.json --jq .commit.html_url; then
+              exit 0
+            fi
+          done
+          exit 1

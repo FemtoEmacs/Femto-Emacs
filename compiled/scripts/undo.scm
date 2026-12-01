@@ -155,6 +155,9 @@ typing or deleting; true if joined."
 (define (undo-fits? n)
   (or (not *undo-mode*) (not n) (<= n (max 0 *undo-limit*))))
 
+(define *after-change* #f)   ; #f, or a procedure of ID KIND POS TEXT, told of
+                              ; each change after undo (grammar.scm)
+
 (define (record-change id kind pos text)
   "The C core's report (src/undo.c): KIND is 105 #\\i (TEXT, a bytevector,
 inserted at POS), 100 #\\d (deleted), 114 #\\r (replaced wholesale:

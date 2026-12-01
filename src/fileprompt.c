@@ -88,3 +88,19 @@ int windows_path_to_posix(char *path, size_t size)
     return 1;
 }
 #endif
+
+/* Shared prompt API: report whether conversion changed the name. */
+int file_path_posix(char *path, int size)
+{
+#if defined(__CYGWIN__) || defined(CHEZWEB_WINDOWS_PATHS)
+ char before[PATH_MAX];
+ size_t n = strlen(path);
+ if (n >= sizeof before || n >= (size_t)size) return 0;
+ memcpy(before, path, n + 1);
+ if (!windows_path_to_posix(path, (size_t)size)) return 0;
+ return strcmp(before, path) != 0;
+#else
+ (void)path; (void)size;
+ return 0;
+#endif
+}

@@ -12,8 +12,9 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     # macOS Intel runners vary twofold: its tests took 34 to 39 minutes,
-    # then a slow one built in 8 minutes instead of 4 and passed 50
-    timeout-minutes: 75
+    # then a slow one built in 8 minutes instead of 4 and passed 50.
+    # Leave additional time for bounded Mac artifact-upload retries.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -50,6 +51,8 @@ jobs:
         run: brew install pkg-config sdl2 sdl2_ttf
       - name: Show detected configuration
         run: make show-config check-platform
+      - name: Check clipboard allocation and platform fixture
+        run: make check-clipboard-capacity
       - name: Build with the common makefile
         run: make -j2
       - name: Verify browser editor is included without a browser SDK
@@ -60,6 +63,11 @@ jobs:
           make check-browser-assets
       - name: Test editor, runtime, prompts and mocked assistants
         run: make check check-ui check-selfhost
+
+      - name: Package and upload the macOS app
+        if: runner.os == 'macOS' && github.event_name == 'push'
+        timeout-minutes: 20
+        uses: ./.github/actions/package-macos
 
   # The native Windows port is maintained on its own branch.
   windows:

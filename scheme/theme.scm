@@ -57,6 +57,10 @@
     (theme-face 'strong        (c 'foreground) 'default 'bold)
     (theme-face 'strike        (c 'foreground) 'default 'strike)
     (theme-face 'link          (c 'link) 'default 'underline)
+    ;; the grammar checker (grammar.scm): a sentence RASP rejected, and the
+    ;; words of the part of its tree under the cursor in *grammar*
+    (theme-face 'grammar       (c 'foreground) 'default 'underline)
+    (theme-face 'grammar-node  (c 'region-text) (c 'region))
     ;; the mode line menu: yellow (dark) or blue (light) buttons, lit when clicked
     (theme-face 'menu          (c 'cursor) (c 'selection) 'bold)
     (theme-face 'menu-pressed  (c 'background) (c 'cursor) 'bold)))
@@ -75,6 +79,8 @@
     (theme-face 'strong   'default 'default 'bold)
     (theme-face 'strike   'default 'default 'strike)
     (theme-face 'link     (if many 30 'cyan) 'default 'underline)
+    (theme-face 'grammar  'default 'default 'underline)
+    (if many (theme-face 'grammar-node 16 252) (theme-face 'grammar-node 'default 'default 'reverse))
     ;; the mode line menu: yellow on black, black on yellow when clicked
     (theme-face 'menu         (if many 226 'yellow) 'black 'bold)
     (theme-face 'menu-pressed 'black (if many 226 'yellow) 'bold)
