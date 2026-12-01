@@ -769,3 +769,14 @@ The [native/browser interaction tests](demanding/interactions/fresh/natbrowser-i
 and [split-pane tests](demanding/interactions/fresh/vsplit.md) are human-run guides.
 Use `sh demanding/make-tests.sh` to prepare fresh test copies; this also
 backs up previous test files and installs the test backdoor configuration.
+
+## Link Grammar diagnostics
+
+With Link Grammar L-2.6, `C-x r` shows diagnostics in `*grammar*`:
+dictionary fallback/regex candidates, words omitted by the best partial
+parse, and a foldable **Connector links (chosen reading)** section. TAB or
+RET expands that section. Diagnostic lines start with a hyphen.
+Timeouts and parser failures are shown as **not checked**, and are not
+underlined as grammatical rejections. Existing RASP results remain supported.
+Run `make check-rules` in the separate linkgram project to test named grammar
+rules with and without their dictionary extensions.

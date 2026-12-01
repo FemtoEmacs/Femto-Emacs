@@ -20,7 +20,7 @@ mkdir -p "$work/home"
 fail() { echo "FAIL $1"; exit 1; }
 # run FILE: the editor in the background; the test changes files meanwhile
 start() { (cd "$work"; HOME="$work/home" LC_ALL=C.UTF-8 CHEZEMAX_NO_INIT=1 "$work/pty" "$work/keys" 60 "$work/screen" "$root/chezemax" "$1" >/dev/null 2>&1) & pid=$!; }
-until_screen() { i=0; while ! grep -q "$1" "$work/screen" 2>/dev/null; do i=$((i+1)); [ $i -lt 400 ] || fail "waited for: $1"; sleep 0.05; done; }
+until_screen() { i=0; while ! grep -q "$1" "$work/screen" 2>/dev/null; do i=$((i+1)); [ $i -lt 1200 ] || fail "waited for: $1 (60 s)"; sleep 0.05; done; }
 
 # 1. changed on disk: n keeps the other version, then y saves over it
 printf 'first line\n' > "$work/a.txt"

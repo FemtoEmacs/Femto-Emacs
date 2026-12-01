@@ -333,6 +333,13 @@ check-cluster-motion: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/cluster-motion.sh
 check: check-cluster-motion
 
+# The grammar checker (compiled/scripts/grammar.scm): off costs nothing;
+# C-x m and C-x l with a stand-in for RASP's splitter
+.PHONY: check-grammar
+check-grammar: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/grammar.sh
+check: check-grammar
+
 .PHONY: check-backup
 check-backup: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/backup.sh
@@ -563,3 +570,8 @@ check: check-clipboard-capacity
 check-strikethrough: chezemax chezemax.wasm
 	sh tests/strikethrough.sh
 check: check-strikethrough
+
+.PHONY: check-grammar-diagnostics
+check-grammar-diagnostics: chezemax schemer-compile
+	sh tests/grammar-diagnostics.sh
+check: check-grammar-diagnostics

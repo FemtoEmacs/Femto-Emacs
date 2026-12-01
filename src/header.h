@@ -67,7 +67,9 @@
 #define ID_COLOR_TERM_REVERSE 33   /*   and reverse video */
 #define ID_COLOR_TERM_CURSOR 34    /*   the cursor, drawn by the editor */
 #define ID_COLOR_STRIKE    35      /* prose: ~~struck text~~ */
-#define ID_COLOR_TERM_POOL 36      /*   then faces made for the colour pairs */
+#define ID_COLOR_GRAMMAR   36      /* grammar.scm: a sentence RASP rejected */
+#define ID_COLOR_GRAMMAR_NODE 37   /*   and the words of a part of its tree */
+#define ID_COLOR_TERM_POOL 38      /* terminal.c: faces made for the colour pairs */
 #define ID_COLOR_LAST      127     /*   programs use (backgrounds, 256 colours) */
 extern void term_face(int id, long fg, long bg, int attr);   /* interface.c */
 

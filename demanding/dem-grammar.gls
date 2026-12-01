@@ -1,0 +1,149 @@
+dem-grammar.gls -- dem-grammar.md
+
+The grammar checker (29 November 2026): M-x toggle-grammar, C-x m
+(mark the sentence under the cursor), C-x l (record the sentences of
+the region as correct), and, from step 11, C-x g and C-x r (check the
+sentence under the cursor, or the region, with RASP's parser); from
+step 17, the underline on the sentences RASP rejected.  The file has sentences with
+abbreviations (et al., Fig. 2, e.g., Dr.), a sentence across a line
+break, a list, a heading, a code block, and a sentence ending in a
+colon whose list item comes after a blank line.  C-h, section "Grammar",
+explains the commands.
+
+Open:   chezweb dem-grammar.md
+
+1. C-x m                 Expect: "C-x m: the grammar checker is off;
+                         M-x toggle-grammar turns it on".  Off, nothing
+                         else happens.
+2. M-x toggle-grammar RET
+                         Expect: "Grammar checker on: C-x g checks a
+                         sentence, C-x r the region (C-h: Grammar)".
+                         If it says RASP is not built, run make in
+                         ~/csand/c2s-cover/sbcl-rasp; if it says RASP is
+                         not found, write the folder of sbcl-rasp in
+                         ~/.chezemax/rasp-folder.
+3. Put the cursor on "Fig." (line 3), then C-x m
+                         Expect: the whole sentence "The authors (Smith
+                         et al. 2020) used Fig. 2 to show it." shaded,
+                         the cursor at its start: neither "et al." nor
+                         "Fig." ended it.
+4. C-x l                 Expect: "Recorded 1 sentence as correct in
+                         ~/.chezemax/rasp-correct.scm".
+5. Put the cursor on "write!" (line 4), then C-x m
+                         Expect: "These tools helps me write!" shaded,
+                         across the line break.
+6. Put the cursor on "e.g.", then C-x m
+                         Expect: "Is it e.g. a good test?" shaded.
+7. Put the cursor on "another" (the first list item), then C-x m
+                         Expect: "And another one." shaded; then on
+                         "list", C-x m: "A list item, with a sentence."
+                         without the "- " of the list.
+8. Put the cursor on the heading (line 1), then C-x m
+                         Expect: "Sentence: Grammar checker test", the
+                         title shaded without its #: a heading is checked
+                         as a title.  Inside the code block (int main
+                         ...), C-x m says "C-x m: no sentence here (a
+                         blank line, a table or code)".
+9. Put the cursor on "Dr.", then C-x m
+                         Expect: "Dr. Costa wrote 3.14 in Table 3."
+                         shaded: not cut after "Dr." or "3."
+10. M-<, C-SPC, M->, then C-x l
+                         Expect: "The region has N sentences; record
+                         them all as correct? (y/n)".  Answer n:
+                         "Nothing recorded".
+Step 2: RASP's parser (C-x g, C-x r).  A check takes about a second.
+The results (*grammar*) open in the lower half of the window, below the
+text; q gives the window back.
+
+11. Put the cursor on "write!" (line 4), then C-x g
+                         Expect: the window split in two: the text
+                         above, the *grammar* buffer below, its first
+                         line the keys (q, C-c q or C-g: back to the
+                         text ...), and "1 sentence: 1 outside RASP's
+                         grammar, underlined; q: back".  The heading
+                         "* Sentence 1 - rejected", the sentence under
+                         it, then the parts RASP found: "** Part 1:
+                         :NP/det_n1:" with "These tools" under it, "**
+                         Part 2: :V1/v:" with "helps" ...: "helps" does
+                         not agree with "tools".  In the text above,
+                         "These tools helps me write!" is lit (the
+                         colours of a selected region): the cursor is
+                         on the sentence's heading.
+12. C-n until "** Part 1", then TAB
+                         Expect: in the text above, only "These tools"
+                         lit; on "** Part 2", only "helps".  TAB folds:
+                         "FOLDED", the part's lines hidden; TAB again
+                         shows them.  C-f, C-b, M-f and the arrows
+                         move; typing x says "*grammar* cannot be
+                         changed ...".
+13. C-n to the line "These tools helps me write!" (under the
+    heading of the sentence), C-a, C-SPC, C-e, M-w
+                         Expect: the line copied.  Then q: one window
+                         again, dem-grammar.md in it, *grammar* gone
+                         (C-x b TAB does not list it), and "These tools
+                         helps me write!" underlined in the text.  C-y
+                         here would insert the copy: do not, or C-/
+                         undoes it.
+14. Put the cursor on "e.g.", then C-x g
+                         Expect: "* Sentence 1 - question", "Is it e.g.
+                         a good test?" and "RASP accepts it; its most
+                         likely reading below." under it; then "**
+                         Clause: :S/sai-be1-r/---:" with "Is it e.g. a
+                         good test" under it, "*** verb "be" (is) -
+                         :VBZ:" with "Is", and so on, and "** Who does
+                         what".  The deepest headings come folded: TAB
+                         opens them.  On a line under "** Who does
+                         what", such as - subject of "be": "it", the two
+                         words light up in the text.  C-SPC, then C-g:
+                         "Unselected"; C-g again goes back.
+15. M-<, C-SPC, M->, then C-x r
+                         Expect: "11 sentences: 1 outside RASP's
+                         grammar, underlined, 3 noun phrases; q: back".
+                         Rejected: "These tools helps me write!".  Noun
+                         phrases: the three of the list (A list item,
+                         with a sentence. / And another one. / A second
+                         item.), which are no sentences but well-formed
+                         phrases.  The title is checked; the code is
+                         left out; the sentence ending in a colon (In
+                         1976 ...) comes with its list item, as one
+                         sentence.  C-n through *grammar*: the lit words
+                         follow, and the text above scrolls to them.
+                         C-c q goes back.
+16. Put the cursor on "In 1976" (the last paragraph), then C-x g
+                         Expect: "1 sentence: RASP accepts them all; q:
+                         back", and "* Sentence 1 - statement" with "In
+                         1976, ... acceptance lecture: A physical symbol
+                         system has ... action." under it: the colon, the
+                         blank line and the "- " of the list item joined.
+                         In the text above, the whole of it is lit, from
+                         "In 1976" to "action.".  q goes back.
+
+Step 3: the underline (29 November 2026).  This file is made again by
+dem-make.sh: the changes below are not kept.
+
+17. Look at line 3        Expect: "These tools helps me write!" still
+                         underlined (steps 11 and 15), across the line
+                         break; nothing else underlined.
+18. Put the cursor at the start of line 3 ("The authors"), type XY
+                         Expect: the underline stays on "These tools
+                         helps me write!": text typed before a sentence
+                         moves its underline.  C-/ removes XY.
+19. Put the cursor on "helps", type s ("helpss")
+                         Expect: the underline gone: a changed sentence
+                         loses it.  C-/ removes the s; the underline
+                         does not come back (C-x g puts it back).
+20. Put the cursor on "write!", then C-x g, q
+                         Expect: underlined again.  Then C-x m, C-x l:
+                         "Recorded 1 sentence as correct ...", and the
+                         underline gone: a sentence recorded as correct
+                         is no longer marked.  (C-x l adds it to
+                         ~/.chezemax/rasp-correct.scm: step 21 shows it.)
+21. C-x C-f ~/.chezemax/rasp-correct.scm RET
+                         Expect: the sentences of steps 4 and 20, as
+                         (sentence "The authors ..." (file "...")
+                         (date "...") (rasp not-checked)).  C-x k RET.
+22. C-x g on "write!", q, then M-x toggle-grammar RET
+                         Expect: "Grammar checker off", and the
+                         underline gone; C-x g says again how to turn
+                         it on.
+23. C-x k RET.

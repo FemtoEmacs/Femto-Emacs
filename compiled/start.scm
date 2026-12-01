@@ -44,6 +44,7 @@
 (start-hook! hook-change
   (lambda (id kind offset text)
     (record-change id kind offset text)
+    (when *after-change* (*after-change* id kind offset text))
     #t))
 
 ;;; Word wrap: a length below 0 asks whether FILE wraps

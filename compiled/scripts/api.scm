@@ -168,7 +168,8 @@ GET-KEY-NAME and GET-KEY-BINDING then describe."
   '((symbol . 1) (modeline . 2) (brace . 3) (keyword . 4) (alpha . 5)
     (digits . 6) (comment . 7) (block-comment . 8) (string . 9)
     (region . 10) (heading . 11) (emphasis . 12) (strong . 13) (link . 14)
-    (menu . 15) (menu-pressed . 16) (strike . 35)))
+    (menu . 15) (menu-pressed . 16) (strike . 35)
+    (grammar . 36) (grammar-node . 37)))
 
 (define *basic-colors*
   '((default . -1) (black . 0) (red . 1) (green . 2) (yellow . 3)
