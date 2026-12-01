@@ -1,32 +1,37 @@
 /-
 utf8-cursor.lean: where the cursor may be in UTF-8 text.
 
-A byte offset is a character boundary when it is the end of the text or the
-byte there is not a continuation byte (80 to BF). The specification: in
-well-formed UTF-8, C-f, C-b, C-n, C-p (and the mouse, which ends in
-`lncolumn`), typing, overwriting, C-d and backspace leave point on a
-boundary, folds included, and the display, which runs between keys, never
-sees half of a character (`cursor_on_boundary`).
+A byte offset is a character boundary when it is the end of the text
+or the byte there is not a continuation byte (80 to BF). The
+specification: in well-formed UTF-8, C-f, C-b, C-n, C-p (and the
+mouse, which ends in `lncolumn`), typing, overwriting, C-d and
+backspace leave point on a boundary, folds included, and the display,
+which runs between keys, never sees half of a character
+(`cursor_on_boundary`).
 
 The model follows the C functions it names: `utf8_size` (`size`),
-`prev_utf8_char_size` (`prevSize`), `right` and `left` (the primitives),
-`forward_character` and `backward_character` (C-f and C-b, which take a
-letter and its combining accents together; `accent_at`, left open as `acc`),
-`lnstart`,
-`lncolumn`, `upup`, `dndn`, `insert`, `delete`, `backsp` (command.c, display.c), the
-folds of fold.c and the key reader of key.c. What the screen decides (row
-wraps, widths, the goal column) is left open in `Geometry`: the theorems hold
-for every choice. The C code itself is not proved; this states what it must do.
+`prev_utf8_char_size` (`prevSize`), `right` and `left` (the
+primitives), `forward_character` and `backward_character` (C-f and
+C-b, which take a letter and its combining accents together;
+`accent_at`, left open as `acc`), `lnstart`, `lncolumn`, `upup`,
+`dndn`, `insert`, `delete`, `backsp` (command.c, display.c), the folds
+of fold.c and the key reader of key.c. What the screen decides (row
+wraps, widths, the goal column) is left open in `Geometry`: the
+theorems hold for every choice. The C code itself is not proved; this
+states what it must do.
 
 Two requirements of the specification, which the C code did not meet:
-- `readKey`: a byte that is not a complete character (a continuation byte
-  alone, a lead byte without its continuation bytes, any other byte from 80
-  up) is typed as U+FFFD. Before 18 November 2026, key.c and `insert`
-  inserted it as it was, and the examples at the end show C-b and C-f
-  stopping inside a character afterwards.
+
+- `readKey`: a byte that is not a complete character (a continuation
+  byte alone, a lead byte without its continuation bytes, any other
+  byte from 80 up) is typed as U+FFFD. Before 18 November 2026, key.c
+  and `insert` inserted it as it was, and the examples at the end show
+  C-b and C-f stopping inside a character afterwards.
+
 - `Cmd.fold`: a fold hides whole characters and starts on a boundary.
   Org's folds, from newline to newline, do (`newline_fold`); before 18
   November 2026, `fe_fold` checked only a < b < size.
+
 Both are now in the C code (`insert` in command.c, `fe_fold` in fold.c);
 M-x toggle-utf8-fix turns them off, to see the old behaviour.
 
@@ -36,58 +41,61 @@ How the model found the two bugs
 Nobody reported them, and no test had shown them. They came out of the
 proofs, in this way.
 
-A Lean theorem has hypotheses: what must be true before it can be proved.
-When a programmer writes a theorem about a model of a C function and the
-proof will not go through, there are two possibilities: either the proof
-was not found, or the statement is false without an additional hypothesis.
-Lean shows the goals it cannot close, which are the facts still missing,
-and it accepts no fact that is neither proved nor stated as a hypothesis.
-So each proof ends with a precise list of what the C function needs from
-its caller.
+A Lean theorem has hypotheses: what must be true before it can be
+proved. When a programmer writes a theorem about a model of a C
+function and the proof will not go through, there are two
+possibilities: either the proof was not found, or the statement is
+false without an additional hypothesis. Lean shows the goals it cannot
+close, which are the facts still missing, and it accepts no fact that
+is neither proved nor stated as a hypothesis. So each proof ends with
+a precise list of what the C function needs from its caller.
 
-1. Typing. The theorem `insert_wf` says: inserting bytes at a boundary of
-   well-formed text gives well-formed text. It is false for arbitrary bytes:
-   inserting the single byte 80 after "a" gives "a" followed by a
-   continuation byte that belongs to no character. The proof needs the
-   hypothesis `ValidChar c`: the inserted bytes are one complete character.
-   Then the question becomes: does the C code guarantee `ValidChar` for
-   every key it inserts? To answer, the programmer modelled the key reader
-   of key.c, as it was, in `readKeyC`, and looked at what it can return.
-   It returns `[0x80]` for a lone continuation byte and `[0xE2]` for E2
-   not followed by its two continuation bytes: neither is a `ValidChar`.
-   So the final theorem, `cursor_on_boundary`, could not be proved for the
-   editor as it was. The examples at the end of this file make the consequence
-   concrete: Lean computes the text after the insertion and finds that C-b,
-   or C-f, lands on a byte that is not a boundary. Those two examples are
-   checked by `decide`, that is, by running the model, so they are facts about
-   the model, and they correspond line by line to command.c (`left`, `right`)
-   and key.c.
+1. Typing. The theorem `insert_wf` says: inserting bytes at a boundary
+   of well-formed text gives well-formed text. It is false for
+   arbitrary bytes: inserting the single byte 80 after "a" gives "a"
+   followed by a continuation byte that belongs to no character. The
+   proof needs the hypothesis `ValidChar c`: the inserted bytes are
+   one complete character. Then the question becomes: does the C code
+   guarantee `ValidChar` for every key it inserts? To answer, the
+   programmer modelled the key reader of key.c, as it was, in
+   `readKeyC`, and looked at what it can return. It returns `[0x80]`
+   for a lone continuation byte and `[0xE2]` for E2 not followed by
+   its two continuation bytes: neither is a `ValidChar`. So the final
+   theorem, `cursor_on_boundary`, could not be proved for the editor
+   as it was. The examples at the end of this file make the
+   consequence concrete: Lean computes the text after the insertion
+   and finds that C-b, or C-f, lands on a byte that is not a boundary.
+   Those two examples are checked by `decide`, that is, by running the
+   model, so they are facts about the model, and they correspond line
+   by line to command.c (`left`, `right`) and key.c.
 
-   The repair has to establish the missing hypothesis. `readKey` is the
-   reader the specification asks for (stray bytes become U+FFFD), and
-   `readKey_valid` proves that every key it delivers is a `ValidChar`. With
-   it, every step of `cursor_on_boundary` goes through. The C code was then
-   changed to do what `readKey` does (`complete_char` in command.c).
+   The repair has to establish the missing hypothesis. `readKey` is
+   the reader the specification asks for (stray bytes become U+FFFD),
+   and `readKey_valid` proves that every key it delivers is a
+   `ValidChar`. With it, every step of `cursor_on_boundary` goes
+   through. The C code was then changed to do what `readKey` does
+   (`complete_char` in command.c).
 
 2. Folds. `skipFwd_boundary` says: skipping over folded text from a
-   boundary lands on a boundary. Its proof needs every fold to end just
-   before a boundary (`FoldOK`): C-f jumps to the byte after the fold. The
-   C function that creates folds, `fe_fold`, checked only that the range was
-   inside the text, so nothing established `FoldOK`. Org's folds always
-   satisfy it (`newline_fold`), which is why no user saw the gap; a script
-   could have folded from the middle of a character. While writing the C
-   check, a test of it (`fe-fold 2 3` over "é") showed one more case: a fold
-   whose ends are boundaries but which hides only the second byte of "é".
-   So `FoldOK` also requires the first hidden byte to be a boundary (`ba1`),
-   and the proofs were redone with it.
+   boundary lands on a boundary. Its proof needs every fold to end
+   just before a boundary (`FoldOK`): C-f jumps to the byte after the
+   fold. The C function that creates folds, `fe_fold`, checked only
+   that the range was inside the text, so nothing established
+   `FoldOK`. Org's folds always satisfy it (`newline_fold`), which is
+   why no user saw the gap; a script could have folded from the middle
+   of a character. While writing the C check, a test of it (`fe-fold 2
+   3` over "é") showed one more case: a fold whose ends are boundaries
+   but which hides only the second byte of "é". So `FoldOK` also
+   requires the first hidden byte to be a boundary (`ba1`), and the
+   proofs were redone with it.
 
-In both cases the bug is a hypothesis that a proof needs and that the C
-code did not provide. This is the use of the model: the proof forces every
-assumption about the inputs to be written down, and each written assumption
-can be checked against the C code.
+In both cases the bug is a hypothesis that a proof needs and that the
+C code did not provide. This is the use of the model: the proof forces
+every assumption about the inputs to be written down, and each written
+assumption can be checked against the C code.
 
-Check: lean utf8-cursor.lean (core Lean 4.30.0, no Mathlib); make utf8-audit
-lists the axioms.
+Check: lean utf8-cursor.lean (core Lean 4.30.0, no Mathlib); make
+utf8-audit lists the axioms.
 -/
 
 namespace Utf8Cursor
