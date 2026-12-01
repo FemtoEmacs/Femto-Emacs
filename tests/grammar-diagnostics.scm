@@ -30,6 +30,12 @@
    ("timeout is not rejected" (string=? (grammar-sentence-kind '("A" "sentence" ".") 0 (caddr *diag-sentences*)) "not checked"))
    ("timeout explanation" (string-contains? (grammar-sentence-org 3 (caddr *diag-sentences*)) "- Search reached its time limit."))
    ("timeout not declared ungrammatical" (not (string-contains? (grammar-sentence-org 3 (caddr *diag-sentences*)) "could not join")))
+   ("sentence heading and introduction ranges"
+    (let* ((s (car *diag-sentences*))
+           (text (string->utf8 "The cats ran."))
+           (ranges (cdr (grammar-lines (list s) (grammar-align text 0 (list s))))))
+      (and (equal? (vector-ref ranges 0) '())
+           (equal? (vector-ref ranges 1) '((0 . 13))))))
    ("noun-phrase range independent of rows"
     (let* ((s (car *diag-sentences*))
            (text (string->utf8 "The cats ran."))
