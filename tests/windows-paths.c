@@ -18,10 +18,10 @@ static void is(const char *in, const char *out)
  /* Native Cygwin decides drive mounts; the installer may use /c, while
   * a build runner uses /cygdrive/c. Test against that machine's mounts. */
  char native[256];
- if ((in[0] && in[1] == ':') || in[0] == '\') {
+ if ((in[0] && in[1] == ':') || in[0] == '\\') {
   if (cygwin_conv_path(CCP_WIN_A_TO_POSIX, in, native, sizeof native) == 0) {
    size_t n = strlen(native), m = strlen(in);
-   if (m && (in[m-1] == '\' || in[m-1] == '/') && n && native[n-1] != '/') {
+   if (m && (in[m-1] == '\\' || in[m-1] == '/') && n && native[n-1] != '/') {
     assert(n + 1 < sizeof native); native[n++] = '/'; native[n] = 0;
    }
    out = native;
