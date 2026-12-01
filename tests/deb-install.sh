@@ -11,7 +11,12 @@ deb=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 here=$(cd "$(dirname "$0")" && pwd)
 fail() { echo "FAIL $1"; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
+# The clean images may lack CA files; CI mounts the runner's trusted
+# certificates. Use HTTPS because some runners cannot reach port 80.
+find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
+ -exec sed -i 's|http://|https://|g' {} +
+apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=30 \
+ -o APT::Update::Error-Mode=any update -qq
 apt-get install -y -q "$deb" > /tmp/deb-install.log 2>&1 || { tail -30 /tmp/deb-install.log; fail 'apt could not install the package'; }
 grep -q 'making the machine code' /tmp/deb-install.log || fail 'postinst did not run'
 [ -s /opt/chezweb/chezemax.cwasm ] && [ -s /opt/chezweb/schemer/compiler.cwasm ] || fail 'postinst made no machine code'
