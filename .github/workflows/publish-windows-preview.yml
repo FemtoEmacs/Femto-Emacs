@@ -76,6 +76,11 @@ jobs:
           for attempt in 1 2 3; do
             test "$SOURCE_SHA" = "$(gh api "repos/$GH_REPO/git/ref/heads/windows" --jq .object.sha)" || exit 0
             gh api "repos/$GH_REPO/contents/README.md?ref=master" > readme.json
+            jq -r '.content | gsub("\n"; "") | @base64d' readme.json > readme.txt
+            if grep -qF "Chezweb $CHEZWEB_VERSION for Windows." readme.txt; then
+              echo 'README names a regular release; keeping its versioned download link.'
+              exit 0
+            fi
             jq -e --arg repo "$GH_REPO" --arg tag "$PREVIEW_TAG" \
               --arg revision "${SOURCE_SHA:0:12}" --arg installer "$INSTALLER" --arg version "$CHEZWEB_VERSION" '
               . as $readme
