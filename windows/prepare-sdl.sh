@@ -5,7 +5,17 @@ cd "$(dirname "$0")/.."
 mkdir -p build/windows/sdl
 fetch() {
  local name=$1 url=$2 hash=$3
- curl -fL "$url" -o "build/windows/sdl/$name"
+ local attempt request_url=$url downloaded=0
+ for attempt in 1 2 3; do
+  if curl -fL --connect-timeout 30 --max-time 180 "$request_url" -o "build/windows/sdl/$name.tmp"; then
+   mv "build/windows/sdl/$name.tmp" "build/windows/sdl/$name"
+   downloaded=1
+   break
+  fi
+  # Refresh GitHub's redirect if a cached signed download URL expired.
+  request_url="$url?chezweb-fetch=$(date +%s)-$attempt"
+ done
+ [ "$downloaded" = 1 ] || return 1
  printf '%s  %s\n' "$hash" "build/windows/sdl/$name" | sha256sum -c -
  tar -xf "build/windows/sdl/$name" -C build/windows/sdl
 }
