@@ -176,6 +176,11 @@ app: chezweb-gui irene-dixe chezemax.wasm chezemax.cwasm browser
 deb: chezweb chezweb-gui irene-dixe chezweb-server schemer-compile chezemax.wasm chezemax.cwasm browser
 	sh tools/make-deb.sh
 
+.PHONY: check-filename-completion
+check-filename-completion:
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/filename-completion.c src/complete.c src/fileprompt.c -o tests/filename-completion-test
+	./tests/filename-completion-test
+
 .PHONY: check-ui
 check-ui: chezemax chezweb browser
 	sh tests/terminal-hover.sh
