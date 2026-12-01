@@ -24,7 +24,7 @@ recorded() { sed -n 's/^(sentence \("[^"]*"\).*/\1/p' "$1/.chezemax/rasp-correct
 session() {
 	(cd "$work"; HOME="$1" CHEZEMAX_NO_INIT=1 LC_ALL=C.UTF-8 "$work/pty" "$2" 60 "$2.screen" "$root/chezemax" "$3") > /dev/null 2>&1 || true
 }
-screen_has() { sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g; s/\x1b(B//g' "$1" | grep -aq "$2"; }
+screen_has() { sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g; s/\x1b(B//g' "$1" | grep -aq -- "$2"; }
 
 printf 'The authors (Smith et al. 2020) used Fig. 2 to show it. These tools helps me\nwrite! Is it true? Yes.\n\n- A list item, with a sentence. And another.\n' > "$work/text.md"
 
@@ -258,7 +258,7 @@ keys \e>^B^B^BZ
 wait 200
 keys \e:(list 'EDITED *grammar-marks* (if *highlight-overlay* 'PAINTING 'IDLE))\r
 await-screen (EDITED
-keys \e:(let* ((t (bytevector-copy (buffer-bytes 0 (buffer-size)) 2 56)) (r (grammar-run-rasp (grammar-check-prose t))) (l (cdr (grammar-lines r (grammar-align t 0 r))))) (list 'LINES (vector-ref l 1) (vector-ref l 6) (vector-ref l 0)))\r
+keys \e:(let* ((t (bytevector-copy (buffer-bytes 0 (buffer-size)) 2 56)) (r (grammar-run-rasp (grammar-check-prose t))) (l (cdr (grammar-lines r (grammar-align t 0 r))))) (list 'LINES (vector-ref l 1) (if (member '((0 . 11)) (vector->list l)) '((0 . 11)) #f) (vector-ref l 0)))\r
 await-screen (LINES
 keys ^X^C
 keys n
