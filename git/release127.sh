@@ -15,7 +15,7 @@ gh run download "$windows_run" -R "$repo" -n Chezweb-Windows-x86_64-test -D "$st
 gh run download "$windows_run" -R "$repo" -n Chezweb-Windows-corresponding-source -D "$stage/windows-source"
 mkdir "$stage/release"
 for arch in amd64 arm64; do
- package=$(find "$stage/$arch" -name "chezweb_1.27-*_${arch}.deb" -print -quit)
+ package=$(find "$stage/$arch" -name "chezweb_1.27+*_${arch}.deb" -print -quit)
  [ -n "$package" ] || { echo "Missing 1.27 $arch package"; exit 1; }
  cp "$package" "$stage/release/chezweb_$arch.deb"
 done
@@ -38,7 +38,11 @@ Chezweb 1.27 introduces optional Link Grammar checking in the editor.
 - C-x l records correct sentences for grammar development.
 - Diagnostic lines use concise hyphen-prefixed wording.
 
-Installers: Windows x86-64, Linux AMD64 (Intel/AMD), and Linux ARM64 — all version 1.27.
+Installers:
+- [Chezweb 1.27 for Windows x86-64](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.27/Chezweb-Windows-x86_64-Setup.exe)
+- [Chezweb 1.27 for Linux AMD64 (Intel/AMD)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.27/chezweb_amd64.deb)
+- [Chezweb 1.27 for Linux ARM64](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.27/chezweb_arm64.deb)
+
 The source archives build on macOS Apple Silicon and Intel with make.
 
 Common sources: $source_sha. Windows sources: $windows_sha.

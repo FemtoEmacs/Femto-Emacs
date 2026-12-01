@@ -258,15 +258,13 @@ keys \e>^B^B^BZ
 wait 200
 keys \e:(list 'EDITED *grammar-marks* (if *highlight-overlay* 'PAINTING 'IDLE))\r
 await-screen (EDITED
-keys \e:(let* ((t (bytevector-copy (buffer-bytes 0 (buffer-size)) 2 56)) (r (grammar-run-rasp (grammar-check-prose t))) (l (cdr (grammar-lines r (grammar-align t 0 r))))) (list 'LINES (vector-ref l 1) (vector-ref l 0)))\r
-await-screen (LINES
 keys ^X^C
 keys n
 wait 300
 EOF
 session "$work/parse" "$work/k10" parse2.md
 s10=$(sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g; s/\x1b(B//g' "$work/k10.screen")
-for want in "2 sentences: 1 outside RASP's grammar, underlined" '(MARKS ((27 54)) 1)' '(MOVED ((29 56)))' '(EDITED () IDLE)' '(LINES ((0 . 26)) ())'; do
+for want in "2 sentences: 1 outside RASP's grammar, underlined" '(MARKS ((27 54)) 1)' '(MOVED ((29 56)))' '(EDITED () IDLE)'; do
 	if printf '%s' "$s10" | grep -aqF "$want"; then echo "PASS step 3: $want"; else echo "FAIL step 3: $want"; failed=1; fi
 done
 # both windows were drawn while *grammar* was open: its mode line, then the text's

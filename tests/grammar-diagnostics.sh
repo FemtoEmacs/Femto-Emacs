@@ -10,9 +10,9 @@ sh tools/build-program.sh "$work/diagnostics.wasm" compiled/bridge.scm compiled/
 CHEZEMAX_REPORT="$work/report" CHEZEMAX_PROGRAM="$work/diagnostics.wasm" CHEZEMAX_NO_INIT=1 \
  ./chezemax --test event key "C-c 9" > "$work/out" 2>&1 || { cat "$work/out"; exit 1; }
 cat "$work/report"
-expected=14
+expected=15
 if [ -z "${LINKGRAM_PROGRAM:-}" ]; then
- expected=13
+ expected=14
  grep -q '^"actual Link Grammar protocol" skipped$' "$work/report"
  echo 'SKIP actual parser connection: set LINKGRAM_PROGRAM to build/linkgram-rasp to test it'
 fi
