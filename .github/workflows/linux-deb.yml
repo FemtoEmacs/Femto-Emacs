@@ -47,7 +47,7 @@ jobs:
           deb=$(ls build/deb/*.deb)
           for image in ubuntu:22.04 ubuntu:24.04 debian:12; do
             echo "== $image"
-            docker run --rm -v "$PWD:/src:ro" "$image" sh /src/tests/deb-install.sh "/src/$deb"
+            docker run --rm -v "$PWD:/src:ro" -v /etc/ssl/certs/ca-certificates.crt:/tmp/chezweb-ca.crt:ro "$image" sh /src/tests/deb-install.sh "/src/$deb"
           done
       - uses: actions/upload-artifact@v4
         with:
