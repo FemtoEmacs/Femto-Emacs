@@ -18,8 +18,10 @@ if [ -f /tmp/chezweb-ca.crt ]; then
  cp /tmp/chezweb-ca.crt /etc/ssl/certs/ca-certificates.crt
 fi
 find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
- -exec sed -i 's|http://|https://|g' {} +
-apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=30 \
+ -exec sed -i -e 's|http://|https://|g' \
+ -e 's|https://archive.ubuntu.com/ubuntu|https://azure.archive.ubuntu.com/ubuntu|g' \
+ -e 's|https://security.ubuntu.com/ubuntu|https://azure.archive.ubuntu.com/ubuntu|g' {} +
+apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=15 \
  -o APT::Update::Error-Mode=any update -qq
 apt-get install -y -q "$deb" > /tmp/deb-install.log 2>&1 || { tail -30 /tmp/deb-install.log; fail 'apt could not install the package'; }
 grep -q 'making the machine code' /tmp/deb-install.log || fail 'postinst did not run'
