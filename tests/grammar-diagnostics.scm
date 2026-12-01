@@ -30,6 +30,11 @@
    ("timeout is not rejected" (string=? (grammar-sentence-kind '("A" "sentence" ".") 0 (caddr *diag-sentences*)) "not checked"))
    ("timeout explanation" (string-contains? (grammar-sentence-org 3 (caddr *diag-sentences*)) "- Search reached its time limit."))
    ("timeout not declared ungrammatical" (not (string-contains? (grammar-sentence-org 3 (caddr *diag-sentences*)) "could not join")))
+   ("noun-phrase range independent of rows"
+    (let* ((s (car *diag-sentences*))
+           (text (string->utf8 "The cats ran."))
+           (ranges (cdr (grammar-lines (list s) (grammar-align text 0 (list s))))))
+      (and (member '((0 . 8)) (vector->list ranges)) #t)))
    ("actual Link Grammar protocol"
     (let ((program (getenv "LINKGRAM_PROGRAM")))
       (if (or (not program) (string=? program "")) 'skipped
