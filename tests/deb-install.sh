@@ -12,7 +12,11 @@ here=$(cd "$(dirname "$0")" && pwd)
 fail() { echo "FAIL $1"; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 # The clean images may lack CA files; CI mounts the runner's trusted
-# certificates. Use HTTPS because some runners cannot reach port 80.
+# certificate bundle, copied into the disposable container. Use HTTPS because some runners cannot reach port 80.
+if [ -f /tmp/chezweb-ca.crt ]; then
+ mkdir -p /etc/ssl/certs
+ cp /tmp/chezweb-ca.crt /etc/ssl/certs/ca-certificates.crt
+fi
 find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
  -exec sed -i 's|http://|https://|g' {} +
 apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=30 \
