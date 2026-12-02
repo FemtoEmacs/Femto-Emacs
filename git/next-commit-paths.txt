@@ -1,0 +1,7 @@
+compiled/scripts/grammar.scm
+compiled/scripts/help.scm
+tests/grammar.sh
+tests/scripts-expected.txt
+web/prebuilt/SHA256SUMS
+web/prebuilt/chezweb.js
+web/prebuilt/chezweb.wasm

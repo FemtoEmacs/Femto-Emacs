@@ -32,7 +32,8 @@
 ;;;; is given one sentence a line, split as C-x m splits them (RASP's
 ;;;; splitter when sbcl-rasp is found, else the simple rule).  Where
 ;;;; linkgram is: the folder named in ~/.chezemax/linkgram-folder, or else
-;;;; ~/linkgram or ~/csand/c2s-cover/linkgram.
+;;;; ~/.chezemax/linkgram (where its release unpacks), ~/linkgram or
+;;;; ~/csand/c2s-cover/linkgram.
 
 (define *grammar-on* #f)
 (define *rasp-folder* #f)          ; the sbcl-rasp folder, once found
@@ -94,7 +95,8 @@ or _linux), or #f when RASP was not built (make in sbcl-rasp)."
          (named (and (string? named) (trim named)))
          (named (and named (> (string-length named) 0) (grammar-expand-home named))))
     (append (if named (list named) '())
-            (list (string-append (home-directory) "/linkgram")
+            (list (string-append (home-directory) "/.chezemax/linkgram")
+                  (string-append (home-directory) "/linkgram")
                   (string-append (home-directory) "/csand/c2s-cover/linkgram")))))
 
 (define (grammar-find-linkgram)
