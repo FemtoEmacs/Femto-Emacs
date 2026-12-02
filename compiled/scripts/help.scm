@@ -31,6 +31,55 @@
     (clear-message-line)
     #t))
 
+(define *grammar-help-text*
+  "Grammar checking: LinkGram and RASP
+
+Ideally, install both parsers. Although you do not need both, RASP is more
+robust out of the box. On the other hand, Codex and Claude can generate new
+LinkGram rules more easily. N.B.
+
+These two parsers work in Chezweb’s native terminal and graphical window
+(for the browser, use Grammarly). They are initially off; enabling one
+switches the other off. LinkGram can run without RASP—it uses RASP’s
+sentence splitter when available; otherwise, it uses Chezweb’s simpler
+splitting rule.
+
+INSTALL
+1. Download the package for your operating system.
+   LinkGram: https://github.com/FemtoEmacs/linkgram/releases/latest
+   RASP: https://github.com/FemtoEmacs/sbcl-rasp/releases/latest
+2. Unpack it into your home folder. Keep all its files together.
+   LinkGram goes in ~/linkgram. RASP goes in ~/sbcl-rasp.
+   On Windows, your home folder is C:/Users/your-name.
+   On Linux and macOS, ~ means your home folder.
+   If you are installing from the releases, you do not need to compile the
+   parsers.
+3. In Chezweb, type M-x toggle-linkgrammar to use LinkGram,
+   or M-x toggle-rasp to use RASP. Only one can be on at a time.
+
+USE
+C-x m  Select the sentence at the cursor.
+C-x g  Check that sentence and open the results.
+C-x r  Check the text you have selected and open the results.
+C-x l  Record selected sentences that you know are correct.
+       This saves examples for Claude or Codex to improve the grammar.
+       LinkGram saves them in ~/.chezemax/lnkgram-correct.scm;
+       RASP saves them in ~/.chezemax/rasp-correct.scm.
+In the results, q returns to your text. TAB opens a folded heading.
+Type the same toggle command again to turn the checker off.
+
+SOURCE CODE AND BUILD INSTRUCTIONS
+LinkGram: https://github.com/FemtoEmacs/linkgram
+RASP: https://github.com/FemtoEmacs/sbcl-rasp
+
+M-x linkgram-help opens these instructions on their own page.
+Close that page with q, C-c q or C-g; arrows and Page Up/Down scroll.
+Select text with the mouse, or C-SPC and movement.
+
+M-w copies it.
+C-x h selects the whole page.
+")
+
 (define *help-header*
   "PRESS i (OR CLICK [CLOSE]) TO CLOSE THIS PAGE and return to your file.
 This page is read-only: j and k (or the arrows) move down and up, Ctrl-d
@@ -251,84 +300,11 @@ subscribe to them.")
      ("" "with changes (an auto-save is the one copy of changes not saved)")
      ("" "Only files the editor made there are deleted. In a shell, the")
      ("" "same: find ~/.chezemax/auto-save -type f -mtime +30 -delete"))
-    ("Grammar: RASP and Link Grammar (M-x toggle-grammar; terminal and window)"
-     ("" "RASP is an English parser (sbcl-rasp). It describes the")
-     ("" "structure of the sentences it accepts and says which it rejects;")
-     ("" "it never rewrites a sentence or proposes a correction. Off (the")
-     ("" "default), the keys below only say how to turn it on, and nothing")
-     ("" "runs. On, RASP runs only when one of them is pressed.")
-     ("M-x toggle-grammar" "")
-     ("" "on and off. It finds sbcl-rasp in the folder written in")
-     ("" "~/.chezemax/rasp-folder (one line), or else in ~/sbcl-rasp or")
-     ("" "~/csand/c2s-cover/sbcl-rasp. Get it with git clone")
-     ("" "https://github.com/FemtoEmacs/sbcl-rasp, then make there.")
-     ("" "It turns on the parser used last: RASP at first.")
-     ("M-x toggle-rasp" "")
-     ("" "on with RASP (off when RASP is on).")
-     ("M-x toggle-linkgrammar" "")
-     ("" "on with Link Grammar (off when it is on): linkgram's")
-     ("" "build/linkgram-rasp, found in the folder written in")
-     ("" "~/.chezemax/linkgram-folder, or else in ~/linkgram or")
-     ("" "~/csand/c2s-cover/linkgram (make there builds it). It is given")
-     ("" "one sentence a line, split as C-x m splits them, and its answer")
-     ("" "shows as RASP's does: the same keys, the same *grammar* buffer.")
-     ("" "Its tags are Link Grammar's subscripts (:v-d: verb, past; :n:")
-     ("" "noun; :x: a word without one; :null: a word left out of the")
-     ("" "parts of a rejected sentence) and its phrases are S, NP, VP, PP,")
-     ("" "SBAR ...")
-     ("C-x m" "mark the sentence under the cursor")
-     ("C-x r" "check the sentences of the region")
-     ("C-x g" "check the sentence under the cursor (C-x m, then C-x r)")
-     ("C-x l" "record the sentences of the region as correct")
-     ("" "Sentences. RASP checks one sentence at a time, but its splitter")
-     ("" "finds them in any text: a region may hold a paragraph or more.")
-     ("" "A sentence ends at . ! or ? followed by a capital letter, and at")
-     ("" "a blank line; the splitter knows abbreviations (et al., Fig. 2,")
-     ("" "e.g.), so C-x m does not stop there. A single newline stays")
-     ("" "inside a sentence. Headings, #+ lines, tables and code are not")
-     ("" "prose; each list item starts a paragraph. Titles (Org and")
-     ("" "Markdown headings) are checked as titles: C-x m and C-x g on a")
-     ("" "heading take its text. A sentence that ends in a colon is checked")
-     ("" "with what it announces, past a line break, blank lines, a list")
-     ("" "marker or a dash (-, -- or a long dash), as one sentence.")
-     ("" "Without RASP built, C-x m says so and uses a simple rule, which")
-     ("" "abbreviations fool.")
-     ("" "The results. C-x r and C-x g show the *grammar* buffer, in Org,")
-     ("" "below the text, which keeps the upper half of the window; q")
-     ("" "gives the window back. As the cursor moves in *grammar*, the")
-     ("" "words of the line under it light up in the text above: the whole")
-     ("" "sentence on its heading, a phrase or a word on theirs, the two")
-     ("" "words of a relation under Who does what. The sentences RASP")
-     ("" "rejected stay underlined in the text until they are changed,")
-     ("" "checked again, recorded with C-x l, or M-x toggle-grammar turns")
-     ("" "the checker off. Text typed before them moves the underline.")
-     ("" "Each heading names a part of the tree: the sentence and what it")
-     ("" "is (statement, question, exclamation, rejected), then its parts")
-     ("" "in plain words (Clause, Noun phrase, verb, past ...) with RASP's")
-     ("" "own name as a tag (:S/np_vp:, :VVD:). Under each heading, the")
-     ("" "words of the sentence it covers. Then Who does what: subject,")
-     ("" "object and the other relations. Under a rejected sentence, the")
-     ("" "parts RASP found: where they break is where to look. A title or")
-     ("" "a list item that is one well-formed noun phrase is no sentence,")
-     ("" "and RASP rejects it, but its parts form a single phrase: the")
-     ("" "heading says noun phrase, and it does not count as rejected.")
-     ("" "The buffer cannot be changed. TAB or RET on a heading folds and")
-     ("" "unfolds it (deeper levels open folded); the arrows, C-n, C-p,")
-     ("" "C-f, C-b, M-f, M-b, C-a, C-e, C-v, M-v, M-< and M-> move; C-s")
-     ("" "searches; C-SPC, C-x h and the mouse select; M-w copies; C-g")
-     ("" "unselects, and with nothing selected goes back to the text, as q")
-     ("" "and C-c q do. A check takes about a second, RASP's start")
-     ("" "included; nothing of RASP stays running after it.")
-     ("" "Teaching RASP. RASP may reject a correct sentence: its grammar")
-     ("" "lacks a rule, or its dictionary a word. C-x l writes the region's")
-     ("" "sentences to ~/.chezemax/rasp-correct.scm, one s-expression each")
-     ("" "(the sentence, its file and the date). Then ask Claude or Codex,")
-     ("" "in the sbcl-rasp folder: make RASP accept the sentences of")
-     ("" "~/.chezemax/rasp-correct.scm, and keep make check passing.")
-     ("" "With Link Grammar on, C-x l writes them to")
-     ("" "~/.chezemax/lnkgram-correct.scm, for the linkgram folder.")
-     ("" "One parser is on at a time: M-x toggle-linkgrammar turns RASP")
-     ("" "off, M-x toggle-rasp turns Link Grammar off."))
+    ("Grammar checking"
+     ("C-x m" "select the sentence at the cursor")
+     ("C-x g" "check that sentence")
+     ("C-x r" "check the selected text")
+     ("C-x l" "record selected sentences known to be correct"))
     ("Scheme"
      ("C-x C-e" "evaluate the expression before the cursor")
      ("C-M-x" "evaluate the top-level form around the cursor")
@@ -431,7 +407,7 @@ subscribe to them.")
                           (map (lambda (e) (string-append "  " (pad-right (car e) 11) " " (cadr e) "\n"))
                                entries)))))
     (string-append *help-header* "\n\n" *help-notation* "\n"
-                   (apply string-append (map (lambda (s) (section (car s) (cdr s))) *help-sections*))
+                   (apply string-append (map (lambda (s) (if (string=? (car s) "Grammar checking") (string-append "\n" *grammar-help-text*) (section (car s) (cdr s)))) *help-sections*))
                    (help-commands-text)
                    (help-vim-text)
                    (let ((others (help-other-keys)))

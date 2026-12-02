@@ -49,14 +49,15 @@ echo "$work/no-such-folder" > "$work/none/.chezemax/rasp-folder"
 cat > "$work/k2" <<'EOF'
 await-screen [SAVE]
 keys \extoggle-grammar\r
-await-screen RASP not found
+await-screen Grammar checking: LinkGram and RASP
+keys q
 keys ^Xm
 await-screen the grammar checker is off
 keys ^X^C
 wait 300
 EOF
 session "$work/none" "$work/k2" text.md
-if screen_has "$work/k2.screen" 'RASP not found: clone https://github.com/FemtoEmacs/sbcl-rasp'; then echo "PASS not found: toggle-grammar says where to get it"; else echo "FAIL not found"; failed=1; fi
+if screen_has "$work/k2.screen" 'Grammar checking: LinkGram and RASP'; then echo "PASS not found: toggle-grammar says where to get it"; else echo "FAIL not found"; failed=1; fi
 if screen_has "$work/k2.screen" 'x m: the grammar checker is off'; then echo "PASS not found: the checker stays off"; else echo "FAIL not found: the checker turned on"; failed=1; fi
 
 # 3. RASP not built (no rasp/bin): C-x m and C-x l use the simple rule
@@ -438,14 +439,15 @@ echo "$work/no-such-folder" > "$work/lg/.chezemax/linkgram-folder"
 cat > "$work/k13" <<'EOF'
 await-screen [SAVE]
 keys \extoggle-linkgrammar\r
-await-screen Link Grammar not found
+await-screen Grammar checking: LinkGram and RASP
+keys q
 keys ^Xm
 await-screen the grammar checker is off
 keys ^X^C
 wait 300
 EOF
 session "$work/lg" "$work/k13" lg.md
-if screen_has "$work/k13.screen" 'Link Grammar not found: run make in linkgram'; then echo "PASS Link Grammar not found: says so"; else echo "FAIL Link Grammar not found"; failed=1; fi
+if screen_has "$work/k13.screen" 'Grammar checking: LinkGram and RASP'; then echo "PASS Link Grammar not found: says so"; else echo "FAIL Link Grammar not found"; failed=1; fi
 if screen_has "$work/k13.screen" 'x m: the grammar checker is off'; then echo "PASS Link Grammar not found: the checker stays off"; else echo "FAIL Link Grammar not found: the checker turned on"; failed=1; fi
 
 # 8b. one parser at a time (1 December 2026): toggle-linkgrammar turns RASP
@@ -558,5 +560,5 @@ for want in '1 not checked; 1 rejected' '- Best partial parse omitted: The' 'Sen
  if screen_has "$work/kdiag.screen" "$want"; then echo "PASS C-x r diagnostics: $want"; else echo "FAIL C-x r diagnostics: $want"; failed=1; fi
 done
 check "timeout is not underlined as a rejection" 1 "$(cat "$work/diag-marks.txt")"
+sh tests/grammar-help.sh || failed=1
 exit $failed
-
