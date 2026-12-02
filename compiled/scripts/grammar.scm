@@ -122,6 +122,59 @@ older than its --version)."
   (grammar-clear-marks! #f)
   (message "Grammar checker off"))
 
+(define *grammar-help-buffer* "*grammar-help*")
+
+(defcommand (linkgram-help)
+  "Installation and use of LinkGram and RASP, on a page of their own."
+  (let ((origin (get-buffer-name)) (saved-point (point)))
+    (dynamic-wind
+     (lambda () #f)
+     (lambda ()
+       (select-buffer *grammar-help-buffer*)
+       (set-buffer-read-only! #f)
+       (erase-buffer)
+       (insert "q, C-c q or C-g: return to your text; arrows and Page Up/Down scroll.\n\n")
+       (insert *grammar-help-text*)
+       (goto-char 0)
+       (fe-set-modified 0)
+       (set-buffer-read-only! #t)
+       (clear-message-line)
+       (let loop ()
+         (update-display)
+         (let* ((key (get-key))
+                (name (if (string=? key "") (get-key-name) ""))
+                (binding (if (string=? key "") (get-key-binding) "")))
+           (cond ((or (member key '("q" "Q")) (member name '("C-g" "C-c q"))) #t)
+                 ((string=? name "C-c")
+                  (let ((next (get-key))) (unless (member next '("q" "Q")) (loop))))
+                 ((memq (hashtable-ref *keymap* name #f)
+                        '(set-mark-command copy-region-command mark-whole-buffer
+                          exchange-point-and-mark mark-paragraph mark-word
+                          forward-word-command backward-word-command
+                          forward-paragraph backward-paragraph))
+                  (call-command (hashtable-ref *keymap* name #f)) (loop))
+                 ((string=? binding "mouse")
+                  (fe-mouse-event)
+                  (let back ((k 0))
+                    (when (and (< k (fe-window-count))
+                               (not (string=? (get-buffer-name) *grammar-help-buffer*)))
+                      (fe-other-window) (back (+ k 1))))
+                  (loop))
+                 ((member binding '("next-line" "previous-line" "forward-character" "backward-character"
+                                    "forward-page" "backward-page" "beginning-of-buffer" "end-of-buffer"
+                                    "beginning-of-line" "end-of-line" "search-forward" "search-backward" "set-mark" "copy-region"))
+                  (execute-builtin binding) (loop))
+                 (else (message "q, C-c q or C-g: return to your text") (loop))))))
+     (lambda ()
+       (select-buffer origin)
+       (kill-buffer *grammar-help-buffer*)
+       (goto-char saved-point)
+       (clear-message-line)))))
+
+(defcommand (linkgrammar-help)
+  "Another name for linkgram-help."
+  (linkgram-help))
+
 (define (grammar-turn-on! parser)
   "Turn the checker on with PARSER (rasp or linkgram), or say why not.
 Link Grammar uses RASP's splitter too, when sbcl-rasp is found.  Only one
@@ -139,7 +192,7 @@ sentences the other underlined are no longer underlined (1 December
     (if (eq? parser 'linkgram)
         (let ((program (grammar-find-linkgram)))
           (if (not program)
-              (message "Link Grammar not found: run make in linkgram and write its folder in ~/.chezemax/linkgram-folder")
+              (linkgram-help)
               (begin
                 (set! *linkgram-program* program)
                 (set! *rasp-folder* folder)
@@ -150,7 +203,7 @@ sentences the other underlined are no longer underlined (1 December
                 (switched (string-append (grammar-linkgram-version program) " on")
                           ": C-x g checks a sentence, C-x r the region (C-h: Grammar)"))))
         (if (not folder)
-            (message "RASP not found: clone https://github.com/FemtoEmacs/sbcl-rasp, run make there, and write its folder in ~/.chezemax/rasp-folder")
+            (linkgram-help)
             (begin
               (set! *rasp-folder* folder)
               (set! *rasp-splitter* (grammar-find-splitter folder))
