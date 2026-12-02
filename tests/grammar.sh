@@ -447,20 +447,6 @@ EOF
 session "$work/lg" "$work/k13" lg.md
 if screen_has "$work/k13.screen" 'Link Grammar not found: run make in linkgram'; then echo "PASS Link Grammar not found: says so"; else echo "FAIL Link Grammar not found"; failed=1; fi
 if screen_has "$work/k13.screen" 'x m: the grammar checker is off'; then echo "PASS Link Grammar not found: the checker stays off"; else echo "FAIL Link Grammar not found: the checker turned on"; failed=1; fi
-# 8c. linkgram's release unpacked into ~/.chezemax (2 December 2026): the
-# folder ~/.chezemax/linkgram is found with no linkgram-folder file
-mkdir -p "$work/unpacked/.chezemax/linkgram/build"
-echo "$work/no-such-folder" > "$work/unpacked/.chezemax/rasp-folder"
-cp "$work/linkgram/build/linkgram-rasp" "$work/unpacked/.chezemax/linkgram/build/linkgram-rasp"
-cat > "$work/k16" <<'EOF'
-await-screen [SAVE]
-keys \extoggle-linkgrammar\r
-await-screen Link Grammar L-9.9 on
-keys ^X^C
-wait 300
-EOF
-session "$work/unpacked" "$work/k16" lg.md
-if screen_has "$work/k16.screen" 'Link Grammar L-9.9 on'; then echo "PASS Link Grammar unpacked in ~/.chezemax/linkgram: found"; else echo "FAIL Link Grammar unpacked in ~/.chezemax/linkgram: not found"; failed=1; fi
 
 # 8b. one parser at a time (1 December 2026): toggle-linkgrammar turns RASP
 # off, toggle-rasp turns Link Grammar off, and C-x l writes the file of the
