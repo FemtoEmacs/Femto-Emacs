@@ -584,3 +584,8 @@ check: check-strikethrough
 check-grammar-diagnostics: chezemax schemer-compile
 	sh tests/grammar-diagnostics.sh
 check: check-grammar-diagnostics
+
+.PHONY: check-cursor-position
+check-cursor-position: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/cursor-position.sh
+check: check-cursor-position

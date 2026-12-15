@@ -204,6 +204,19 @@ static int cell_width(buffer_t *bp, point_t off, int col)
 	return (int) strlen(screen_unctrl(c));
 }
 
+/* C-x = reports the logical line column, independent of wrapping. */
+int point_column(buffer_t *bp)
+{
+	point_t off = lnstart(bp, bp->b_point);
+	int column = 0;
+
+	while (off < bp->b_point) {
+		column += cell_width(bp, off, column);
+		off += utf8_size(*ptr(bp, off));
+	}
+	return column;
+}
+
 /* A character that starts a row of its own: a wide one at column COL
  * would cross the right edge (terminals move it to the next row) */
 static int crosses_edge(buffer_t *bp, point_t off, int col, int width)

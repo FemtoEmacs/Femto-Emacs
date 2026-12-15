@@ -1042,17 +1042,17 @@ void log_message(char *str)
 
 void showpos()
 {
-	int current, lastln;
+	int current, lastln = 0, column = point_column(curbp);
 	point_t end_p = pos(curbp, curbp->b_ebuf);
 
 	get_line_stats(&current, &lastln);
 
 	if (curbp->b_point == end_p) {
-		msg(str_endpos, current, lastln,
+		msg(str_endpos, current, lastln, column,
 			curbp->b_point, ((curbp->b_ebuf - curbp->b_buf) - (curbp->b_egap - curbp->b_gap)));
 	} else {
 		msg(str_pos, screen_unctrl(*(ptr(curbp, curbp->b_point))), *(ptr(curbp, curbp->b_point)),
-			current, lastln,
+			current, lastln, column,
 			curbp->b_point, ((curbp->b_ebuf - curbp->b_buf) - (curbp->b_egap - curbp->b_gap)));
 	}
 }
