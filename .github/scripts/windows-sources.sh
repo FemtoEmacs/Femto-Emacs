@@ -5,8 +5,21 @@ set -eu
 manifest=$1
 cache=$2
 mirror=https://cygwin.mirror.constant.com
+fetch_source() {
+ path=$1
+ output=$2
+ for base in "$mirror" https://mirrors.kernel.org/sourceware/cygwin; do
+  if curl --fail --location --connect-timeout 20 --max-time 600 --retry 2 "$base/$path" -o "$output.part"; then
+   mv "$output.part" "$output"
+   return 0
+  fi
+  echo "Source mirror failed: $base; trying the next mirror" >&2
+ done
+ rm -f "$output.part"
+ return 1
+}
 mkdir -p "$cache"
-curl --fail --location --retry 3 "$mirror/x86_64/setup.xz" -o "$cache/setup.xz"
+fetch_source x86_64/setup.xz "$cache/setup.xz"
 xz -dc "$cache/setup.xz" > "$cache/setup.ini"
 awk '
  NR==FNR {if(NF==2 && $2 ~ /^[0-9]/) needed[$1]=$2; next}
@@ -30,7 +43,7 @@ rm "$cache/sources.list.tmp"
 while read -r path bytes digest; do
  mkdir -p "$cache/$(dirname "$path")"
  echo "Source: $path"
- curl --fail --location --retry 3 "$mirror/$path" -o "$cache/$path"
+ fetch_source "$path" "$cache/$path"
  [ "$(wc -c < "$cache/$path" | tr -d ' ')" = "$bytes" ]
  printf '%s  %s\n' "$digest" "$path" >> "$cache/SHA512SUMS"
 done < "$cache/sources.list"
