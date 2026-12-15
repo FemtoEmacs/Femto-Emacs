@@ -48,11 +48,18 @@ jobs:
           exit 1
       - name: Install optional Mac SDL libraries
         if: runner.os == 'macOS'
-        run: brew install pkg-config sdl2 sdl2_ttf emscripten
+        run: brew install pkg-config sdl2 sdl2_ttf
       - name: Show detected configuration
         run: make show-config check-platform
       - name: Check clipboard allocation and platform fixture
         run: make check-clipboard-capacity
+      # Homebrew's current Emscripten dependency chain excludes Intel Macs.
+      # Pin the portable SDK so both Mac architectures use the same compiler.
+      - name: Install the browser SDK on macOS
+        if: runner.os == 'macOS'
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '4.0.20'
       - name: Rebuild the browser on macOS Silicon and Intel
         if: runner.os == 'macOS'
         run: make browser-rebuild
