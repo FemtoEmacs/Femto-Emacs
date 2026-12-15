@@ -21,7 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Mac build libraries
+        if: runner.arch == 'ARM64'
         run: brew install pkg-config sdl2 sdl2_ttf
+      - name: Build pinned SDL libraries for Intel
+        if: runner.arch == 'X64'
+        run: |
+          sh tools/ci-macos-sdl.sh "$RUNNER_TEMP/chezweb-sdl"
+          echo "$RUNNER_TEMP/chezweb-sdl/bin" >> "$GITHUB_PATH"
+          echo "PKG_CONFIG_PATH=$RUNNER_TEMP/chezweb-sdl/lib/pkgconfig" >> "$GITHUB_ENV"
       - name: Build with the common makefile
         run: make -j2
       - name: Verify browser bundle and editor version

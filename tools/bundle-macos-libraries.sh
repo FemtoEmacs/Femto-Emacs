@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copy Homebrew libraries into the app and rewrite their Mach-O references.
+# Copy non-system libraries into the app and rewrite their Mach-O references.
 set -euo pipefail
 
 executables="$1/Contents/MacOS"
@@ -28,7 +28,8 @@ for ((index = 0; index < ${#binaries[@]}; index++)); do
         dependency=${dependency#"${dependency%%[![:space:]]*}"}
         name=${dependency##*/}
         case "$dependency" in
-            /opt/homebrew/*|/usr/local/*) source=$(realpath "$dependency") ;;
+            /System/*|/usr/lib/*) continue ;;
+            /*) source=$(realpath "$dependency") ;;
             @rpath/*|@loader_path/*)
                 [[ $prefix == @loader_path ]] || continue
                 source=$(realpath "${original%/*}/$name")
