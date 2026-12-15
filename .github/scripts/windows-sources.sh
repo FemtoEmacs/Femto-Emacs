@@ -10,6 +10,7 @@ fetch_source() {
  output=$2
  for base in "$mirror" https://mirrors.kernel.org/sourceware/cygwin; do
   if curl --fail --location --connect-timeout 20 --max-time 600 --retry 2 "$base/$path" -o "$output.part"; then
+   mirror=$base
    mv "$output.part" "$output"
    return 0
   fi

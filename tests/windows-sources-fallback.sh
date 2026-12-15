@@ -21,7 +21,7 @@ while [ "$#" -gt 0 ]; do
  shift
 done
 case "$url" in
- https://cygwin.mirror.constant.com/*) exit 7 ;;
+ https://cygwin.mirror.constant.com/*) printf "primary\n" >> "$SOURCE_FIXTURE/attempts"; exit 7 ;;
  https://mirrors.kernel.org/sourceware/cygwin/x86_64/setup.xz) cp "$SOURCE_FIXTURE/setup.xz" "$output" ;;
  https://mirrors.kernel.org/sourceware/cygwin/x86_64/release/sample/src.tar.xz) cp "$SOURCE_FIXTURE/payload" "$output" ;;
  *) exit 22 ;;
@@ -30,6 +30,7 @@ CURL
 chmod +x "$work/bin/curl"
 PATH="$work/bin:$PATH" sh "$root/.github/scripts/windows-sources.sh" "$work/manifest" "$work/cache"
 cmp "$work/payload" "$work/cache/x86_64/release/sample/src.tar.xz"
+test "$(wc -l < "$work/attempts" | tr -d " ")" = 1
 # A reachable mirror serving corrupt data must still be refused.
 printf 'broken\n' > "$work/payload"
 if PATH="$work/bin:$PATH" sh "$root/.github/scripts/windows-sources.sh" "$work/manifest" "$work/bad-cache" >/dev/null 2>&1; then
