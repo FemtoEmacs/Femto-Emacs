@@ -100,7 +100,7 @@ jobs:
           cd "$(cygpath -u "$GITHUB_WORKSPACE")"
           bash windows/build-installer.sh 2>&1 | tee windows-build.log
           export PATH="$PWD:$PATH"
-          make check-navigation check-utf8-input check-paste-decoder check-filename-completion check-windows-paths
+          make check-cursor-position check-navigation check-utf8-input check-paste-decoder check-filename-completion check-windows-paths
           mkdir -p build/test-tmp
           export TMPDIR="$PWD/build/test-tmp" ENDURANCE_KEEP=1 CHEZWEB_PTY_TRACE=1
           make check-clipboard-capacity check-compiled check-fuzz-core check-fuzz-found check-big-edit check-boundaries-quick
