@@ -2,9 +2,9 @@
 Chezweb is a simpler implementation of Emacs, where simpler means fewer
 features, but also means it's easier to learn and install.
 
-Version 1.28 adds a full help page for installing and using LinkGram and
-RASP. Type M-x linkgram-help to open it; select text and copy with M-w.
-The same instructions appear in C-h. Missing-parser help opens this page.
+Version 1.29 adds the column number to C-x =, including wrapped lines,
+tabs and Unicode text. Columns start at zero. The LinkGram and RASP
+installation help remains available with M-x linkgram-help and C-h.
 Download the compiled parsers from [LinkGram releases](https://github.com/FemtoEmacs/linkgram/releases/latest)
 and [RASP releases](https://github.com/FemtoEmacs/sbcl-rasp/releases/latest).
 Unpack them into ~/linkgram and ~/sbcl-rasp, then enable one with
@@ -13,7 +13,7 @@ Chezweb runs entirely on Schemer, the Chez Scheme-inspired compiler.
 The native and browser editors use the same compiled Scheme scripts;
 FemtoScheme and its fallback interpreter have been removed.
 
-The current version is [Chezweb 1.28](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.28).
+The current version is [Chezweb 1.29](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.29).
 
 ## Installation on Silicon macOS
 There is no macOS installer yet. On the Mac, you build Chezweb from
@@ -24,9 +24,9 @@ The same steps work on Intel Macs.
 ## Installation on Linux
 On Ubuntu (22.04 or later) and Debian (12 or later), download the
 installer for your processor:
-[Chezweb 1.28 for Linux AMD64 (Intel/AMD) (chezweb_amd64.deb)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.28/chezweb_amd64.deb)
+[Chezweb 1.29 for Linux AMD64 (Intel/AMD) (chezweb_amd64.deb)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.29/chezweb_amd64.deb)
 for Intel and AMD, or
-[Chezweb 1.28 for Linux ARM64 (chezweb_arm64.deb)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.28/chezweb_arm64.deb)
+[Chezweb 1.29 for Linux ARM64 (chezweb_arm64.deb)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.29/chezweb_arm64.deb)
 for ARM (`dpkg --print-architecture` says which). Then, in the folder
 where it is:
 
@@ -39,23 +39,23 @@ makes the machine code for your processor, which takes about half a
 minute. Then `chezweb notes.md` opens the editor in the terminal, in any
 folder, and **Chezweb** in the applications menu opens it in a window.
 `sudo apt remove chezweb` removes it. The
-[release page](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.28)
+[release page](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.29)
 has the checksums. On other distributions, build from the sources, as
 explained in [Building from sources](#building-from-sources).
 
 ## Installation on Windows
 
-[Download Chezweb 1.28 for Windows x86-64 (Setup.exe)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.28/Chezweb-Windows-x86_64-Setup.exe)
+[Download Chezweb 1.29 for Windows x86-64 (Setup.exe)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.29/Chezweb-Windows-x86_64-Setup.exe)
 
-Chezweb 1.28 for Windows. [Release notes, checksums, and matching sources](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.28)
+Chezweb 1.29 for Windows. [Release notes, checksums, and matching sources](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.29)
 
 Run the installer to add **Chezweb**, **Chezweb GUI**, and **Uninstall**
 to your Start menu. It installs for your account and bundles Cygwin and
 the tools it needs. The browser editor uses Google Chrome.
 
 ## Building from sources
-The [Chezweb 1.28 source archive (tar.gz)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.28/Chezweb-1.28-source.tar.gz)
-and [Chezweb 1.28 source archive (zip)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.28/Chezweb-1.28-source.zip)
+The [Chezweb 1.29 source archive (tar.gz)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.29/Chezweb-1.29-source.tar.gz)
+and [Chezweb 1.29 source archive (zip)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.29/Chezweb-1.29-source.zip)
 contain the same portable sources for Apple Silicon and Intel Macs. Extract
 either archive and run `make` in its folder, or clone as below.
 

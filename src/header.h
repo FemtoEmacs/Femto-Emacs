@@ -26,7 +26,7 @@
 #define FALSE 0
 #endif
 
-#define VERSION	 "Chezweb 1.28, compiled Scheme, Public Domain"
+#define VERSION	 "Chezweb 1.29, compiled Scheme, Public Domain"
 #define EXIT_OK         0               /* Success */
 #define EXIT_ERROR      1               /* Unknown error. */
 #define EXIT_USAGE      2               /* Usage */
@@ -304,6 +304,7 @@ extern void dispmsg(void);
 extern void modeline(window_t *);
 extern point_t lnstart(buffer_t *, point_t);
 extern point_t lncolumn(buffer_t *, point_t, int);
+extern int point_column(buffer_t *);
 extern point_t segstart(buffer_t *, point_t, point_t);
 extern point_t segnext(buffer_t *, point_t, point_t);
 extern point_t upup(buffer_t *, point_t);
