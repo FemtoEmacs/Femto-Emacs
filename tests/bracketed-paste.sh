@@ -20,7 +20,7 @@ KEYS
   cat >> "$work/keys" <<'KEYS'
 keys \e[200~1. **ã**\r   paragraph\r\r2. end\r\e[201~
 KEYS
-  if [ "$scenario" = undo ]; then printf 'keys ^U\n' >> "$work/keys"; fi
+  if [ "$scenario" = undo ]; then printf 'keys ^_\n' >> "$work/keys"; fi
   if [ "$scenario" = literal ]; then
    printf '1. **ã**\n   paragraph\n\n2. end\n' >> "$work/expected"
   fi

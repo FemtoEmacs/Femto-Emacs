@@ -675,6 +675,9 @@ void readfile(char *fname)
 		}
 		safe_strncpy(curbp->b_fname, fname, NAME_MAX);
 		autosave_visited(curbp);        /* backup.c: newer work kept? */
+		/* scripts: the file was just read into a new buffer (its -*-
+		   line: file-variables.scm) */
+		call_lisp_event("visit", fname);
 	}
 	
 	undoset();

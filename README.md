@@ -2,13 +2,16 @@
 Chezweb is a simpler implementation of Emacs, where simpler means fewer
 features, but also means it's easier to learn and install.
 
-Version 1.42-4 means four bugs to go before 1.42: the next ones are
-1.42-3, 1.42-2 and then 1.42. C-x v shows it in the editor
-(Version 1.42-4, 4 bugs to 1.42). Packages and the Mac app carry the
-plain number behind it, 1.41.2 (1.42-3 is 1.41.3, and so on); both
-appear in `chezweb --version`. In normal mode, the paren highlight now
-follows Vim: it shows the pair of the bracket under the cursor, so
-after % it shows the pair % jumped across.
+Version 1.42-3 means three bugs to go before 1.42: the next ones are
+1.42-2 and then 1.42. C-x v shows it in the editor (Version 1.42-3,
+3 bugs to 1.42). Packages and the Mac app carry the plain number behind
+it, 1.41.3 (1.42-2 is 1.41.4); both appear in `chezweb --version`.
+C-u is Emacs's prefix again: C-u C-SPC goes back to where the last jump
+(M-<, M->, M-g, C-s, C-SPC) started, and again further back; C-u 8 C-f
+moves 8 characters. Normal mode has C-o and ``, and the colon commands
+(:w, :q, :e, :b, :sp, :term, :42 ...), with TAB completion.
+
+Version 1.42-4 made normal mode's paren highlight follow Vim.
 
 Version 1.42-5 added normal mode (C-], for Vim users) and a Schemer
 that compiles deep lists and long programs without exhausting the
@@ -25,7 +28,7 @@ Chezweb runs entirely on Schemer, the Chez Scheme-inspired compiler.
 The native and browser editors use the same compiled Scheme scripts;
 FemtoScheme and its fallback interpreter have been removed.
 
-The current release is [Chezweb 1.41.2](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.2).
+The current release is [Chezweb 1.41.3](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.3).
 
 ## Installation on macOS Apple Silicon and Intel
 There is no macOS installer yet. On the Mac, you build Chezweb from
@@ -36,14 +39,14 @@ The same steps work on Intel Macs.
 ## Installation on Linux
 On Ubuntu (22.04 or later) and Debian (12 or later), download the
 installer for your processor:
-[Chezweb 1.41.2 for Linux AMD64 (Intel/AMD) (chezweb_1.41.2_amd64.deb)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.2/chezweb_1.41.2_amd64.deb)
+[Chezweb 1.41.3 for Linux AMD64 (Intel/AMD) (chezweb_1.41.3_amd64.deb)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.3/chezweb_1.41.3_amd64.deb)
 for Intel and AMD, or
-[Chezweb 1.41.2 for Linux ARM64 (chezweb_1.41.2_arm64.deb)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.2/chezweb_1.41.2_arm64.deb)
+[Chezweb 1.41.3 for Linux ARM64 (chezweb_1.41.3_arm64.deb)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.3/chezweb_1.41.3_arm64.deb)
 for ARM (`dpkg --print-architecture` says which). Then, in the folder
 where it is:
 
 ```sh
-sudo apt install ./chezweb_1.41.2_amd64.deb
+sudo apt install ./chezweb_1.41.3_amd64.deb
 ```
 
 apt installs the libraries that Chezweb needs, and the installation
@@ -51,23 +54,23 @@ makes the machine code for your processor, which takes about half a
 minute. Then `chezweb notes.md` opens the editor in the terminal, in any
 folder, and **Chezweb** in the applications menu opens it in a window.
 `sudo apt remove chezweb` removes it. The
-[release page](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.2)
+[release page](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.3)
 has the checksums. On other distributions, build from the sources, as
 explained in [Building from sources](#building-from-sources).
 
 ## Installation on Windows
 
-[Download Chezweb 1.41.2 for Windows x86-64 (Setup.exe)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.2/Chezweb-1.41.2-Windows-x86_64-Setup.exe)
+[Download Chezweb 1.41.3 for Windows x86-64 (Setup.exe)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.3/Chezweb-1.41.3-Windows-x86_64-Setup.exe)
 
-Chezweb 1.41.2 for Windows. [Release notes, checksums, and matching sources](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.2)
+Chezweb 1.41.3 for Windows. [Release notes, checksums, and matching sources](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.3)
 
 Run the installer to add **Chezweb**, **Chezweb GUI**, and **Uninstall**
 to your Start menu. It installs for your account and bundles Cygwin and
 the tools it needs. The browser editor uses Google Chrome.
 
 ## Building from sources
-The [Chezweb 1.41.2 source archive (tar.gz)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.2/Chezweb-1.41.2-source.tar.gz)
-and [Chezweb 1.41.2 source archive (zip)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.2/Chezweb-1.41.2-source.zip)
+The [Chezweb 1.41.3 source archive (tar.gz)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.3/Chezweb-1.41.3-source.tar.gz)
+and [Chezweb 1.41.3 source archive (zip)](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.3/Chezweb-1.41.3-source.zip)
 contain the same portable sources for Apple Silicon and Intel Macs. Extract
 either archive and run `make` in its folder, or clone as below.
 
@@ -444,7 +447,8 @@ The whole status line is written in Scheme, in
 > `C-n` – move cursor to the next line.  
 > `C-p` – move cursor to the previous line.  
 > `C-l` – put the line of the cursor in the middle of the window.  
-> `C-/` – undo. `C-u` also undoes.  
+> `C-/` – undo. `C-u` is Emacs's prefix: `C-u C-SPC` goes back to where
+> the last jump (M-<, M->, M-g, C-s) started.  
 > `C-v` – forward page.  
 > `INS` – toggle overwrite mode.  
 > `←` `→` `↑` `↓` – arrows move the cursor.  
@@ -690,6 +694,20 @@ A colon opens Vim's command line at the bottom of the window:
 TAB completes the command, then the file after :e, :sp, :vsp and :w,
 and the buffer after :b. Backspace on the colon alone, or C-g, leaves
 the command line.
+
+To learn normal mode step by step, open the programmed lesson
+`programmed-instruction/normal-mode.tutor`. It opens read-only; C-c C-c
+makes your own practice file (`~/normal-mode-practice-1.org`, then -2
+...). There, C-c C-c in a frame checks your exercise, then asks the
+frame's question; a right answer shows why and marks the frame DONE,
+and ? shows the answer. C-c C-n goes to the next frame. Teachers edit
+a lesson after C-x C-q; its `#+expect`, `#+expect-not`, `#+answer`,
+`#+answer-word` and `#+explain` lines, which students never see, say
+what the machine checks (the top of the lesson explains them).
+
+A file's first line may hold Emacs's settings between two `-*-` marks;
+Chezweb reads `buffer-read-only: t` (the file opens in READ mode) and
+never evaluates anything there.
 
 What d, x and y take goes to the kill ring and the clipboard, so C-y
 pastes it in Emacs mode, and p pastes what C-w or M-w took. A text that

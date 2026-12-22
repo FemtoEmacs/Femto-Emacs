@@ -4,18 +4,23 @@ set -eu
 cd "$(dirname "$0")/.."
 version=1.41.2
 tag=v$version
-sha=$(git rev-parse HEAD)
-grep -qF "Chezweb $version (1.42-4)," src/header.h
+sha=$(git rev-parse "${1:-HEAD}^{commit}")
 if gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null | grep -qx false; then
   echo "$tag is already published"
   exit 0
 fi
+git show "$sha:src/header.h" | grep -qF "Chezweb $version (1.42-4),"
 find_run() {
   gh run list -w "$1" -b master -e push -c "$sha" -s success \
     --limit 1 --json databaseId --jq '.[0].databaseId // empty'
 }
 linux_run=$(find_run linux-deb.yml)
-portable_run=$(find_run build.yml)
+portable_run=${2:-$(find_run build.yml)}
+if [ "$#" -eq 2 ]; then
+  gh run view "$portable_run" --json workflowName,headBranch,event,jobs \
+    --jq 'select(.workflowName == "Windows preview" and .headBranch == "windows" and .event == "push") | .jobs[] | select(.name == "package / installer") | .conclusion' |
+    grep -qx success
+fi
 if [ -z "$linux_run" ] || [ -z "$portable_run" ]; then
   echo "Waiting for both workflows on $sha"
   exit 0
@@ -37,8 +42,10 @@ windows_tar="$stage/windows-source/Chezweb-source.tar.gz"
 tar -xOzf "$windows_tar" src/header.h | grep -qF "Chezweb $version (1.42-4),"
 windows_sha=$(gzip -dc "$windows_tar" | git get-tar-commit-id)
 gh api "repos/$GH_REPO/compare/$sha...$windows_sha" --jq .status | grep -qx ahead
-(cd "$stage/windows" && sha256sum -c SHA256SUMS)
-cp "$stage/windows/Chezweb-Windows-x86_64-Setup.exe" \
+installer=$(find "$stage/windows" -name Chezweb-Windows-x86_64-Setup.exe -type f)
+test -f "$installer"
+(cd "$(dirname "$installer")" && sha256sum -c SHA256SUMS)
+cp "$installer" \
    "$stage/release/Chezweb-$version-Windows-x86_64-Setup.exe"
 (cd "$stage/windows-source" && zip -q -0 -r "$stage/release/Windows-corresponding-source.zip" .)
 git archive --format=tar.gz --prefix="Chezweb-$version/" "$sha" > "$stage/release/Chezweb-$version-source.tar.gz"

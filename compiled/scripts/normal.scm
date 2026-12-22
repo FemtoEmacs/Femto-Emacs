@@ -477,8 +477,23 @@ only with :w!."
 (define (normal-add-digit key)
   (set! *normal-count* (min 1000000 (+ (* 10 *normal-count*) (- (char->integer (string-ref key 0)) 48)))))
 
+(define (normal-jump-back line?)
+  "`` and '': to where the last jump started, and again back; '' to the
+line's first non-blank."
+  (swap-with-jump-origin)
+  (when line? (goto-char (first-non-blank (point))))
+  (normal-clamp))
+
 (define (normal-key key)
   (cond
+   ;; `` and '' (Vim's marks are not kept: ` or ' then another key does nothing)
+   ((member *normal-op* '("`" "'"))
+    (let ((op *normal-op*)) (normal-reset) (when (string=? key op) (normal-jump-back (string=? op "'"))))
+    #t)
+   ((and (not *normal-op*) (member key '("`" "'")))
+    (set! *normal-op* key) #t)
+   ((and (not *normal-op*) (string=? key "C-o"))
+    (normal-reset) (pop-to-mark) (normal-clamp) #t)
    ;; d3w: a count after the operator (r3 replaces with 3)
    ((and *normal-op* (not (string=? *normal-op* "r")) (normal-digit? key))
     (normal-add-digit key) #t)
@@ -539,15 +554,29 @@ only with :w!."
 (define *normal-previous-handler*
   (if (eq? *modal-key-handler* 'normal-key-handler) 'vim-key-handler *modal-key-handler*))
 
+(define (normal-jump-key? key op)
+  "Keys that jump, as Vim's jump list counts them: the place they leave
+goes to the mark ring (C-o and `` come back to it)."
+  (or (member key '("G" "n" "N" "%" "/" "?" ":"))
+      (and (equal? op "g") (string=? key "g"))))
+
+(define (normal-key-recording-jumps key)
+  (let ((op *normal-op*))
+    (if (normal-jump-key? key op)
+        (let ((result #f))
+          (record-jump (lambda () (set! result (normal-key key))))
+          result)
+        (normal-key key))))
+
 (define (normal-key-handler kind key)
   "The modal key handler (core.scm): normal mode first, then vim-mode's."
   (if (normal-active?)
       (if (eq? kind 'char)
           ;; each key's changes undo together, as each Emacs command's do
-          (begin (command-boundary key) (normal-key key))
+          (begin (command-boundary key) (normal-key-recording-jumps key))
           ;; named keys: arrows and the control keys of normal mode;
           ;; anything else (C-x C-s, M-x ...) is Emacs's
-          (and (member key '("up" "down" "left" "right" "C-r" "C-d" "C-u" "C-g" "RET" "C-]"))
+          (and (member key '("up" "down" "left" "right" "C-r" "C-d" "C-u" "C-g" "C-o" "RET" "C-]"))
                (begin (command-boundary key)
                       (normal-key (if (string=? key "RET") "\r" key)))))
       (and *normal-previous-handler*

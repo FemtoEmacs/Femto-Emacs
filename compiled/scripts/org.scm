@@ -36,9 +36,12 @@
 (define *org-on* #t)
 
 (define (org-file-p file)
-  "Is FILE an Org file, Org being on?"
-  (and *org-on* (string? file) (> (string-length file) 4)
-       (string-ci=? (substring file (- (string-length file) 4) (string-length file)) ".org")))
+  "Is FILE an Org file, Org being on?  Lessons, .tutor, are too (tutor.scm)."
+  (and *org-on* (string? file)
+       (or (and (> (string-length file) 4)
+                (string-ci=? (substring file (- (string-length file) 4) (string-length file)) ".org"))
+           (and (> (string-length file) 6)
+                (string-ci=? (substring file (- (string-length file) 6) (string-length file)) ".tutor")))))
 
 (define (org-buffer-p) (org-file-p (buffer-filename)))
 
@@ -453,7 +456,7 @@ key did without Org."
   (set! *org-on* #t)
   ;; TAB on a heading folds (org-fold.scm)
   (set! *self-insert-hook* (cons 'org-tab-key (filter (lambda (h) (not (eq? h 'org-tab-key))) *self-insert-hook*)))
-  (set! *org-language* (define-language "Org" 'extensions '(".org") 'highlighter org-highlight))
+  (set! *org-language* (define-language "Org" 'extensions '(".org" ".tutor") 'highlighter org-highlight))
   (define-inner-language "Org" org-buffer-code-place)
   (for-each (lambda (k)
               (let ((command (org-key-command (car k) (cdr k))))

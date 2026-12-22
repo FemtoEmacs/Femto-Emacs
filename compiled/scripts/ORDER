@@ -51,3 +51,5 @@ compiled/scripts/org-goto.scm
 compiled/scripts/org-fold.scm
 compiled/scripts/latex-export.scm
 compiled/scripts/grammar.scm
+compiled/scripts/file-variables.scm
+compiled/scripts/tutor.scm
