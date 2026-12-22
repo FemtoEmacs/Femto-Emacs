@@ -298,9 +298,14 @@
 (define (global-name s) (let ((i (alias-info s))) (if i (global-name (car i)) s)))
 
 ;;; Quoted data lose their aliases
+;; A copy of X with F applied to each element and to its final tail: a
+;; loop along the list, so a quoted list of any length keeps the stack flat.
+(define (spine-map f x)
+  (let loop ((l x) (acc '()))
+    (if (pair? l) (loop (cdr l) (cons (f (car l)) acc)) (append (reverse acc) (f l)))))
 (define (strip x)
   (cond ((symbol? x) (global-name x))
-        ((pair? x) (cons (strip (car x)) (strip (cdr x))))
+        ((pair? x) (spine-map strip x))
         ((vector? x) (list->vector (map strip (vector->list x))))
         (else x)))
 
@@ -449,7 +454,10 @@
 
 (define (template-symbols t)
   (cond ((symbol? t) (list t))
-        ((pair? t) (append (template-symbols (car t)) (template-symbols (cdr t))))
+        ((pair? t) (let loop ((l t) (acc '()))
+                     (if (pair? l)
+                         (loop (cdr l) (append (reverse (template-symbols (car l))) acc))
+                         (append (reverse acc) (template-symbols l)))))
         ((vector? t) (template-symbols (vector->list t)))
         (else '())))
 
@@ -685,7 +693,7 @@
                                    (let ((a (make-alias d (cdr info))))
                                      (set! made (cons (cons d a) made))
                                      a))))
-                ((pair? d) (cons (walk (car d)) (walk (cdr d))))
+                ((pair? d) (spine-map walk d))
                 ((vector? d) (list->vector (walk (vector->list d))))
                 (else d))))))
 (define (generate-temporaries l) (map (lambda (x) (gensym-name "t")) (strip l)))
@@ -984,13 +992,17 @@
 (define *scope* #f)           ; the library or program being expanded: #(prefix defined imports)
 (define (scope-defined s) (vector-ref s 1))
 (define (new-scope prefix)
-  (let ((scope (vector prefix '() '())))
+  ;; #(prefix defined imports defined-table): the defined names as a list,
+  ;; for their order, and as a hash table, for finding them; searching the
+  ;; list once per name made expanding take time as the square of a
+  ;; program's definitions
+  (let ((scope (vector prefix '() '() (make-eq-hashtable))))
     (set! *gmap* (scope-map scope))
     (set! *scope* scope)
     scope))
 (define (scope-map scope)
   (lambda (sym)
-    (cond ((memq sym (vector-ref scope 1)) (scope-global scope sym))
+    (cond ((hashtable-ref (vector-ref scope 3) sym #f) (scope-global scope sym))
           (else (let loop ((ims (vector-ref scope 2)))
                   (if (null? ims) #f
                       (or ((car ims) sym) (loop (cdr ims)))))))))
@@ -998,7 +1010,8 @@
   (if (vector-ref scope 0) (string->symbol (string-append (vector-ref scope 0) "::" (symbol->string sym))) sym))
 (define (define-global! sym)
   "SYM is defined at the top of the library or program being expanded."
-  (when (and *scope* (not (memq sym (vector-ref *scope* 1))))
+  (when (and *scope* (not (hashtable-ref (vector-ref *scope* 3) sym #f)))
+    (hashtable-set! (vector-ref *scope* 3) sym #t)
     (vector-set! *scope* 1 (cons sym (vector-ref *scope* 1)))))
 (define (reset-libraries!)
   (set! *libraries* '()) (set! *scope* #f) (set! *gmap* #f) (set! *record-names* '())

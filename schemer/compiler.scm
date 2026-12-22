@@ -111,13 +111,16 @@
 (define *nfuncs* 0)
 (define *declared* '())    ; functions used by ref.func
 
+(define *func-table* (make-eqv-hashtable))   ; index -> its vector in *funcs*
 (define (new-func! typeidx)
-  (set! *funcs* (cons (vector typeidx '() '(unreachable)) *funcs*))
-  (set! *nfuncs* (+ *nfuncs* 1))
-  (+ *nimports* (- *nfuncs* 1)))
+  (let ((f (vector typeidx '() '(unreachable))) (idx (+ *nimports* *nfuncs*)))
+    (set! *funcs* (cons f *funcs*))
+    (set! *nfuncs* (+ *nfuncs* 1))
+    (hashtable-set! *func-table* idx f)
+    idx))
 
 (define (set-func! idx locals body)
-  (let ((f (list-ref *funcs* (- *nfuncs* 1 (- idx *nimports*)))))
+  (let ((f (hashtable-ref *func-table* idx #f)))
     (vector-set! f 1 locals)
     (vector-set! f 2 body)))
 
@@ -132,24 +135,36 @@
 (define (imm-global! tag)
   (new-global! 'eqref #f (list (list 'i32.const tag) '(i32.const 0) (list 'struct.new T-IMM))))
 
+;;; Each table that grows with the program is a list, for its order, and a
+;;; hash table, for finding: a list searched once per use made compiling
+;;; take time as the square of the program's size.
 (define *global-vars* '())   ; (sym . globalidx) of the program's variables
+(define *global-vars-table* (make-eq-hashtable))
+(define (set-global-vars! l)
+  (set! *global-vars* l)
+  (set! *global-vars-table* (make-eq-hashtable))
+  (for-each (lambda (p) (hashtable-set! *global-vars-table* (car p) (cdr p))) l))
 (define (global-of sym)
-  (let ((g (assq sym *global-vars*)))
-    (if g (cdr g)
+  (let ((g (hashtable-ref *global-vars-table* sym #f)))
+    (or g
         (let ((i (new-global! 'eqref #t '((ref.null eq)))))
           (set! *global-vars* (cons (cons sym i) *global-vars*))
+          (hashtable-set! *global-vars-table* sym i)
           i))))
 
 ;;; Constants: symbols, strings and quoted data, made once at start-up
 (define *symbol-globals* '())   ; (name-string . global)
+(define *symbol-globals-table* (make-hashtable string-hash string=?))
 (define *const-globals* '())    ; (datum . global), compared with equal? for strings
+(define *const-globals-table* (make-equal-hashtable))
 (define *init-code* '())        ; reversed list of instruction lists
 
 (define (symbol-global sym)
-  (let* ((name (symbol->string sym)) (s (assoc name *symbol-globals*)))
-    (if s (cdr s)
+  (let* ((name (symbol->string sym)) (s (hashtable-ref *symbol-globals-table* name #f)))
+    (if s s
         (let ((g (new-global! 'eqref #t '((ref.null eq)))))
           (set! *symbol-globals* (cons (cons name g) *symbol-globals*))
+          (hashtable-set! *symbol-globals-table* name g)
           (set! *init-code*
                 (cons (append (list (list 'ref.null (vector-ref *clo-types* 1)))
                               (string-code name)
@@ -193,18 +208,27 @@
         ((char? x) (list (list 'i32.const (char->integer x)) (list 'call (helper '$char))))
         ((symbol? x) (list (list 'global.get (symbol-global x))))
         ((or (string? x) (pair? x) (vector? x))
-         (let ((c (assoc x *const-globals*)))
-           (if c (list (list 'global.get (cdr c)))
+         (let ((c (hashtable-ref *const-globals-table* x #f)))
+           (if c (list (list 'global.get c))
                (let* ((build (datum-code x))
                       (g (new-global! 'eqref #t '((ref.null eq)))))
                  (set! *const-globals* (cons (cons x g) *const-globals*))
+                 (hashtable-set! *const-globals-table* x g)
                  (set! *init-code* (cons (append build (list (list 'global.set g))) *init-code*))
                  (list (list 'global.get g))))))
         (else (error "Schemer: cannot compile the constant" x))))
 
 (define (datum-code x)
   (cond ((string? x) (string-code x))
-        ((pair? x) (append (datum-code (car x)) (datum-code (cdr x)) (list (list 'struct.new T-PAIR))))
+        ;; a list: its elements in order, its tail, then one struct.new per
+        ;; pair -- the code the recursion on the cdr made, made by a loop,
+        ;; so a quoted list of any length keeps the stack flat
+        ((pair? x) (let loop ((l x) (cars '()) (n 0))
+                     (if (pair? l)
+                         (loop (cdr l) (cons (car l) cars) (+ n 1))
+                         (append (apply append (map datum-code (reverse cars)))
+                                 (datum-code l)
+                                 (map (lambda (i) (list 'struct.new T-PAIR)) (iota n))))))
         ((vector? x) (let ((items (vector->list x)))
                        (append (apply append (map datum-code items))
                                (list (list 'array.new_fixed T-VEC (length items))))))
@@ -218,8 +242,13 @@
 ;;; directly (call $f), not through their closure.
 
 (define *known-globals* '())   ; (sym funcidx arity)
+(define *known-globals-table* (make-eq-hashtable))
+(define (known-global sym) (hashtable-ref *known-globals-table* sym #f))
+(define (add-known-global! entry)
+  (set! *known-globals* (cons entry *known-globals*))
+  (hashtable-set! *known-globals-table* (car entry) entry))
 (define (known-func sym)
-  (let ((k (assq sym *known-globals*)))
+  (let ((k (known-global sym)))
     (if k (cadr k) (error "Schemer: the library lacks" sym))))
 
 (define (fixed-lambda? e)
@@ -319,7 +348,7 @@
 
 (define (gen-global-value e f)
   ;; a known top-level procedure is made with its own function
-  (let ((k (and (eq? (car e) 'gdef) (assq (cadr e) *known-globals*))))
+  (let ((k (and (eq? (car e) 'gdef) (known-global (cadr e)))))
     (if k
         (gen-lambda (caddr e) f (cadr k))
         (gen (caddr e) f #f))))
@@ -400,12 +429,21 @@
 ;;; Each lambda node gets its function index once (lambda-func!); its
 ;;; free variables are computed once (lambda-free).
 
-(define *lambda-info* '())   ; (node funcidx free)
+(define *lambda-info* '())   ; unused: the information is kept on the node
+;; The information (node funcidx free) is kept on the lambda node itself,
+;; after its body: (lambda params rest body (generation . info)).  Searching
+;; a list of every lambda for each node made compiling take time as the
+;; square of the program's size.  A compiler kept by its host compiles many
+;; requests with the library expanded once (link.scm), so the information
+;; carries the request's generation, and an older one is replaced.
+(define *lambda-generation* 0)
 (define (lambda-info node)
-  (let ((i (assq node *lambda-info*)))
-    (or i (let ((new (list node #f #f)))
-            (set! *lambda-info* (cons new *lambda-info*))
-            new))))
+  (let ((tail (cdddr node)))
+    (if (and (pair? (cdr tail)) (eqv? (car (cadr tail)) *lambda-generation*))
+        (cdr (cadr tail))
+        (let ((new (list node #f #f)))
+          (set-cdr! tail (list (cons *lambda-generation* new)))
+          new))))
 (define (lambda-variadic? node) (or (caddr node) (> (length (cadr node)) *max-args*)))
 (define (lambda-type node)
   (if (lambda-variadic? node) T-FV (vector-ref *fn-types* (length (cadr node)))))
@@ -549,9 +587,9 @@ GROUP: variables of a letrec group, whose slots are filled later."
      ((and (eq? (car fn) 'lambda) (not (caddr fn)) (= (length (cadr fn)) n))
       (gen-let (list 'let (map list (cadr fn) args) (cadddr fn)) f tail))
      ;; a known top-level procedure
-     ((and (eq? (car fn) 'gref) (assq (cadr fn) *known-globals*)
-           (= (caddr (assq (cadr fn) *known-globals*)) n))
-      (let ((k (assq (cadr fn) *known-globals*)))
+     ((and (eq? (car fn) 'gref) (known-global (cadr fn))
+           (= (caddr (known-global (cadr fn))) n))
+      (let ((k (known-global (cadr fn))))
        (if (and tail (eqv? (vector-ref f 4) (cadr k)))
         (gen-self-jump args f)
         (append (if tail (fuel-check) '())
@@ -559,15 +597,15 @@ GROUP: variables of a letrec group, whose slots are filled later."
                 (apply append (map (lambda (a) (gen a f #f)) args))
                 (list (list (if tail 'return_call 'call) (cadr k)))))))
      ;; a known top-level procedure with a rest list: all arguments in a list
-     ((and (eq? (car fn) 'gref) (assq (cadr fn) *known-globals*)
-           (< (caddr (assq (cadr fn) *known-globals*)) 0)
-           (>= n (- -1 (caddr (assq (cadr fn) *known-globals*)))))
+     ((and (eq? (car fn) 'gref) (known-global (cadr fn))
+           (< (caddr (known-global (cadr fn))) 0)
+           (>= n (- -1 (caddr (known-global (cadr fn))))))
       (append (if tail (fuel-check) '())
               (list (list 'ref.null T-CLOV))
               (apply append (map (lambda (a) (gen a f #f)) args))
               (list (list 'global.get G-NIL))
               (map (lambda (a) (list 'struct.new T-PAIR)) args)
-              (list (list (if tail 'return_call 'call) (cadr (assq (cadr fn) *known-globals*))))))
+              (list (list (if tail 'return_call 'call) (cadr (known-global (cadr fn)))))))
      ;; a known local procedure
      ((and (eq? (car fn) 'lref) (known-local (cadr fn)) (= (cdr (known-local (cadr fn))) n))
       (if (and tail (eqv? (vector-ref f 4) (car (known-local (cadr fn)))))

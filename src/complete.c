@@ -179,6 +179,19 @@ int getfilename_default(char *prompt, char *buf, int nbuf)
     return complete_filename(prompt,buf,nbuf,F_NONE);
 }
 
+/* Normal mode's command line (normal.scm): Scheme completes the whole line
+ * ("e scr" -> "e scrap2.org"), on the "complete-ex" event.  "" when it is
+ * cancelled (C-g, or backspace on an empty line) or empty. */
+char *fe_ex_prompt(void)
+{
+    static char line[4096];
+    completion_event = "complete-ex";
+    int accepted = line_edit(":", line, sizeof line, F_EX, complete_name);
+    completion_event = "complete-file";
+    if (!accepted) line[0] = '\0';
+    return line;
+}
+
 /* Shell text is completed without filename expansion or execution. */
 int getcommand(char *buf, int nbuf)
 {

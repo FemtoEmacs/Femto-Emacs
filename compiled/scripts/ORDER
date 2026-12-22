@@ -29,6 +29,7 @@ compiled/scripts/help.scm
 compiled/scripts/kill-ring.scm
 compiled/scripts/menu.scm
 compiled/scripts/read-only.scm
+compiled/scripts/normal.scm
 compiled/scripts/shell.scm
 compiled/scripts/polytonic.scm
 compiled/scripts/chinese.scm

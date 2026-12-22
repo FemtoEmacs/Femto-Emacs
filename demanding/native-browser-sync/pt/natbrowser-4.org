@@ -1,0 +1,66 @@
+#+TITLE: Navegador e janela nativa 4/4: um prompt e uma pasta autorizada
+#+DATE: 20 de dezembro de 2026
+
+Etapa 4 do teste de uma regra: *C-x C-s em qualquer uma das janelas
+salva o arquivo e coloca o texto dele na outra janela.* O
+natbrowser-1.org explica as notas (M-: (fe-backdoor-note "PASSO 3 ok"))
+e o que quer dizer "digite B1 e um espaço". Faça as etapas em ordem:
+esta continua o texto que as anteriores deixaram em natbrowser-test.md.
+
+* Começar
+- [ ] Na outra janela de terminal:
+  #+begin_src sh
+  cd ~/chezweb-testes
+  chezweb natbrowser-test.md
+  #+end_src
+  No Windows, abra o Chezweb pelo menu Iniciar e digite
+  C-x C-f chezweb-testes/natbrowser-test.md RET.
+- [ ] M-x backdoor-claude (B/D aparece na linha de modo).
+- [ ] C-c d. O Chrome abre com o mesmo texto.
+
+* 8. Um prompt aberto na janela nativa
+- [ ] Na janela nativa: C-x C-f, e deixe o prompt aberto.
+- [ ] No Chrome: digite B8 e um espaço, depois C-x C-s. Depois de uns dez
+  segundos o Chrome diz "Save not confirmed. Close any native prompt and
+  retry; your browser changes remain unsaved." (gravação não confirmada;
+  feche o prompt nativo e tente de novo; as mudanças do navegador
+  continuam sem salvar). O arquivo não tem B8.
+- [ ] Na janela nativa: C-g.
+- [ ] No Chrome: C-x C-s de novo. Agora salva, e a janela nativa
+  mostra B8.
+- [ ] Nota: =PASSO 8 ok=.
+
+* 9. Salvar numa pasta autorizada
+- [ ] Na janela nativa: digite N9 e um espaço. Não salve.
+- [ ] No Chrome: aperte o botão *Choose folder* (escolher pasta) e
+  escolha ~/chezweb-testes (no Windows, a pasta chezweb-testes, e não
+  a pasta do usuário inteira: o Chrome recusa as pastas do sistema).
+  Depois C-x C-f, TAB, escolha natbrowser-test.md.
+  O Chrome o abre a partir da pasta.
+- [ ] Digite B9 e um espaço, depois C-x C-s. O Chrome diz "Saved ..."
+  (salvo).
+- [ ] A janela nativa diz "Saved from the browser; this buffer has the
+  text, and the native edits are in #natbrowser-test.md#." (salvo pelo
+  navegador; este buffer tem o texto, e as edições nativas estão em
+  #natbrowser-test.md#). Ela mostra B9, não N9, e nenhum buffer
+  =*web-1*= aparece (C-x C-b).
+- [ ] Nota: =PASSO 9 ok=.
+
+* Encerrar
+- [ ] No Chrome: C-x C-c. A aba fecha; a janela nativa continua aberta.
+- [ ] Na janela nativa: M-x backdoor-claude (B/D desaparece). A mensagem
+  dá o nome do registro desta etapa em ~/.chezemax/recordings.
+- [ ] C-x C-c.
+
+* Enviar o resultado
+- [ ] Copie os quatro registros para a pasta de teste:
+  #+begin_src sh
+  cp -r ~/.chezemax/recordings ~/chezweb-testes/
+  #+end_src
+  No Windows:
+  #+begin_src bat
+  xcopy /E /I "%USERPROFILE%\.chezemax\recordings" "%USERPROFILE%\chezweb-testes\recordings"
+  #+end_src
+- [ ] Envie a pasta ~/chezweb-testes para quem pediu o teste, ou peça ao
+  Claude da sua máquina, aberto na pasta do repositório, que confira o
+  resultado com demanding/native-browser-sync/EXPECTED.md.

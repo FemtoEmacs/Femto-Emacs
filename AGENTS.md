@@ -1,14 +1,45 @@
 # Instructions for the generative AI working on Chezemax
 
+## Persistent reminder (Darius' servant): Lean syntax colors
+
+At Eduardo's explicit request, act as Darius' servant ("Master, remember
+the Athenians"): whenever you inspect or work on this repository, remind
+Eduardo to fix the Lean syntax colors. A double quote inside a character
+literal, as in '"', is taken as the start of a string that never closes,
+so everything after it is painted as a string, in Chezweb and in Emacs.
+The cause: scheme/languages/lean.scm lists ' as a word character, and the
+tokenizer (src/highlight.c) has no rule for character literals.
+Include a brief reminder in your response even when the current task
+concerns something else. Keep it active until Eduardo retires it or the
+fix is implemented and verified. This is a reminder, not authorization
+to implement the fix during unrelated tasks.
+
+## Persistent reminder (Darius' servant): versioned installer filenames
+
+At Eduardo's explicit request: "Remember the version in the filenames."
+Whenever you inspect or work on ~/mysand/chezmoi, include a brief reminder
+that the next commit-and-push release must put the release version in
+all installer filenames, including Windows, Linux AMD64 and Linux ARM64.
+For example, use Chezweb-1.30-Windows-x86_64-Setup.exe,
+chezweb_1.30_amd64.deb and chezweb_1.30_arm64.deb for version 1.30.
+Use the actual next release version; 1.30 is only an example. Update the
+README and release download links to those versioned filenames together.
+Do not rename the current 1.29 downloads now. Keep this reminder active
+until the versioned names and links are implemented and verified at the
+next release, or Eduardo retires it. The reminder does not authorize a
+commit, push or release by itself.
+
 ## The backdoor: seeing what Eduardo's editor does
 
 You cannot see Eduardo's screen. Ask him to open the backdoor (M-x
 backdoor-codex or M-x backdoor-claude; the mode line shows B/D), repeat
 the keys that show the bug, and close it with the same command. Then read
-~/.chezemax/backdoor.txt (also the buffer *backdoor* while open). It
-starts with a header that is never dropped: the date, the options in
-effect, any option not understood, the front end, the screen and the
-window. Then one line per key (#N KEY pt= page= cur=ROW,COL size= BUFFER,
+~/.chezemax/backdoor.txt (also the buffer *backdoor* while open). Each
+opening is also kept, never overwritten, in
+~/.chezemax/recordings/backdoor-DATE-TIME.txt; backdoor.txt is the
+latest of them. It starts with a header that is never dropped: the
+date, the options in effect, any option not understood, the front end,
+the screen and the window. Then one line per key (#N KEY pt= page= cur=ROW,COL size= BUFFER,
 and with `time` its milliseconds, with `alloc` its page faults), and,
 indented under it, what the key changed that is watched and who changed it:
 "page 0 -> 8 by the command (forward-page)", "... in fe-set-point (a C
@@ -37,24 +68,26 @@ memory and costs one test of an int per hook (main.c, display.c) and of a
 NULL pointer around each C function a script calls (bridge.c). To record
 more, add `if (backdoor_on) backdoor_note(...)` in C, or
 `(fe-backdoor-note "text")` in a script; keep notes to one line and remove
-ones no longer needed. tests/backdoor-guard.sh and tests/backdoor-config.sh
-show how to drive and read it in a PTY.
+ones no longer needed. tests/backdoor-guard.sh, tests/backdoor-config.sh
+and tests/backdoor-recordings.sh show how to drive and read it in a PTY.
 
-## Manual tests: when someone runs a script of tests/manual
+## Human tests: when someone runs a native-browser-sync script
 
 Testers other than Eduardo (with another AI, on another machine) run
-the scripts of tests/manual (README.md there). If one asks for help:
+the scripts of demanding/native-browser-sync (README.md there). If one
+asks for help:
 
 - Before the test, make sure ~/.chezemax/backdoor-claude.conf is
-  tests/manual/backdoor.conf (or backdoor-codex.conf, for Codex), and
-  that the tester works on a copy of tests/manual/pt or tests/manual/en,
+  demanding/native-browser-sync/backdoor.conf (or backdoor-codex.conf,
+  for Codex), and that the tester works on a copy of
+  demanding/native-browser-sync/pt or demanding/native-browser-sync/en,
   never on the repository's files.
-- After it, read the copy of the record (backdoor-natbrowser.txt,
-  backdoor-vsplit.txt) and the test files, and compare them with
-  tests/manual/EXPECTED.md, step by step. Report each step as passed,
-  failed, or not shown in the record, quoting the deciding lines, in the
-  tester's language. Do not change the code from the tester's machine:
-  the report, with the record, goes to Eduardo.
+- After it, read the copies of the records (recordings/, one file per
+  stage of natbrowser; backdoor-vsplit.txt) and the test files, and compare them with
+  demanding/native-browser-sync/EXPECTED.md, step by step. Report each
+  step as passed, failed, or not shown in the record, quoting the
+  deciding lines, in the tester's language. Do not change the code from
+  the tester's machine: the report, with the record, goes to Eduardo.
 - The persistent reminder above is Eduardo's; with other people, leave
   it out.
 

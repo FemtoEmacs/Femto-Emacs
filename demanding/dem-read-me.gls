@@ -41,6 +41,8 @@ keys to type, and what must happen.
 The guidelines:
   dem-open-parens.gls         10 MB of ( on one line, never closed
   dem-open-parens-lines.gls   100,000 lines of (, never closed
+  dem-open-parens-64.gls      the same 10 MB in lines of 64 (; normal mode
+                              and Neovim side by side
   dem-balanced.gls            8 MB of good Scheme: 1,000,000 deep, parens in
                               strings, comments, characters
   dem-deep-sexp.gls           one s-expression 20,000 levels deep
@@ -59,3 +61,7 @@ The guidelines:
   dem-huge.gls                1.28 GB: C-x C-f opens it in shards
   dem-backup.gls              the safe save and the backups
   dem-autosave.gls            auto-save, a crash and M-x recover-file
+
+The folder native-browser-sync has step-by-step scripts for a person
+at the keyboard: the browser and the native window side by side, and the
+side-by-side split (C-x 3).  Its README.md says how to begin.

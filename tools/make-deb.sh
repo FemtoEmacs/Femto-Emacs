@@ -26,7 +26,8 @@ command -v dpkg-deb >/dev/null && command -v dpkg-shlibdeps >/dev/null ||
  { echo 'make-deb: needs dpkg-deb and dpkg-shlibdeps (apt install dpkg-dev)' >&2; exit 1; }
 
 arch=$(dpkg --print-architecture)
-base=$(sed -n 's/^#define VERSION[^"]*"Chezweb \([0-9.]*\).*/\1/p' src/header.h)
+# the machine version, before the shown one in parentheses
+base=$(sed -n 's/^#define VERSION[^"]*"Chezweb \([0-9][0-9.]*[0-9]\) .*/\1/p' src/header.h)
 [ -n "$base" ] || { echo 'make-deb: no version in src/header.h' >&2; exit 1; }
 # 0.1+20261110, and the commit when known (the workflow gives it)
 version="$base+$(date -u +%Y%m%d)${DEB_REVISION:+.$DEB_REVISION}"

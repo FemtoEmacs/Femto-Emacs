@@ -15,6 +15,7 @@
  *   C-k                          delete from the cursor to the end
  *   C-u                          delete the whole answer
  *   RET accepts, C-g cancels; TAB completes, when the prompt can
+ *   (normal mode's : also cancels with backspace on an empty answer)
  *
  * Typed text goes in at the cursor.  The text is UTF-8: the cursor moves
  * by characters, never into the middle of one.  Mouse reports and keys
@@ -164,7 +165,7 @@ int line_edit(char *prompt, char *buf, int nbuf, int flag,
 {
 	int len, pos, c, last_tab = 0;
 
-	if (flag == F_CLEAR) buf[0] = '\0';
+	if (flag == F_CLEAR || flag == F_EX) buf[0] = '\0';
 	len = (int) strlen(buf);
 	if (len > nbuf - 1) {
 		len = nbuf - 1;
@@ -201,6 +202,8 @@ int line_edit(char *prompt, char *buf, int nbuf, int flag,
 		case 0x08:
 		case 0x7f: {                    /* backspace */
 			int from = char_before(buf, pos);
+			if (len == 0 && flag == F_EX)  /* Vim: backspace on : alone */
+				return FALSE;
 			if (pos > 0) {
 				len = delete_bytes(buf, len, from, pos);
 				pos = from;

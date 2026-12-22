@@ -12,6 +12,7 @@
 
 #define F_NONE          0
 #define F_CLEAR         1
+#define F_EX            2   /* cleared; backspace on an empty answer cancels (Vim's :) */
 
 #ifndef FEMTO_POINT_T
 typedef long point_t;

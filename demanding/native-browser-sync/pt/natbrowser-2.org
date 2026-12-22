@@ -1,0 +1,49 @@
+#+TITLE: Navegador e janela nativa 2/4: as duas janelas editadas
+#+DATE: 20 de dezembro de 2026
+
+Etapa 2 do teste de uma regra: *C-x C-s em qualquer uma das janelas
+salva o arquivo e coloca o texto dele na outra janela.* O
+natbrowser-1.org explica as notas (M-: (fe-backdoor-note "PASSO 3 ok"))
+e o que quer dizer "digite B1 e um espaço". Faça as etapas em ordem:
+esta continua o texto que as anteriores deixaram em natbrowser-test.md.
+
+* Começar
+- [ ] Na outra janela de terminal:
+  #+begin_src sh
+  cd ~/chezweb-testes
+  chezweb natbrowser-test.md
+  #+end_src
+  No Windows, abra o Chezweb pelo menu Iniciar e digite
+  C-x C-f chezweb-testes/natbrowser-test.md RET.
+- [ ] M-x backdoor-claude (B/D aparece na linha de modo).
+- [ ] C-c d. O Chrome abre com o mesmo texto.
+
+* 3. As duas editadas; o navegador salva
+- [ ] Na janela nativa: digite N3 e um espaço. Não salve.
+- [ ] No Chrome: digite B3 e um espaço, depois C-x C-s.
+- [ ] O Chrome diz "Saved ...; previous native edits saved in
+  #natbrowser-test.md#." (salvo; as edições nativas anteriores foram
+  guardadas em #natbrowser-test.md#).
+- [ ] A janela nativa mostra B3 e não mais N3; sem =*=.
+- [ ] O arquivo de recuperação tem N3: na janela nativa, C-x C-f
+  #natbrowser-test.md# RET, confira, depois C-x k RET.
+- [ ] C-x k faz a janela voltar para natbrowser-test.md (nunca para
+  *backdoor*).
+- [ ] Nota: =PASSO 3 ok=.
+
+* 4. As duas editadas; a janela nativa salva
+- [ ] No Chrome: digite B4 e um espaço. Não salve.
+- [ ] Na janela nativa: digite N4 e um espaço, depois C-x C-s.
+- [ ] Em menos de um segundo o Chrome mostra N4 e não mais B4, e diz
+  "Synced. Previous browser edits saved in #natbrowser-test.md#."
+  (sincronizado; as edições anteriores do navegador foram guardadas em
+  #natbrowser-test.md#).
+- [ ] O arquivo de recuperação agora tem B4 (C-x C-f, como no passo 3).
+  C-x k RET volta para natbrowser-test.md.
+- [ ] Nota: =PASSO 4 ok=.
+
+* Encerrar
+- [ ] No Chrome: C-x C-c. A aba fecha; a janela nativa continua aberta.
+- [ ] Na janela nativa: M-x backdoor-claude (B/D desaparece). A mensagem
+  dá o nome do registro desta etapa em ~/.chezemax/recordings.
+- [ ] C-x C-c. A etapa 3 é natbrowser-3.org.

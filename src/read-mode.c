@@ -1,14 +1,16 @@
 /* Native READ and copy-only Vim navigation. No text mutation is permitted.
- * Movement uses the same visual-row functions as the Emacs C keymap. */
+ * Movement uses the same visual-row functions as the Emacs C keymap.
+ * Mode 3 is the editing normal mode (normal.scm): every key goes to Scheme
+ * first, which edits, and hands motions back here through fe-read-key. */
 #include "header.h"
 
 void fe_read_mode(int mode)
 {
-	if (!curbp || mode < 0 || mode > 2) return;
+	if (!curbp || mode < 0 || mode > 3) return;
 	curbp->b_read_mode = mode;
 	curbp->b_read_visual = curbp->b_read_pending = 0;
 	curbp->b_read_count = 0;
-	if (mode) curbp->b_flags |= B_READONLY;
+	if (mode == 1 || mode == 2) curbp->b_flags |= B_READONLY;
 	else curbp->b_flags &= ~B_READONLY;
 }
 
@@ -16,8 +18,18 @@ int fe_read_state(char *name)
 {
 	for (buffer_t *bp = bheadp; bp; bp = bp->b_next)
 		if (!strcmp(name, bp->b_bname))
-			return bp->b_read_mode ? bp->b_read_mode + (bp->b_read_visual ? 2 : 0) : 0;
+			/* 1 read, 2 copy-only vim, 3 and 4 their visual; 5 normal, 6 its visual */
+			return bp->b_read_mode == 3 ? (bp->b_read_visual ? 6 : 5)
+			     : bp->b_read_mode ? bp->b_read_mode + (bp->b_read_visual ? 2 : 0) : 0;
 	return 0;
+}
+
+/* The current buffer's paren highlight (command.c, match_parens): WHICH 0,
+   the paren near the cursor; 1, its match; -1 when none is shown. */
+long fe_paren_highlight(int which)
+{
+	if (!curbp) return -1;
+	return (long) (which ? curbp->b_paren : curbp->b_paren_at);
 }
 
 static point_t size(void) { return document_size(curbp); }
@@ -166,14 +178,15 @@ int fe_read_key(char *key)
 		reset(); return 1;
 	}
 	/* No deletion, paste, undo, insert/open-line, replace or replay in
-	 * either mode. Never let these reach the former Vim editing handler. */
-	if (strchr("dxpPuUoOaAIrRJ.:", key[0]) && key[0] && !key[1]) {
+	 * either copy-only mode; normal mode (3) edits them in Scheme. */
+	if (curbp->b_read_mode != 3 && strchr("dxpPuUoOaAIrRJ.:", key[0]) && key[0] && !key[1]) {
 		msg("Copy-only mode: i returns to Emacs to edit"); reset(); return 1;
 	}
-	if (!strcmp(key, "C-y") || !strcmp(key, "C-r") || !strcmp(key, "C-k") ||
-	    !strcmp(key, "C-w") || !strcmp(key, "backspace") || !strcmp(key, "delete") || !strcmp(key, "DEL") ||
-	    !strcmp(key, "C-_") || !strcmp(key, "esc C-_") || !strcmp(key, "esc _") ||
-	    !strcmp(key, "C-x u")) {
+	if (curbp->b_read_mode != 3 &&
+	    (!strcmp(key, "C-y") || !strcmp(key, "C-r") || !strcmp(key, "C-k") ||
+	     !strcmp(key, "C-w") || !strcmp(key, "backspace") || !strcmp(key, "delete") || !strcmp(key, "DEL") ||
+	     !strcmp(key, "C-_") || !strcmp(key, "esc C-_") || !strcmp(key, "esc _") ||
+	     !strcmp(key, "C-x u"))) {
 		msg("Copy-only mode: i returns to Emacs to edit"); reset(); return 1;
 	}
 	int motion = 1;
@@ -214,5 +227,7 @@ int fe_read_key(char *key)
 int read_mode_event(const char *kind, const char *arg)
 {
 	if (strcmp(kind, "key") && strcmp(kind, "self-insert")) return 0;
+	/* normal mode: Scheme sees the key first (normal.scm) */
+	if (curbp && curbp->b_read_mode == 3) return 0;
 	return fe_read_key((char *)arg);
 }
