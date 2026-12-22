@@ -17,9 +17,21 @@ find_run() {
 linux_run=$(find_run linux-deb.yml)
 portable_run=${2:-$(gh run list -w windows-preview.yml -b windows -e push -s success --limit 1 --json databaseId --jq ' .[0].databaseId // empty')}
 if [ -n "$portable_run" ]; then
-  gh run view "$portable_run" --json workflowName,headBranch,event,jobs \
-    --jq 'select(.workflowName == "Windows preview" and .headBranch == "windows" and .event == "push") | .jobs[] | select(.name == "package / installer") | .conclusion' |
-    grep -qx success
+  workflow=$(gh run view "$portable_run" --json workflowName --jq .workflowName)
+  case "$workflow" in
+    'Windows preview')
+      gh run view "$portable_run" --json headBranch,event,jobs \
+        --jq 'select(.headBranch == "windows" and .event == "push") | .jobs[] | select(.name == "package / installer") | .conclusion' |
+        grep -qx success
+      ;;
+    'Portable build')
+      test "$(gh run view "$portable_run" --json headSha --jq .headSha)" = "$sha"
+      gh run view "$portable_run" --json headBranch,event,jobs \
+        --jq 'select(.headBranch == "master" and .event == "push") | .jobs[] | select(.name == "Windows x86_64 installer / installer") | .conclusion' |
+        grep -qx success
+      ;;
+    *) echo "Unexpected Windows build workflow: $workflow" >&2; exit 1 ;;
+  esac
 fi
 if [ -z "$linux_run" ] || [ -z "$portable_run" ]; then
   echo "Waiting for both workflows on $sha"
