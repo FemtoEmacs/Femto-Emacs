@@ -1,0 +1,55 @@
+#+TITLE: Browser and native window 3/4: read-only, closed and Save As
+#+DATE: 20 December 2026
+
+Stage 3 of the test of one rule: *C-x C-s in either window saves
+the file and puts its text in the other window.* natbrowser-1.org
+explains the notes (M-: (fe-backdoor-note "STEP 3 ok")) and what "type
+B1 and a space" means. Do the stages in order: this one continues the
+text the earlier stages left in natbrowser-test.md.
+
+* Start
+- [ ] In the other terminal window:
+  #+begin_src sh
+  cd ~/chezweb-tests
+  chezweb natbrowser-test.md
+  #+end_src
+  On Windows, open Chezweb from the Start menu and type
+  C-x C-f chezweb-tests/natbrowser-test.md RET.
+- [ ] M-x backdoor-claude (B/D in the mode line).
+- [ ] C-c d. Chrome opens with the same text.
+
+* 5. A read-only native buffer
+- [ ] In the native window: C-x C-q (the buffer becomes read-only).
+- [ ] In Chrome: type B5 and a space, then C-x C-s.
+- [ ] Chrome refuses, in red: "Not saved: the native buffer of
+  .../natbrowser-test.md is read-only (C-x C-q there makes it
+  writable). Browser changes remain unsaved." The native window still
+  shows no B5.
+- [ ] In the native window: C-x C-q (writable again).
+- [ ] In Chrome: C-x C-s. Now it saves, and the native window shows B5.
+- [ ] Note: =STEP 5 ok=.
+
+* 6. The native buffer closed and opened again
+- [ ] In the native window: C-x k RET. The window shows *scratch*, the
+  only other buffer you could have used; never *backdoor*.
+- [ ] C-x C-f natbrowser-test.md RET.
+- [ ] In Chrome: type B6 and a space, then C-x C-s. The native window
+  shows B6.
+- [ ] In the native window: type N6 and a space, then C-x C-s. Chrome
+  shows N6.
+- [ ] Note: =STEP 6 ok=.
+
+* 7. Save As in the native window
+- [ ] In the native window: C-x C-w, clear the name it offers (C-a C-k),
+  type natbrowser-copy.md, RET. The native window now visits the copy.
+- [ ] In Chrome: type B7 and a space, then C-x C-s. Chrome saves
+  natbrowser-test.md; the native window (the copy) does not change.
+- [ ] In the native window: C-x C-f natbrowser-test.md RET. It shows B7.
+- [ ] Type N7 and a space, then C-x C-s. Chrome shows N7.
+- [ ] Note: =STEP 7 ok=.
+
+* Stop
+- [ ] In Chrome: C-x C-c. The tab closes; the native window stays.
+- [ ] In the native window: M-x backdoor-claude (B/D goes away). The
+  message names this stage's record in ~/.chezemax/recordings.
+- [ ] C-x C-c. Stage 4 is natbrowser-4.org.

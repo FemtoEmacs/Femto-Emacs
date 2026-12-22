@@ -110,6 +110,10 @@
    ("bad colours" (color-number 'nonsense))
    ("builtin-command-names" (builtin-command-names))
    ("version" (get-version-string))
+   ("version countdown" (list (version-countdown-message (get-version-string))
+                              (version-countdown-message "Chezweb 1.41.4 (1.42-2), x")
+                              (version-countdown-message "Chezweb 1.42 (1.42-1), x")
+                              (version-countdown-message "Chezweb 1.42, x")))
    ;; highlight.scm
    ("C keywords, numbers, comments" (faces "int x = 42; // hi" "a.c"))
    ("C block comment and string" (faces "/* a */ \"s\\\"q\"" "a.c"))

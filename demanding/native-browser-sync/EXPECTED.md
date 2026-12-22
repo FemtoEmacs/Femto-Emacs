@@ -1,11 +1,14 @@
-# What the manual tests should leave behind
+# What the human tests should leave behind
 
-This file is for whoever checks a manual test: a maintainer, or the AI
+This file is for whoever checks a human test: a maintainer, or the AI
 (Claude, Codex) on the tester's machine. The tester sends, or leaves in
 `~/chezweb-tests` (`~/chezweb-testes` for the Portuguese scripts):
 
-- `backdoor-natbrowser.txt` and `backdoor-vsplit.txt`: copies of
-  `~/.chezemax/backdoor.txt`, one for each script;
+- `recordings/`: a copy of `~/.chezemax/recordings`, where the backdoor
+  keeps every opening in its own file, `backdoor-DATE-TIME.txt`; the
+  four stages of natbrowser leave one each;
+- `backdoor-vsplit.txt`: a copy of `~/.chezemax/backdoor.txt` after
+  vsplit.md;
 - the test files: `natbrowser-test.md`, `natbrowser-copy.md`,
   `#natbrowser-test.md#`, `vsplit-test.md` and `vsplit-test.c`.
 
@@ -42,14 +45,21 @@ AGENTS.md ("The backdoor") explains the format; in short:
   native window (src/browser-save.h, src/browser-launch.c). They appear
   under the key the native window was handling, or alone.
 
-## natbrowser-interaction.org: one rule for saving
+## natbrowser-1.org to natbrowser-4.org: one rule for saving
 
 The rule: C-x C-s in either window saves the file and puts its text in
 the other window; unsaved edits there go to `#natbrowser-test.md#`.
 
+The test runs in four stages, each in its own session of the editor,
+with its own record: stage 1 has steps 1-2, stage 2 steps 3-4, stage 3
+steps 5-7, stage 4 steps 8-9. Tell the records apart by the notes
+(`STEP n`, `PASSO n`) or by their dates. A stage with no record was not
+done; a record that holds other keys belongs to another test (the
+folder keeps every opening of the backdoor).
+
 | Step | Passes when the record has | Fails when |
 |---|---|---|
-| 0 | `#1 C-c d ... natbrowser-test.` | no C-c d; options not read |
+| start | in each record, a `C-c d ... natbrowser-test.` near the top | no C-c d; options not read |
 | 1 | `chezweb: browser C-x C-s, N bytes: 200 Saved .../natbrowser-test.md` | no 200; any 409 or 500 |
 | 2 | a key `C-x C-s ... natbrowser-test.`, then `chezweb: native C-x C-s of natbrowser-test., N bytes, sent to the browser (version V)` | the native save is not "sent to the browser" |
 | 3 | `chezweb: browser C-x C-s ...: 200 Saved ...; previous native edits saved in #natbrowser-test.md#.`; then `C-x C-f ... #natbrowser-test`; then a `C-x k` line whose buffer is `natbrowser-test.` | the save message lacks the recovery file; C-x k shows `*backdoor*` or any other buffer |
@@ -59,7 +69,7 @@ the other window; unsaved edits there go to `#natbrowser-test.md#`.
 | 7 | `C-x C-w ... natbrowser-copy.`; a browser `200 Saved .../natbrowser-test.md` (the original file, not the copy); `C-x C-f ... natbrowser-test.`; a native save `sent to the browser` | the browser saves the copy |
 | 8 | a `C-x C-f` (the prompt), then one browser `200 Saved`: at once after the prompt closed (C-g within about ten seconds), or after the tester saved again (a save that timed out leaves no line) | a `200 Saved` while the prompt was open |
 | 9 | `chezweb: browser save into a granted folder, N bytes: Saved from the browser; this buffer has the text, and the native edits are in #natbrowser-test.md#.`; a final `C-x C-b` whose list (on screen) has no `*web-1*` | a conflict buffer `*web-N*` appears anywhere |
-| 10 | the last line `backdoor closed` | |
+| stop | in each record, the last line `backdoor closed` | a record without it: the stage did not end |
 
 The test files, at the end:
 

@@ -659,6 +659,15 @@ int   fe_buffer_count(void)          { return count_buffers(); }
 char *fe_buffer_name(void)           { return get_current_bufname(); }
 char *fe_buffer_filename(void)       { return curbp->b_fname; }
 int   fe_buffer_modified(void)       { return (curbp->b_flags & B_MODIFIED) != 0; }
+/* The first buffer with changes not saved, as C-x C-c counts them (not
+   the special ones), or "": normal mode's :q */
+char *fe_modified_buffer(void)
+{
+	for (buffer_t *bp = bheadp; bp != NULL; bp = bp->b_next)
+		if (!(bp->b_flags & B_SPECIAL) && (bp->b_flags & B_MODIFIED))
+			return bp->b_bname;
+	return "";
+}
 int   fe_buffer_read_only(void)      { return (curbp->b_flags & B_READONLY) != 0; }
 void  fe_set_read_only(int on)       { if (on) add_mode(curbp, B_READONLY); else delete_mode(curbp, B_READONLY); }
 int   fe_select_buffer(char *name)   { return select_buffer(name); }

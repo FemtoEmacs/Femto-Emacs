@@ -4,11 +4,11 @@ Unicode true
 !error "Supply CHEZWEB_VERSION from src/header.h through build-installer.sh"
 !endif
 Name "Chezweb ${CHEZWEB_VERSION}"
-VIProductVersion "${CHEZWEB_VERSION}.0.0"
+VIProductVersion "${CHEZWEB_PRODUCT_VERSION}"
 VIAddVersionKey "ProductName" "Chezweb"
 VIAddVersionKey "ProductVersion" "${CHEZWEB_VERSION}"
 VIAddVersionKey "FileDescription" "Chezweb installer"
-VIAddVersionKey "FileVersion" "${CHEZWEB_VERSION}.0.0"
+VIAddVersionKey "FileVersion" "${CHEZWEB_PRODUCT_VERSION}"
 OutFile "Chezweb-Windows-x86_64-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Chezweb"
 RequestExecutionLevel user

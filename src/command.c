@@ -720,6 +720,26 @@ void writefile()
 	}
 }
 
+/* Normal mode's :w FILE (normal.scm): C-x C-w without the prompt.  1
+ * saved; 0 not saved; -1 FILE is another file that exists, and FORCE (:w!)
+ * was not given. */
+int fe_write_file(char *name, int force)
+{
+	extern int save_overwrites;     /* gap.c: the file named is written */
+	struct stat st;
+	int saved;
+
+	if (name == NULL || name[0] == '\0' || strlen(name) >= NAME_MAX) return 0;
+	if (!force && strcmp(name, curbp->b_fname) != 0 && stat(name, &st) == 0) return -1;
+	save_overwrites = 1;
+	saved = save_buffer(curbp, name);
+	save_overwrites = 0;
+	if (saved != TRUE) return 0;
+	safe_strncpy(curbp->b_fname, name, NAME_MAX);
+	make_buffer_name(curbp->b_bname, curbp->b_fname);
+	return 1;
+}
+
 void killbuffer()
 {
 	buffer_t *kill_bp = curbp;
@@ -1091,7 +1111,8 @@ char* get_temp_file()
  * Show the paren matching the one near the cursor, as Emacs's
  * show-paren-mode does: a closing paren just before the cursor, or else an
  * opening paren under it.  (A closing paren under the cursor, with no
- * closing paren before it, is matched too, as FemtoEmacs always did.)  Both
+ * closing paren before it, is matched too, as FemtoEmacs always did.)  In
+ * vim-mode and normal mode only the bracket under the cursor.  Both
  * parens are drawn with the brace face: b_paren_at and b_paren.
  */
 static int closing_of(char c, char *open)
@@ -1129,7 +1150,11 @@ void match_parens()
 	if (buffer_is_empty(bp))
 		return;
 
-	char before = bp->b_point > 0 ? *ptr(bp, bp->b_point - 1) : 0;
+	/* In vim-mode and normal mode (2, 3) the cursor is on a character,
+	   as in Vim: only the bracket under it counts, never the one before,
+	   or % onto a closing paren would show its neighbour's pair. */
+	char before = bp->b_point > 0 && bp->b_read_mode < 2
+		? *ptr(bp, bp->b_point - 1) : 0;
 	char at = bp->b_point < size ? *ptr(bp, bp->b_point) : 0;
 
 	/* sexp.c: in Lisp, a paren in a string, a comment or #\( is not one,

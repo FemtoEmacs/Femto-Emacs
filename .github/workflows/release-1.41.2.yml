@@ -1,0 +1,25 @@
+name: Publish Chezweb 1.41.2
+on:
+  workflow_run:
+    workflows: [Portable build, Linux packages]
+    branches: [master]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: chezweb-release-1.41.2
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Publish the tested packages and source archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: sh git/release1412.sh

@@ -13,7 +13,7 @@
 
 (define (vim-state)
   (let ((s (fe-read-state (get-buffer-name))))
-    (cond ((= s 0) #f) ((>= s 3) 'visual) (else 'normal))))
+    (cond ((= s 0) #f) ((memv s '(3 4 6)) 'visual) (else 'normal))))
 
 (define (vim-active?) (and (vim-state) #t))
 
@@ -22,7 +22,8 @@
 
 (define (vim-tag buffer-name)
   (let ((s (fe-read-state buffer-name)))
-    (cond ((= s 0) "") ((>= s 3) " VISUAL") ((= s 2) " NORMAL") (else " READ"))))
+    ;; 5 and 6: the editing normal mode (normal.scm); 2: copy-only vim
+    (cond ((= s 0) "") ((= s 5) " NORMAL") ((>= s 3) " VISUAL") ((= s 2) " VIM") (else " READ"))))
 
 (define (vim-reset)
   (set! *vim-count* 0)

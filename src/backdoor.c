@@ -10,7 +10,9 @@
  * page) and from scripts ((fe-backdoor-note TEXT)).  The lines go to the
  * buffer *backdoor*, refreshed only while a window shows it, and to
  * ~/.chezemax/backdoor.txt, at most once a second, where the assistant
- * reads them.
+ * reads them.  Each opening also has its own file, never overwritten:
+ * ~/.chezemax/recordings/backdoor-DATE-TIME.txt, so a test in several
+ * stages keeps the record of every stage.
  *
  * The assistant configures it, before you open it, in
  * ~/.chezemax/backdoor-claude.conf (or -codex.conf), else
@@ -87,6 +89,7 @@ static unsigned long keys_seen;
 static int dirty_buffer, dirty_file;
 static time_t written;
 static char who[8];
+static char recording[80];             /* recordings/backdoor-...txt */
 
 /* the key being processed and what it found */
 typedef struct {
@@ -164,20 +167,52 @@ static size_t ring_text(void)
 	return len;
 }
 
-static void write_file(void)
+/* LEN bytes of scratch into ~/.chezemax/NAME, whole or not at all */
+static int write_text(const char *name, size_t len)
 {
 	char path[4096], temp[4200];
-	size_t len = ring_text();
 	FILE *f;
 
-	file_path(path, sizeof path, "backdoor.txt");
+	file_path(path, sizeof path, name);
 	snprintf(temp, sizeof temp, "%s.new", path);
-	if ((f = fopen(temp, "w")) == NULL) return;
+	if ((f = fopen(temp, "w")) == NULL) return 0;
 	int complete = fwrite(scratch, 1, len, f) == len;
 	if (fclose(f) != 0) complete = 0;
-	if (complete && rename(temp, path) == 0) dirty_file = 0;
-	else remove(temp);
+	if (complete && rename(temp, path) == 0) return 1;
+	remove(temp);
+	return 0;
+}
+
+/* backdoor.txt, the latest record, and this opening's own recording */
+static void write_file(void)
+{
+	size_t len = ring_text();
+	int done = write_text("backdoor.txt", len);
+
+	if (recording[0] && !write_text(recording, len)) done = 0;
+	if (done) dirty_file = 0;
 	written = time(NULL);
+}
+
+/* recordings/backdoor-DATE-TIME.txt, a name no earlier opening used */
+static void name_recording(const struct tm *tm)
+{
+	char stamp[32], path[4096];
+	struct stat st;
+	int n;
+
+	file_path(path, sizeof path, "recordings");
+	mkdir(path, 0755);
+	strftime(stamp, sizeof stamp, "%Y%m%d-%H%M%S", tm);
+	for (n = 1; n < 100; n++) {
+		if (n == 1)
+			snprintf(recording, sizeof recording, "recordings/backdoor-%s.txt", stamp);
+		else
+			snprintf(recording, sizeof recording, "recordings/backdoor-%s-%d.txt", stamp, n);
+		file_path(path, sizeof path, recording);
+		if (stat(path, &st) != 0) return;
+	}
+	recording[0] = '\0';           /* 99 in one second: backdoor.txt only */
 }
 
 static void detail(const char *format, ...)
@@ -565,7 +600,7 @@ static void open_backdoor(const char *name)
 {
 	char used[80], problems[400], text[BACKDOOR_WIDTH], watch[40];
 	time_t t = time(NULL);
-	struct tm *tm = localtime(&t);
+	struct tm now = *localtime(&t), *tm = &now;
 
 	configure(name, used, sizeof used, problems, sizeof problems);
 	snprintf(who, sizeof who, "%s", name);
@@ -598,6 +633,7 @@ static void open_backdoor(const char *name)
 	keys_seen = 0;
 	if (backdoor_watch) bridge_around_call = backdoor_ccall;
 	(void) find_buffer(BACKDOOR_BUFFER, TRUE);
+	name_recording(tm);
 	write_file();
 	msg("Backdoor open (B/D) for %s: C-x b *backdoor*; ~/.chezemax/backdoor.txt", who);
 }
@@ -619,7 +655,11 @@ static void close_backdoor(void)
 	ring_count = ring_next = ring_size = nheader = 0;
 	dirty_buffer = dirty_file = 0;
 	if (bp != NULL && bp->b_cnt == 0) delete_buffer(bp);
-	msg("Backdoor closed; its last lines are in ~/.chezemax/backdoor.txt");
+	if (recording[0])
+		msg("Backdoor closed; its lines are in ~/.chezemax/%s", recording);
+	else
+		msg("Backdoor closed; its last lines are in ~/.chezemax/backdoor.txt");
+	recording[0] = '\0';
 }
 
 static void toggle(const char *name)

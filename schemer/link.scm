@@ -251,32 +251,49 @@
 ;;; Which parts of the library a program needs
 ;;; ------------------------------------------------------------------
 
-(define (global-refs e acc)
-  (case (car e)
-    ((const lref) acc)
-    ((gref) (adjoin (cadr e) acc))
-    ((gset gdef) (global-refs (caddr e) (adjoin (cadr e) acc)))
-    ((lset) (global-refs (caddr e) acc))
-    ((if) (global-refs (cadddr e) (global-refs (caddr e) (global-refs (cadr e) acc))))
-    ((seq call) (fold-refs (cdr e) acc))
-    ((prim) (fold-refs (cddr e) acc))
-    ((lambda) (global-refs (cadddr e) acc))
-    ((let letrec) (global-refs (caddr e) (fold-refs (map cadr (cadr e)) acc)))
-    (else acc)))
-(define (fold-refs es acc) (if (null? es) acc (fold-refs (cdr es) (global-refs (car es) acc))))
+;; The globals that the forms ES refer to, each once, newest first, after
+;; ACC: what adjoining one by one gave, but each test of membership is a
+;; hash table's, not a search of all the names found so far.
+(define (fold-refs es acc)
+  (let ((seen (list->set acc)) (out acc))
+    (define (add! s)
+      (unless (hashtable-ref seen s #f)
+        (hashtable-set! seen s #t)
+        (set! out (cons s out))))
+    (define (walk e)
+      (case (car e)
+        ((const lref) #f)
+        ((gref) (add! (cadr e)))
+        ((gset gdef) (add! (cadr e)) (walk (caddr e)))
+        ((lset) (walk (caddr e)))
+        ((if) (walk (cadr e)) (walk (caddr e)) (walk (cadddr e)))
+        ((seq call) (for-each walk (cdr e)))
+        ((prim) (for-each walk (cddr e)))
+        ((lambda) (walk (cadddr e)))
+        ((let letrec) (for-each walk (map cadr (cadr e))) (walk (caddr e)))
+        (else #f)))
+    (for-each walk es)
+    out))
+(define (global-refs e acc) (fold-refs (list e) acc))
 
 (define *library-roots* '(%intern! %type-error %print))
 
 (define (needed-library lib user)
   "The definitions of LIB (gdef forms) that USER's forms reach."
-  (let loop ((todo (append *library-roots* (fold-refs user '()))) (seen '()))
-    (if (null? todo)
-        (filter (lambda (d) (memq (cadr d) seen)) lib)
-        (let ((s (car todo)))
-          (if (memq s seen)
-              (loop (cdr todo) seen)
-              (let ((defs (filter (lambda (d) (and (eq? (car d) 'gdef) (eq? (cadr d) s))) lib)))
-                (loop (append (fold-refs defs '()) (cdr todo)) (cons s seen))))))))
+  ;; LIB's definitions by name, in LIB's order; SEEN a hash table
+  (let ((by-name (make-eq-hashtable)) (seen (make-eq-hashtable)))
+    (for-each (lambda (d) (when (eq? (car d) 'gdef)
+                            (hashtable-set! by-name (cadr d) (cons d (hashtable-ref by-name (cadr d) '())))))
+              (reverse lib))
+    (let loop ((todo (append *library-roots* (fold-refs user '()))))
+      (if (null? todo)
+          (filter (lambda (d) (hashtable-ref seen (cadr d) #f)) lib)
+          (let ((s (car todo)))
+            (if (hashtable-ref seen s #f)
+                (loop (cdr todo))
+                (let ((defs (hashtable-ref by-name s '())))
+                  (hashtable-set! seen s #t)
+                  (loop (append (fold-refs defs '()) (cdr todo))))))))))
 
 ;;; ------------------------------------------------------------------
 ;;; The program
@@ -285,6 +302,16 @@
 (define (count-defs sym forms)
   (let loop ((fs forms) (n 0))
     (if (null? fs) n (loop (cdr fs) (if (and (eq? (caar fs) 'gdef) (eq? (cadar fs) sym)) (+ n 1) n)))))
+;; How many times each global is defined in FORMS, all in one walk: asking
+;; count-defs once per definition took time as the square of their number.
+(define (def-counts forms)
+  (let ((t (make-eq-hashtable)))
+    (for-each (lambda (f) (when (eq? (car f) 'gdef)
+                            (hashtable-set! t (cadr f) (+ 1 (hashtable-ref t (cadr f) 0)))))
+              forms)
+    t))
+(define (list->set l)
+  (let ((t (make-eq-hashtable))) (for-each (lambda (x) (hashtable-set! t x #t)) l) t))
 
 (define (assigned-globals forms)
   ;; globals set with set! anywhere
@@ -304,10 +331,14 @@
     (else acc)))
 
 (define (reset-compiler!)
-  (set! *funcs* '()) (set! *nfuncs* 0) (set! *declared* '())
-  (set! *globals* '()) (set! *nglobals* 0) (set! *global-vars* '())
-  (set! *symbol-globals* '()) (set! *const-globals* '()) (set! *init-code* '()) (set! *init-locals* '())
-  (set! *known-globals* '()) (set! *known-locals* '()) (set! *lambda-info* '()) (set! *helpers* '())
+  (set! *funcs* '()) (set! *nfuncs* 0) (set! *func-table* (make-eqv-hashtable)) (set! *declared* '())
+  (set! *globals* '()) (set! *nglobals* 0) (set-global-vars! '())
+  (set! *symbol-globals* '()) (set! *symbol-globals-table* (make-hashtable string-hash string=?))
+  (set! *const-globals* '()) (set! *const-globals-table* (make-equal-hashtable))
+  (set! *init-code* '()) (set! *init-locals* '())
+  (set! *known-globals* '()) (set! *known-globals-table* (make-eq-hashtable))
+  (set! *known-locals* '()) (set! *lambda-info* '()) (set! *helpers* '())
+  (set! *lambda-generation* (+ *lambda-generation* 1))
   (set! G-CHARS #f) (set! *escape-tag* #f) (set! *module-tags* '()) (set! *uses-memory* #f)
   (init-types!)
   (escape-tag)
@@ -316,7 +347,7 @@
   (set! G-UNSPEC (imm-global! 3)) (set! G-EOF (imm-global! 4))
   ;; the table of symbols, empty at start
   (let ((g (new-global! 'eqref #t (list (list 'global.get G-NIL)))))
-    (set! *global-vars* (list (cons '%symbols g)))))
+    (set-global-vars! (list (cons '%symbols g)))))
 
 ;;; In an editor (Browsered sets *editor-procedures*), a variable that
 ;;; neither the program nor the library defines is a procedure of the
@@ -327,7 +358,8 @@
       (let* ((defined (let loop ((fs (append lib user)) (acc '(%symbols)))
                         (if (null? fs) acc
                             (loop (cdr fs) (if (eq? (caar fs) 'gdef) (cons (cadar fs) acc) acc)))))
-             (free (filter (lambda (s) (not (memq s defined))) (fold-refs user '()))))
+             (defined-set (list->set defined))
+             (free (filter (lambda (s) (not (hashtable-ref defined-set s #f))) (fold-refs user '()))))
         (expand-toplevel
          (map (lambda (s) (list 'define (cons s 'args) (list '%editor-apply (list 'quote s) 'args))) free)))))
 
@@ -341,19 +373,23 @@
   (if (not (assq '%registry (map (lambda (d) (cons (cadr d) d))
                                  (filter (lambda (d) (eq? (car d) 'gdef)) (needed-library lib user)))))
       user
-      (let loop ((fs user) (seen '()) (acc '()) (assigned (assigned-globals user)))
+      (let ((seen (make-eq-hashtable)) (counts (def-counts user))
+            (assigned (list->set (assigned-globals user))))
+      (let loop ((fs user) (acc '()))
         (cond ((null? fs) (append (reverse acc) user))
-              ((and (eq? (caar fs) 'gdef) (not (memq (cadar fs) seen)))
+              ((and (eq? (caar fs) 'gdef) (not (hashtable-ref seen (cadar fs) #f)))
                (let* ((name (cadar fs)) (v (make-var 'value))
                       (procedure? (and (pair? (caddar fs)) (eq? (car (caddar fs)) 'lambda)
-                                       (= (count-defs name user) 1) (not (memq name assigned))))
+                                       (= (hashtable-ref counts name 0) 1)
+                                       (not (hashtable-ref assigned name #f))))
                       (form (list 'call (list 'gref '%register-global!) (list 'const name)
                                   (list 'lambda '() #f (list 'gref name))
                                   (if procedure?
                                       (list 'const #f)
                                       (list 'lambda (list v) #f (list 'gset name (list 'lref v)))))))
-                 (loop (cdr fs) (cons name seen) (cons form acc) assigned)))
-              (else (loop (cdr fs) seen acc assigned))))))
+                 (hashtable-set! seen name #t)
+                 (loop (cdr fs) (cons form acc))))
+              (else (loop (cdr fs) acc)))))))
 
 ;;; The library expanded once: a compiler kept by its host (the editor's
 ;;; M-: and C-x C-e, compiler-main.scm) compiles one request after another,
@@ -380,7 +416,10 @@
          (defined (let loop ((fs forms) (acc '(%symbols)))
                     (if (null? fs) acc
                         (loop (cdr fs) (if (eq? (caar fs) 'gdef) (cons (cadar fs) acc) acc)))))
-         (unbound (filter (lambda (s) (not (memq s defined))) (fold-refs forms '())))
+         (defined-set (list->set defined))
+         (assigned-set (list->set assigned))
+         (counts (def-counts forms))
+         (unbound (filter (lambda (s) (not (hashtable-ref defined-set s #f))) (fold-refs forms '())))
          (import-types (map (lambda (im) (sig (cadr im) (caddr im))) *imports*)))
     (when (pair? unbound)
       (error "Schemer: unbound variables:" unbound))
@@ -388,22 +427,25 @@
     (for-each (lambda (d)
                 ;; arity: n, or -1-n for n required arguments and a rest list
                 (when (and (eq? (car d) 'gdef) (pair? (caddr d)) (eq? (car (caddr d)) 'lambda)
-                           (not (memq (cadr d) assigned)) (= (count-defs (cadr d) forms) 1))
-                  (set! *known-globals*
-                        (cons (list (cadr d) (lambda-func! (caddr d))
-                                    (if (lambda-variadic? (caddr d))
-                                        (- -1 (length (cadr (caddr d))))
-                                        (length (cadr (caddr d)))))
-                              *known-globals*))))
+                           (not (hashtable-ref assigned-set (cadr d) #f))
+                           (= (hashtable-ref counts (cadr d) 0) 1))
+                  (add-known-global!
+                        (list (cadr d) (lambda-func! (caddr d))
+                              (if (lambda-variadic? (caddr d))
+                                  (- -1 (length (cadr (caddr d))))
+                                  (length (cadr (caddr d))))))))
               forms)
     (let* ((init (new-func! (sig '() '())))
            (main (new-func! (sig '() '(eqref))))
            (f (make-fctx 0))
            (nlib (length lib))
-           (body (let loop ((fs forms) (i 0) (acc '()))
-                   (cond ((null? fs) (if (null? user) (append acc (unspec)) acc))
-                         ((null? (cdr fs)) (append acc (gen (car fs) f #f)))
-                         (else (loop (cdr fs) (+ i 1) (append acc (gen (car fs) f #f) (list 'drop))))))))
+           ;; each form's code kept apart, joined once at the end: joining
+           ;; as it went copied all the code so far once per form
+           (body (let loop ((fs forms) (pieces '()))
+                   (cond ((null? fs) (if (null? user) (apply append (reverse (cons (unspec) pieces)))
+                                         (apply append (reverse pieces))))
+                         ((null? (cdr fs)) (apply append (reverse (cons (gen (car fs) f #f) pieces))))
+                         (else (loop (cdr fs) (cons (list 'drop) (cons (gen (car fs) f #f) pieces))))))))
       (set-func! main (vector-ref f 1) (append (list (list 'call init)) body))
       ;; exported printers
       (let ((wr (new-func! (sig '(eqref) '()))) (dp (new-func! (sig '(eqref) '())))
@@ -468,9 +510,8 @@
       (cond ((null? l) (reverse acc))
             ((and (pair? acc) (= (caar acc) (caar l))) (loop (cdr l) acc))
             (else (loop (cdr l) (cons (car l) acc)))))))
+;; The prelude's merge sort: stable, as the quicksort here was, but its
+;; depth is the logarithm of the length; a quicksort of names already in
+;; order went one call deeper per name, and 5000 definitions overflowed.
 (define (sort-by-car l)
-  (if (or (null? l) (null? (cdr l))) l
-      (let ((p (caar l)))
-        (append (sort-by-car (filter (lambda (x) (< (car x) p)) (cdr l)))
-                (list (car l))
-                (sort-by-car (filter (lambda (x) (>= (car x) p)) (cdr l)))))))
+  (list-sort (lambda (a b) (< (car a) (car b))) l))

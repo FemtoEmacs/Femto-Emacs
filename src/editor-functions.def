@@ -37,6 +37,11 @@ extern int fe_char_at(long p);
 extern long fe_line_start(long p);
 extern void fe_read_mode(int mode);
 extern int fe_read_state(char *name);
+extern long fe_paren_highlight(int which);
+extern int fe_revert_buffer(void);
+extern char * fe_modified_buffer(void);
+extern char * fe_ex_prompt(void);
+extern int fe_write_file(char *name, int force);
 extern int fe_read_key(char *key);
 extern void fe_insert(char *s);
 extern void fe_backward_delete_char(int n);
@@ -165,6 +170,11 @@ extern void fe_tester_history_stats(long a, long b, long c, long d, long e, long
  {"fe-line-start", wrap_fe_line_start},
  {"fe-read-mode", wrap_fe_read_mode},
  {"fe-read-state", wrap_fe_read_state},
+ {"fe-paren-highlight", wrap_fe_paren_highlight},
+ {"fe-revert-buffer", wrap_fe_revert_buffer},
+ {"fe-modified-buffer", wrap_fe_modified_buffer},
+ {"fe-ex-prompt", wrap_fe_ex_prompt},
+ {"fe-write-file", wrap_fe_write_file},
  {"fe-read-key", wrap_fe_read_key},
  {"fe-insert", wrap_fe_insert},
  {"fe-backward-delete-char", wrap_fe_backward_delete_char},

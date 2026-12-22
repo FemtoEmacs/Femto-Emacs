@@ -1,0 +1,95 @@
+#+TITLE: Browser and native window 1/4: saving from either window
+#+DATE: 20 December 2026
+
+The rule: *C-x C-s in either window saves the file and puts its text in
+the other window.* Unsaved edits in the other window are not lost: they
+go to the recovery file =#natbrowser-test.md#=, beside the file.
+
+The test has four stages, one file each: natbrowser-1.org to
+natbrowser-4.org. Do them in order, one at a time; you can rest between
+them. Each stage starts the editor, opens the backdoor, runs a few
+steps and closes everything. The backdoor keeps each stage's record in
+its own file in ~/.chezemax/recordings; nothing is overwritten.
+
+Keep this script in one terminal window. Run the editor in another
+terminal window, with Chrome beside it. The test file,
+=natbrowser-test.md=, is disposable; so are =natbrowser-copy.md= and
+=#natbrowser-test.md#=, which the steps create. Do not delete them
+between stages or at the end: they are checked against the records.
+
+The backdoor records your keys in the native window, and every save
+between the windows (lines that start with =chezweb:=). Keys typed in
+Chrome are not recorded, so at the end of each step write a note in the
+native window: M-: and then
+
+: (fe-backdoor-note "STEP 3 ok")
+
+or, when something went wrong, what you saw:
+
+: (fe-backdoor-note "STEP 3 the native window kept N3")
+
+In each step, "type B1 and a space" means: go to the end of the file's
+second line (M-< C-n C-e) and type the two characters B1, then a space.
+The mode line of a modified native buffer shows =*= after the name.
+
+* Before the first stage
+- [ ] Install Chezweb as the repository's README.md says (the .deb
+  installer on Ubuntu, or git clone and make), so that the command
+  =chezweb= works in any folder. It must be a build from 20 December
+  2026 or later: older ones keep only the last record. Even with the
+  .deb, download the repository to have the tests:
+  #+begin_src sh
+  git clone https://github.com/FemtoEmacs/Femto-Emacs.git
+  #+end_src
+- [ ] In the repository's folder (Femto-Emacs), copy the tests to a
+  folder of yours, and the backdoor's configuration to ~/.chezemax:
+  #+begin_src sh
+  cp -r demanding/native-browser-sync/en ~/chezweb-tests
+  mkdir -p ~/.chezemax
+  cp demanding/native-browser-sync/backdoor.conf ~/.chezemax/backdoor-claude.conf
+  #+end_src
+
+** On Windows
+Download the Windows installer (Chezweb-Windows-x86_64-Setup.exe) from
+README.md, and install it.
+- [ ] Download the repository from GitHub
+  (https://github.com/FemtoEmacs/Femto-Emacs): Code > Download ZIP, and
+  unzip it.
+- [ ] In the Command Prompt (cmd), in the unzipped folder:
+  #+begin_src bat
+  mkdir "%USERPROFILE%\.chezemax"
+  copy demanding\native-browser-sync\backdoor.conf "%USERPROFILE%\.chezemax\backdoor-claude.conf"
+  xcopy /E /I demanding\native-browser-sync\en "%USERPROFILE%\chezweb-tests"
+  #+end_src
+- [ ] The Windows build accepts both Windows and Unix paths. In a file
+  prompt, =~/= starts in your Windows account folder.
+
+* Start
+- [ ] In the other terminal window:
+  #+begin_src sh
+  cd ~/chezweb-tests
+  chezweb natbrowser-test.md
+  #+end_src
+  On Windows, open Chezweb from the Start menu and type
+  C-x C-f chezweb-tests/natbrowser-test.md RET.
+- [ ] M-x backdoor-claude (B/D in the mode line).
+- [ ] C-c d. Chrome opens with the same text.
+
+* 1. The browser saves; the native window follows
+- [ ] In Chrome: type B1 and a space, then C-x C-s.
+- [ ] Chrome says "Saved .../natbrowser-test.md".
+- [ ] The native window shows B1 at once (the next key there, at the
+  latest), with no =*= in its mode line.
+- [ ] Note: =STEP 1 ok=.
+
+* 2. The native window saves; the browser follows
+- [ ] In the native window: type N2 and a space, then C-x C-s.
+- [ ] Within a second Chrome shows N2 and says "Synced from the native
+  window."
+- [ ] Note: =STEP 2 ok=.
+
+* Stop
+- [ ] In Chrome: C-x C-c. The tab closes; the native window stays.
+- [ ] In the native window: M-x backdoor-claude (B/D goes away). The
+  message names this stage's record in ~/.chezemax/recordings.
+- [ ] C-x C-c. Stage 2 is natbrowser-2.org.

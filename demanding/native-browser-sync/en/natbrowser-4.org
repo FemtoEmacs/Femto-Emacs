@@ -1,0 +1,60 @@
+#+TITLE: Browser and native window 4/4: a prompt and a granted folder
+#+DATE: 20 December 2026
+
+Stage 4 of the test of one rule: *C-x C-s in either window saves
+the file and puts its text in the other window.* natbrowser-1.org
+explains the notes (M-: (fe-backdoor-note "STEP 3 ok")) and what "type
+B1 and a space" means. Do the stages in order: this one continues the
+text the earlier stages left in natbrowser-test.md.
+
+* Start
+- [ ] In the other terminal window:
+  #+begin_src sh
+  cd ~/chezweb-tests
+  chezweb natbrowser-test.md
+  #+end_src
+  On Windows, open Chezweb from the Start menu and type
+  C-x C-f chezweb-tests/natbrowser-test.md RET.
+- [ ] M-x backdoor-claude (B/D in the mode line).
+- [ ] C-c d. Chrome opens with the same text.
+
+* 8. A prompt open in the native window
+- [ ] In the native window: C-x C-f, and leave the prompt open.
+- [ ] In Chrome: type B8 and a space, then C-x C-s. After about ten
+  seconds Chrome says "Save not confirmed. Close any native prompt and
+  retry; your browser changes remain unsaved." The file has no B8.
+- [ ] In the native window: C-g.
+- [ ] In Chrome: C-x C-s again. It saves, and the native window
+  shows B8.
+- [ ] Note: =STEP 8 ok=.
+
+* 9. A save into a granted folder
+- [ ] In the native window: type N9 and a space. Do not save.
+- [ ] In Chrome: press the *Choose folder* button and choose
+  ~/chezweb-tests (on Windows, the folder chezweb-tests, not your whole
+  user folder: Chrome refuses system folders). Then C-x C-f, TAB,
+  choose natbrowser-test.md. Chrome opens it from the folder.
+- [ ] Type B9 and a space, then C-x C-s. Chrome says "Saved ...".
+- [ ] The native window says "Saved from the browser; this buffer has
+  the text, and the native edits are in #natbrowser-test.md#." It
+  shows B9, not N9, and no =*web-1*= buffer appears (C-x C-b).
+- [ ] Note: =STEP 9 ok=.
+
+* Stop
+- [ ] In Chrome: C-x C-c. The tab closes; the native window stays.
+- [ ] In the native window: M-x backdoor-claude (B/D goes away). The
+  message names this stage's record in ~/.chezemax/recordings.
+- [ ] C-x C-c.
+
+* Send the result
+- [ ] Copy the four records to the test folder:
+  #+begin_src sh
+  cp -r ~/.chezemax/recordings ~/chezweb-tests/
+  #+end_src
+  On Windows:
+  #+begin_src bat
+  xcopy /E /I "%USERPROFILE%\.chezemax\recordings" "%USERPROFILE%\chezweb-tests\recordings"
+  #+end_src
+- [ ] Send the folder ~/chezweb-tests to whoever asked for the test, or
+  ask the Claude of your machine, opened in the repository's folder, to
+  check the result against demanding/native-browser-sync/EXPECTED.md.

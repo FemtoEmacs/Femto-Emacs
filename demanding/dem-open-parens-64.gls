@@ -1,0 +1,63 @@
+dem-open-parens-64.gls -- dem-open-parens-64.scm
+
+The file: the 10 MB of ( of dem-open-parens.scm, 10,485,760 of them,
+in 163,840 lines of 64 ( each, and no ) anywhere.  Every line is
+shorter than 65 characters, so no line wraps on a normal window: the
+work is in the number of lines and in the colors of an expression that
+never closes, not in a long line.  The test is normal mode's G and gg
+(C-] in Chezweb), and the same keys in Neovim.
+
+Make it:  sh dem-make.sh   (in this folder)
+
+1. Chezweb, normal mode.  Measure as dem-read-me.gls says (step 3):
+   the backdoor's "time" option writes the milliseconds of each key.
+
+   chezweb dem-open-parens-64.scm
+   M-x backdoor-claude RET           (the mode line shows B/D)
+   C-]                               normal mode (NORMAL)
+   G        Expect: the end of the text, within 2 s.  Chezweb's G
+            without a count goes to the end of the text, after the
+            last line; Neovim's goes to the start of the last line.
+            For the same place as Neovim: 163840G.
+   gg       Expect: the first line, at once.
+   163840G  Expect: line 163840 (L. 163840 on the mode line).
+   gg       Expect: the first line, at once.
+   81920G   Expect: line 81920, the middle of the file.
+   j  k     Expect: each at once.
+   x        Expect: one ( deleted, at once.  u: back, at once.
+   gg  G  gg    the round trip again, now that the file was seen
+   M-x backdoor-claude RET           (the record closes)
+   C-x k RET, then "y" if it asks: the text is changed, do not save it.
+
+   The milliseconds of each key are in ~/.chezemax/backdoor.txt and in
+   ~/.chezemax/recordings.
+
+2. Neovim, the same keys.  dem-time.vim (in this folder) turns the
+   colors on and gives a command, T, that runs normal-mode keys and
+   shows how long they took, the redraw included.  Start Neovim with
+   its own defaults (no init file) and that script:
+
+   nvim --clean -S dem-time.vim dem-open-parens-64.scm
+
+   Then type each key after :T, as in
+
+   :T G
+   :T gg
+   :T 163840G
+   :T 81920G
+   :T j
+   :T k
+   :T x
+   :T u
+
+   Each shows, at the bottom, the key and its seconds.  :q! leaves
+   without saving.
+
+3. Compare, key by key.  Write the times as an s-expression:
+
+   ((key chezweb-ms neovim-ms)
+    ("G" ...) ("gg" ...) ("163840G" ...) ("81920G" ...)
+    ("j" ...) ("k" ...) ("x" ...) ("u" ...))
+
+   Note the machine, and whether each editor was opened fresh: the
+   first G of a file is the one that pays for reading its lines.

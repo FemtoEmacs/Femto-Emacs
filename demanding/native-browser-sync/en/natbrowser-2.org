@@ -1,0 +1,46 @@
+#+TITLE: Browser and native window 2/4: both windows edited
+#+DATE: 20 December 2026
+
+Stage 2 of the test of one rule: *C-x C-s in either window saves
+the file and puts its text in the other window.* natbrowser-1.org
+explains the notes (M-: (fe-backdoor-note "STEP 3 ok")) and what "type
+B1 and a space" means. Do the stages in order: this one continues the
+text the earlier stages left in natbrowser-test.md.
+
+* Start
+- [ ] In the other terminal window:
+  #+begin_src sh
+  cd ~/chezweb-tests
+  chezweb natbrowser-test.md
+  #+end_src
+  On Windows, open Chezweb from the Start menu and type
+  C-x C-f chezweb-tests/natbrowser-test.md RET.
+- [ ] M-x backdoor-claude (B/D in the mode line).
+- [ ] C-c d. Chrome opens with the same text.
+
+* 3. Both edited; the browser saves
+- [ ] In the native window: type N3 and a space. Do not save.
+- [ ] In Chrome: type B3 and a space, then C-x C-s.
+- [ ] Chrome says "Saved ...; previous native edits saved in
+  #natbrowser-test.md#."
+- [ ] The native window shows B3 and no longer N3; no =*=.
+- [ ] The recovery file has N3: in the native window, C-x C-f
+  #natbrowser-test.md# RET, look, then C-x k RET.
+- [ ] C-x k brings the window back to natbrowser-test.md (never to
+  *backdoor*).
+- [ ] Note: =STEP 3 ok=.
+
+* 4. Both edited; the native window saves
+- [ ] In Chrome: type B4 and a space. Do not save.
+- [ ] In the native window: type N4 and a space, then C-x C-s.
+- [ ] Within a second Chrome shows N4 and no longer B4, and says
+  "Synced. Previous browser edits saved in #natbrowser-test.md#."
+- [ ] The recovery file now has B4 (C-x C-f, as in step 3). C-x k RET
+  comes back to natbrowser-test.md.
+- [ ] Note: =STEP 4 ok=.
+
+* Stop
+- [ ] In Chrome: C-x C-c. The tab closes; the native window stays.
+- [ ] In the native window: M-x backdoor-claude (B/D goes away). The
+  message names this stage's record in ~/.chezemax/recordings.
+- [ ] C-x C-c. Stage 3 is natbrowser-3.org.

@@ -3,7 +3,8 @@
 Keep this script in the left pane and do the tests in the right pane. Type
 only in the right pane; vsplit-test.md and vsplit-test.c (beside this file)
 are disposable, so change them freely. The backdoor must be configured
-for this test: step 0 copies tests/manual/backdoor.conf to
+for this test: step 0 copies
+demanding/native-browser-sync/backdoor.conf to
 ~/.chezemax/backdoor-claude.conf.
 
 **If the cursor vanishes at any moment**, write down the step without
@@ -21,14 +22,14 @@ also carries Term.
 
 ## 0. Prepare and start
 
-If you have not done the test natbrowser-interaction.org yet, install
+If you have not done the test natbrowser-1.org yet, install
 Chezweb as the repository's README.md says (the .deb on Ubuntu, or git
 clone and make), and copy the tests and the backdoor's configuration, in
 the repository's folder (Femto-Emacs):
 
-    cp -r tests/manual/en ~/chezweb-tests
+    cp -r demanding/native-browser-sync/en ~/chezweb-tests
     mkdir -p ~/.chezemax
-    cp tests/manual/backdoor.conf ~/.chezemax/backdoor-claude.conf
+    cp demanding/native-browser-sync/backdoor.conf ~/.chezemax/backdoor-claude.conf
 
 Then:
 
@@ -42,8 +43,8 @@ repository (Code > Download ZIP on GitHub), unzip it, and in the Command
 Prompt (cmd), in the unzipped folder:
 
     mkdir "%USERPROFILE%\.chezemax"
-    copy tests\manual\backdoor.conf "%USERPROFILE%\.chezemax\backdoor-claude.conf"
-    xcopy /E /I tests\manual\en "%USERPROFILE%\chezweb-tests"
+    copy demanding\native-browser-sync\backdoor.conf "%USERPROFILE%\.chezemax\backdoor-claude.conf"
+    xcopy /E /I demanding\native-browser-sync\en "%USERPROFILE%\chezweb-tests"
 
 Open Chezweb from the Start menu and type C-x C-f chezweb-tests/vsplit.md
 RET. The current Windows build accepts both Windows and Unix paths.
@@ -140,4 +141,4 @@ Then keep the backdoor's record with the test files:
 
 and send the folder ~/chezweb-tests to whoever asked for the test, or ask
 the Claude of your machine, opened in the repository's folder, to check
-the result against tests/manual/EXPECTED.md.
+the result against demanding/native-browser-sync/EXPECTED.md.

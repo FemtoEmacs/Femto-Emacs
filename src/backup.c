@@ -572,3 +572,23 @@ void delete_old_backups(void) { msg("No backups in the browser"); }
 void delete_auto_saves(void) { msg("No auto-saves in the browser"); }
 
 #endif
+
+/* Normal mode's :e and :e! (normal.scm), in both builds (the browser's files
+ * are in its own file system): the file's text in place of the
+ * buffer's, as one change that undo takes back; the buffer is then not
+ * modified.  1 done; 0 no file; -1 in shards or narrowed; -2 the file is
+ * gone; -3 it could not be read. */
+int fe_revert_buffer(void)
+{
+	struct stat st;
+
+	if (!curbp->b_fname[0]) return 0;
+	if (curbp->b_shard || curbp->b_narrowed) return -1;
+	if (stat(curbp->b_fname, &st) != 0 || !S_ISREG(st.st_mode)) return -2;
+	fe_delete_region(0, document_size(curbp));
+	curbp->b_point = 0;
+	if (!insert_file(curbp->b_fname, TRUE)) return -3;
+	curbp->b_point = 0;
+	curbp->b_flags &= ~B_MODIFIED;
+	return 1;
+}

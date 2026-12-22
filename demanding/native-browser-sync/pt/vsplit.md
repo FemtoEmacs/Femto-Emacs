@@ -5,7 +5,8 @@ Digite só no painel direito; vsplit-test.md e vsplit-test.c (ao lado deste
 arquivo) são descartáveis, altere-os à vontade.
 
 O backdoor precisa estar configurado para este teste: o passo 0 copia
-tests/manual/backdoor.conf para ~/.chezemax/backdoor-claude.conf.
+demanding/native-browser-sync/backdoor.conf para
+~/.chezemax/backdoor-claude.conf.
 
 **Se o cursor sumir em qualquer momento**, anote o passo sem mover nada:
 M-: e depois (troque o número)
@@ -23,14 +24,14 @@ cortado à esquerda. Isso é esperado; também é esperado um nome cortado
 
 ## 0. Preparar e começar
 
-Se você ainda não fez o teste natbrowser-interaction.org, instale o
+Se você ainda não fez o teste natbrowser-1.org, instale o
 Chezweb como diz o README.md do repositório (o .deb no Ubuntu, ou git
 clone e make), e copie os testes e a configuração do backdoor, na pasta do
 repositório (Femto-Emacs):
 
-    cp -r tests/manual/pt ~/chezweb-testes
+    cp -r demanding/native-browser-sync/pt ~/chezweb-testes
     mkdir -p ~/.chezemax
-    cp tests/manual/backdoor.conf ~/.chezemax/backdoor-claude.conf
+    cp demanding/native-browser-sync/backdoor.conf ~/.chezemax/backdoor-claude.conf
 
 Depois:
 
@@ -45,8 +46,8 @@ Download ZIP no GitHub), descompacte, e no Prompt de Comando (cmd), dentro
 da pasta descompactada:
 
     mkdir "%USERPROFILE%\.chezemax"
-    copy tests\manual\backdoor.conf "%USERPROFILE%\.chezemax\backdoor-claude.conf"
-    xcopy /E /I tests\manual\pt "%USERPROFILE%\chezweb-testes"
+    copy demanding\native-browser-sync\backdoor.conf "%USERPROFILE%\.chezemax\backdoor-claude.conf"
+    xcopy /E /I demanding\native-browser-sync\pt "%USERPROFILE%\chezweb-testes"
 
 Abra o Chezweb pelo menu Iniciar e dê C-x C-f chezweb-testes/vsplit.md
 RET. A versão atual aceita caminhos do Windows e do Unix. No fim, o
@@ -148,4 +149,4 @@ Depois guarde o registro do backdoor junto dos arquivos de teste:
 
 e envie a pasta ~/chezweb-testes para quem pediu o teste, ou peça ao Claude
 da sua máquina, aberto na pasta do repositório, que confira o resultado
-com tests/manual/EXPECTED.md.
+com demanding/native-browser-sync/EXPECTED.md.

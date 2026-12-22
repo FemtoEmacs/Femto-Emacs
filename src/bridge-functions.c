@@ -221,6 +221,42 @@ static void b_fe_read_state(bridge_in *in, bridge_out *out)
 	free(a1);
 }
 
+extern long fe_paren_highlight(int which);
+static void b_fe_paren_highlight(bridge_in *in, bridge_out *out)
+{
+	int a1 = (int) bridge_int(in);
+	bridge_put_int(out, (long) fe_paren_highlight(a1));
+}
+
+extern int fe_revert_buffer(void);
+static void b_fe_revert_buffer(bridge_in *in, bridge_out *out)
+{
+	bridge_put_int(out, (long) fe_revert_buffer());
+}
+
+extern char * fe_modified_buffer(void);
+static void b_fe_modified_buffer(bridge_in *in, bridge_out *out)
+{
+	const char *r = fe_modified_buffer();
+	bridge_put_string(out, r);
+}
+
+extern char * fe_ex_prompt(void);
+static void b_fe_ex_prompt(bridge_in *in, bridge_out *out)
+{
+	const char *r = fe_ex_prompt();
+	bridge_put_string(out, r);
+}
+
+extern int fe_write_file(char *name, int force);
+static void b_fe_write_file(bridge_in *in, bridge_out *out)
+{
+	char *a1 = bridge_string(in);
+	int a2 = (int) bridge_int(in);
+	bridge_put_int(out, (long) fe_write_file(a1, a2));
+	free(a1);
+}
+
 extern int fe_read_key(char *key);
 static void b_fe_read_key(bridge_in *in, bridge_out *out)
 {
@@ -1022,6 +1058,11 @@ void bridge_register_editor(void)
 	bridge_register("fe-line-start", b_fe_line_start);
 	bridge_register("fe-read-mode", b_fe_read_mode);
 	bridge_register("fe-read-state", b_fe_read_state);
+	bridge_register("fe-paren-highlight", b_fe_paren_highlight);
+	bridge_register("fe-revert-buffer", b_fe_revert_buffer);
+	bridge_register("fe-modified-buffer", b_fe_modified_buffer);
+	bridge_register("fe-ex-prompt", b_fe_ex_prompt);
+	bridge_register("fe-write-file", b_fe_write_file);
 	bridge_register("fe-read-key", b_fe_read_key);
 	bridge_register("fe-insert", b_fe_insert);
 	bridge_register("fe-backward-delete-char", b_fe_backward_delete_char);

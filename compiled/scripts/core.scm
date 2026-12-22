@@ -538,6 +538,8 @@ without passing through Scheme."
                      ((string=? kind "select") (run-hook '*select-hook*))
                      ((string=? kind "complete-file")
                       (fe-set-completions (string-join (%call 'file-name-completions arg) "\n")))
+                     ((string=? kind "complete-ex")
+                      (fe-set-completions (string-join (%call 'normal-ex-completions arg) "\n")))
                      ((string=? kind "complete-command")
                       (fe-set-completions (string-join (%call 'shell-command-completions arg) "\n")))
                      ((string=? kind "tester-history") (set! handled #t) (tester-history-event arg))

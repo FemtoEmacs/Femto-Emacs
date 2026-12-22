@@ -437,6 +437,18 @@ check: check-backdoor-guard
 check-backdoor-config: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/backdoor-config.sh
 check: check-backdoor-config
+.PHONY: check-backdoor-recordings
+check-backdoor-recordings: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/backdoor-recordings.sh
+check: check-backdoor-recordings
+.PHONY: check-normal-mode
+check-normal-mode: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/normal-mode.sh
+check: check-normal-mode
+.PHONY: check-compiler-stack
+check-compiler-stack: schemer-compile chezemax chezemax.wasm chezemax.cwasm
+	sh tests/compiler-flat-stack.sh
+check: check-compiler-stack
 .PHONY: check-yank-window
 check-yank-window: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/yank-window.sh
@@ -589,3 +601,18 @@ check: check-grammar-diagnostics
 check-cursor-position: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/cursor-position.sh
 check: check-cursor-position
+
+.PHONY: check-version-countdown
+check-version-countdown: chezweb chezemax chezemax.wasm chezemax.cwasm
+	sh tests/version-countdown.sh
+check: check-version-countdown
+
+.PHONY: check-normal-paren
+check-normal-paren: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/normal-paren.sh
+check: check-normal-paren
+
+.PHONY: check-normal-ex
+check-normal-ex: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/normal-ex.sh
+check: check-normal-ex

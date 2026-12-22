@@ -81,7 +81,9 @@ git archive HEAD | gzip > "$work/Chezweb-source.tar.gz"
 makensis=$(cygpath -u 'C:\Program Files (x86)\NSIS\makensis.exe')
 [ -x "$makensis" ] || makensis=$(command -v makensis)
 cp windows/installer.nsi "$work/"
-version=$(sed -n 's/^#define VERSION.*Chezweb \([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' src/header.h)
+version=$(sed -nE 's/^#define VERSION.*Chezweb ([0-9]+(\.[0-9]+){1,3})[ ,(].*//p' src/header.h)
 test -n "$version"
-(cd "$work" && "$makensis" "/DCHEZWEB_VERSION=$version" installer.nsi)
+product_version=$(printf '%s\n' "$version" | awk -F. '{printf "%d.%d.%d.%d", $1, $2, $3, $4}')
+(cd "$work" && "$makensis" "/DCHEZWEB_VERSION=$version" \
+  "/DCHEZWEB_PRODUCT_VERSION=$product_version" installer.nsi)
 (cd "$work" && sha256sum *Setup.exe > SHA256SUMS)

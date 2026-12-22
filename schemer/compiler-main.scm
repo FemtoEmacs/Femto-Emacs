@@ -5,8 +5,7 @@
 ;; calls it for each one, and the library is not expanded again (link.scm).
 (define (compile-request)
   (let ((request (call-with-input-file ":schemer-request" read)))
-    (set! *browsered-globals* (cadr request))
-    (set! *browsered-defined* (caddr request))
+    (browsered-set-names! (cadr request) (caddr request))
     (set! *browsered-legacy-command* (cadddr request))
     (set! *editor-procedures* (if (null? (cddddr request)) #t (car (cddddr request))))
     (let* ((user-forms (let ((port (open-input-string (car request))))

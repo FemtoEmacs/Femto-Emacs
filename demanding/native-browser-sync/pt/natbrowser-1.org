@@ -1,0 +1,100 @@
+#+TITLE: Navegador e janela nativa 1/4: gravar em qualquer janela
+#+DATE: 20 de dezembro de 2026
+
+A regra: *C-x C-s em qualquer uma das janelas salva o arquivo e coloca o
+texto dele na outra janela.* As edições não salvas na outra janela não se
+perdem: vão para o arquivo de recuperação =#natbrowser-test.md#=, ao lado
+do arquivo.
+
+O teste tem quatro etapas, um arquivo cada: natbrowser-1.org a
+natbrowser-4.org. Faça-as em ordem, uma de cada vez; você pode descansar
+entre elas. Cada etapa abre o editor, liga o backdoor, executa alguns
+passos e fecha tudo. O backdoor guarda o registro de cada etapa num
+arquivo próprio em ~/.chezemax/recordings; nada é sobrescrito.
+
+Deixe este roteiro aberto numa janela de terminal. Rode o editor em outra
+janela de terminal, com o Chrome ao lado. O arquivo de teste,
+=natbrowser-test.md=, é descartável; também o são =natbrowser-copy.md= e
+=#natbrowser-test.md#=, que os passos criam. Não apague nenhum dos três,
+nem entre as etapas nem no fim: eles serão conferidos com os registros.
+
+O editor mostra as mensagens em inglês. Este roteiro as cita exatamente
+como aparecem na tela, seguidas da tradução entre parênteses.
+
+O backdoor registra as teclas que você digita na janela nativa e cada
+gravação entre as janelas (linhas que começam com =chezweb:=). As teclas
+digitadas no Chrome não são registradas; por isso, no fim de cada passo,
+escreva uma nota na janela nativa: M-: e depois
+
+: (fe-backdoor-note "PASSO 3 ok")
+
+ou, quando algo der errado, o que você viu:
+
+: (fe-backdoor-note "PASSO 3 a janela nativa manteve N3")
+
+Em cada passo, "digite B1 e um espaço" quer dizer: vá para o fim da
+segunda linha do arquivo (M-< C-n C-e) e digite os dois caracteres B1,
+depois um espaço. A linha de modo (mode line) de um buffer nativo
+modificado mostra =*= depois do nome.
+
+* Antes da primeira etapa
+- [ ] Instale o Chezweb como diz o README.md do repositório (o instalador
+  .deb no Ubuntu, ou git clone e make), de modo que o comando =chezweb=
+  funcione em qualquer pasta. Precisa ser uma versão de 20 de dezembro
+  de 2026 ou posterior: as anteriores guardam só o último registro.
+  Mesmo com o .deb, baixe o repositório para ter os testes:
+  #+begin_src sh
+  git clone https://github.com/FemtoEmacs/Femto-Emacs.git
+  #+end_src
+- [ ] Na pasta do repositório (Femto-Emacs), copie os testes para uma
+  pasta sua e a configuração do backdoor para ~/.chezemax:
+  #+begin_src sh
+  cp -r demanding/native-browser-sync/pt ~/chezweb-testes
+  mkdir -p ~/.chezemax
+  cp demanding/native-browser-sync/backdoor.conf ~/.chezemax/backdoor-claude.conf
+  #+end_src
+
+** No Windows
+Baixe o instalador do Windows (Chezweb-Windows-x86_64-Setup.exe) pelo
+README.md e instale-o.
+- [ ] Baixe o repositório no GitHub
+  (https://github.com/FemtoEmacs/Femto-Emacs): Code > Download ZIP, e
+  descompacte.
+- [ ] No Prompt de Comando (cmd), dentro da pasta descompactada:
+  #+begin_src bat
+  mkdir "%USERPROFILE%\.chezemax"
+  copy demanding\native-browser-sync\backdoor.conf "%USERPROFILE%\.chezemax\backdoor-claude.conf"
+  xcopy /E /I demanding\native-browser-sync\pt "%USERPROFILE%\chezweb-testes"
+  #+end_src
+- [ ] A versão para Windows aceita caminhos dos dois formatos. No prompt
+  de arquivo, =~/= indica a pasta da sua conta do Windows.
+
+* Começar
+- [ ] Na outra janela de terminal:
+  #+begin_src sh
+  cd ~/chezweb-testes
+  chezweb natbrowser-test.md
+  #+end_src
+  No Windows, abra o Chezweb pelo menu Iniciar e digite
+  C-x C-f chezweb-testes/natbrowser-test.md RET.
+- [ ] M-x backdoor-claude (B/D aparece na linha de modo).
+- [ ] C-c d. O Chrome abre com o mesmo texto.
+
+* 1. O navegador salva; a janela nativa acompanha
+- [ ] No Chrome: digite B1 e um espaço, depois C-x C-s.
+- [ ] O Chrome diz "Saved .../natbrowser-test.md" (salvo).
+- [ ] A janela nativa mostra B1 na hora (no máximo, na próxima tecla
+  digitada nela), sem =*= na linha de modo.
+- [ ] Nota: =PASSO 1 ok=.
+
+* 2. A janela nativa salva; o navegador acompanha
+- [ ] Na janela nativa: digite N2 e um espaço, depois C-x C-s.
+- [ ] Em menos de um segundo o Chrome mostra N2 e diz "Synced from the
+  native window." (sincronizado a partir da janela nativa).
+- [ ] Nota: =PASSO 2 ok=.
+
+* Encerrar
+- [ ] No Chrome: C-x C-c. A aba fecha; a janela nativa continua aberta.
+- [ ] Na janela nativa: M-x backdoor-claude (B/D desaparece). A mensagem
+  dá o nome do registro desta etapa em ~/.chezemax/recordings.
+- [ ] C-x C-c. A etapa 2 é natbrowser-2.org.

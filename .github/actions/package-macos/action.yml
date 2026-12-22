@@ -8,6 +8,9 @@ runs:
       run: |
         set -euo pipefail
         make app
+        expected=$(./chezweb --version | cut -d' ' -f2 | tr -d ',')
+        actual=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Chezweb.app/Contents/Info.plist)
+        test "$actual" = "$expected" || { echo "Mac app version $actual differs from editor $expected" >&2; exit 1; }
         bash tools/bundle-macos-libraries.sh Chezweb.app
         codesign --force --deep --sign - Chezweb.app
         codesign --verify --deep --strict Chezweb.app

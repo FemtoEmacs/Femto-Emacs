@@ -1,0 +1,57 @@
+#+TITLE: Navegador e janela nativa 3/4: leitura, fechar e Salvar como
+#+DATE: 20 de dezembro de 2026
+
+Etapa 3 do teste de uma regra: *C-x C-s em qualquer uma das janelas
+salva o arquivo e coloca o texto dele na outra janela.* O
+natbrowser-1.org explica as notas (M-: (fe-backdoor-note "PASSO 3 ok"))
+e o que quer dizer "digite B1 e um espaço". Faça as etapas em ordem:
+esta continua o texto que as anteriores deixaram em natbrowser-test.md.
+
+* Começar
+- [ ] Na outra janela de terminal:
+  #+begin_src sh
+  cd ~/chezweb-testes
+  chezweb natbrowser-test.md
+  #+end_src
+  No Windows, abra o Chezweb pelo menu Iniciar e digite
+  C-x C-f chezweb-testes/natbrowser-test.md RET.
+- [ ] M-x backdoor-claude (B/D aparece na linha de modo).
+- [ ] C-c d. O Chrome abre com o mesmo texto.
+
+* 5. Um buffer nativo somente leitura
+- [ ] Na janela nativa: C-x C-q (o buffer fica somente leitura).
+- [ ] No Chrome: digite B5 e um espaço, depois C-x C-s.
+- [ ] O Chrome recusa, em vermelho: "Not saved: the native buffer of
+  .../natbrowser-test.md is read-only (C-x C-q there makes it
+  writable). Browser changes remain unsaved." (não salvo: o buffer
+  nativo é somente leitura; C-x C-q lá permite escrever de novo; as
+  mudanças do navegador continuam sem salvar). A janela nativa continua
+  sem B5.
+- [ ] Na janela nativa: C-x C-q (de novo com escrita permitida).
+- [ ] No Chrome: C-x C-s. Agora salva, e a janela nativa mostra B5.
+- [ ] Nota: =PASSO 5 ok=.
+
+* 6. O buffer nativo fechado e aberto de novo
+- [ ] Na janela nativa: C-x k RET. A janela mostra *scratch*, o único
+  outro buffer que você poderia ter usado; nunca *backdoor*.
+- [ ] C-x C-f natbrowser-test.md RET.
+- [ ] No Chrome: digite B6 e um espaço, depois C-x C-s. A janela nativa
+  mostra B6.
+- [ ] Na janela nativa: digite N6 e um espaço, depois C-x C-s. O Chrome
+  mostra N6.
+- [ ] Nota: =PASSO 6 ok=.
+
+* 7. Salvar como (Save As) na janela nativa
+- [ ] Na janela nativa: C-x C-w, apague o nome que ela oferece (C-a C-k),
+  digite natbrowser-copy.md, RET. A janela nativa agora mostra a cópia.
+- [ ] No Chrome: digite B7 e um espaço, depois C-x C-s. O Chrome salva
+  natbrowser-test.md; a janela nativa (a cópia) não muda.
+- [ ] Na janela nativa: C-x C-f natbrowser-test.md RET. Ela mostra B7.
+- [ ] Digite N7 e um espaço, depois C-x C-s. O Chrome mostra N7.
+- [ ] Nota: =PASSO 7 ok=.
+
+* Encerrar
+- [ ] No Chrome: C-x C-c. A aba fecha; a janela nativa continua aberta.
+- [ ] Na janela nativa: M-x backdoor-claude (B/D desaparece). A mensagem
+  dá o nome do registro desta etapa em ~/.chezemax/recordings.
+- [ ] C-x C-c. A etapa 4 é natbrowser-4.org.
