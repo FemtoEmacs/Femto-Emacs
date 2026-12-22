@@ -607,3 +607,13 @@ check: check-normal-paren
 check-normal-ex: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/normal-ex.sh
 check: check-normal-ex
+
+.PHONY: check-mark-ring
+check-mark-ring: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/mark-ring.sh
+check: check-mark-ring
+
+.PHONY: check-normal-tutorial
+check-normal-tutorial: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/normal-tutorial.sh
+check: check-normal-tutorial

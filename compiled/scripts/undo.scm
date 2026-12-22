@@ -288,7 +288,7 @@ forget), 115 #\\s (saved) or 111 #\\o (a change larger than
 
 (global-set-key "C-_" 'undo)            ; C-/ in most terminals
 (global-set-key "C-x u" 'undo)
-(global-set-key "C-u" 'undo)            ; the old key, kept
+(global-set-key "C-u" 'universal-argument)  ; Emacs's prefix (emacs-keys.scm)
 (global-set-key "C-M-_" 'redo)
 (global-set-key "M-_" 'redo)
 

@@ -538,6 +538,7 @@ without passing through Scheme."
                      ((string=? kind "undo-fits") (set! handled (undo-fits? (string->number arg))))
                      ((string=? kind "kill") (run-hook '*kill-hook* arg))
                      ((string=? kind "startup") (run-startup))
+                     ((string=? kind "visit") (%call 'apply-file-variables))   ; file-variables.scm
                      ((string=? kind "colors") (%call 'apply-color-theme (string->number arg))))
                #f)))))
     (when (string? result) (message result))

@@ -1092,7 +1092,102 @@ line is in none."
 deactivates the region."
   (if (and (region-active-p) (eqv? (mark) (point)))
       (begin (deactivate-mark) (message "Mark deactivated"))
-      (begin (set-mark) (message "Mark set"))))
+      (begin (push-mark-ring! (get-buffer-name) (point)) (set-mark) (message "Mark set"))))
+
+;;; The mark ring: each buffer keeps the last 16 places a jump left (M-<,
+;;; M->, M-g, a search, C-SPC; in normal mode G gg / n %), newest first.
+;;; C-u C-SPC (normal mode: C-o) goes back to them one by one, as Emacs's
+;;; pop-to-mark does.  The places are offsets: text added or removed before
+;;; one moves what it points at, and one past the end goes to the end.
+
+(define *mark-ring-size* 16)
+(define *mark-rings* (make-hashtable string-hash string=?))
+
+(define *jump-origins* (make-hashtable string-hash string=?))   ; buffer -> the place the last jump left
+
+(define (mark-ring) (hashtable-ref *mark-rings* (get-buffer-name) '()))
+
+(define (push-mark-ring! buffer p)
+  "Remember P in BUFFER's ring, unless it is the newest already."
+  (let ((ring (hashtable-ref *mark-rings* buffer '())))
+    (unless (and (pair? ring) (= (car ring) p))
+      (hashtable-set! *mark-rings* buffer
+                      (let take ((l (cons p ring)) (n *mark-ring-size*))
+                        (if (or (null? l) (= n 0)) '() (cons (car l) (take (cdr l) (- n 1)))))))))
+
+(define (record-jump thunk)
+  "Run THUNK; when it moved point in the same buffer, the place it left goes
+to the ring."
+  (let ((buffer (get-buffer-name)) (before (point)))
+    (thunk)
+    (when (and (string=? buffer (get-buffer-name)) (not (= before (point))))
+      (hashtable-set! *jump-origins* buffer before)
+      (push-mark-ring! buffer before))))
+
+(define (pop-to-mark)
+  "Back to the newest place of the ring; it goes to the ring's end, so
+again goes further back, and round."
+  (let* ((here (point))
+         (ring (filter (lambda (p) (not (= (min p (buffer-size)) here))) (mark-ring))))
+    (if (null? ring)
+        (message "No earlier position in this buffer")
+        (begin
+          (hashtable-set! *mark-rings* (get-buffer-name) (append (cdr ring) (list (car ring))))
+          (hashtable-set! *jump-origins* (get-buffer-name) here)
+          (deactivate-mark)
+          (goto-char (min (car ring) (buffer-size)))))))
+
+(define (swap-with-jump-origin)
+  "Vim's ``: to the place the last jump (C-o and `` too) left; `` again
+comes back."
+  (let ((p (hashtable-ref *jump-origins* (get-buffer-name) #f)))
+    (if (not p)
+        (message "No earlier position in this buffer")
+        (begin (hashtable-set! *jump-origins* (get-buffer-name) (point))
+               (goto-char (min p (buffer-size)))))))
+
+(defcommand (beginning-of-buffer-command) (record-jump (lambda () (fe-run-c-key "esc <"))))
+(defcommand (end-of-buffer-command) (record-jump (lambda () (fe-run-c-key "esc >"))))
+(defcommand (goto-line-command) (record-jump (lambda () (fe-run-c-key "esc g"))))
+(defcommand (search-forward-command) (record-jump (lambda () (fe-run-c-key "C-s"))))
+(defcommand (search-backward-command) (record-jump (lambda () (fe-run-c-key "C-r"))))
+
+;;; C-u: Emacs's prefix argument.  C-u C-SPC goes back (pop-to-mark);
+;;; C-u KEY does KEY 4 times, C-u C-u KEY 16, C-u 8 KEY 8 times.
+
+(define *universal-argument-limit* 100000)
+
+(define (repeat-key name count)
+  "Run what KEY NAME does COUNT times, as one command: one undo."
+  (let* ((k (normalize-key name)) (fn (hashtable-ref *keymap* k #f)))
+    (let loop ((i 0))
+      (when (< i count)
+        (set! *this-command* (or fn k))
+        (if fn (call-command fn) (fe-run-c-key k))
+        (set! *last-command* (or fn k))
+        (loop (+ i 1))))))
+
+(defcommand (universal-argument)
+  "C-u: C-u C-SPC goes back to where the last jump started (again: further
+back); C-u KEY does KEY 4 times, C-u C-u KEY 16, C-u 8 KEY 8."
+  (let loop ((count 4) (digits #f) (shown "C-u"))
+    (message shown "-")
+    (update-display)
+    (let ((typed (get-key)))
+      (cond
+       ((string=? typed "")
+        (let ((name (normalize-key (get-key-name))))
+          (cond ((string=? name "C-space") (clear-message-line) (pop-to-mark))
+                ((string=? name "C-g") (message "Quit"))
+                ((and (string=? name "C-u") (not digits))
+                 (loop (min *universal-argument-limit* (* count 4)) #f (concat shown " C-u")))
+                (else (clear-message-line) (repeat-key name count)))))
+       ((and (= (string-length typed) 1) (char-numeric? (string-ref typed 0)))
+        (let ((d (- (char->integer (string-ref typed 0)) 48)))
+          (loop (min *universal-argument-limit* (if digits (+ (* 10 count) d) d)) #t (concat shown " " typed))))
+       (else
+        (clear-message-line)
+        (let loop ((i 0)) (when (< i count) (insert typed) (loop (+ i 1)))))))))
 
 (defcommand (mark-whole-buffer) (set-mark (buffer-size)) (goto-char 0) (message "Mark set"))
 
@@ -1376,6 +1471,11 @@ U+FFFD, such a fold refused (Lean/utf8-cursor.lean)."
 (global-set-key "M-w" 'copy-region-command)
 (global-set-key "C-x h" 'mark-whole-buffer)
 (global-set-key "C-x C-x" 'exchange-point-and-mark)
+(global-set-key "M-<" 'beginning-of-buffer-command)
+(global-set-key "M->" 'end-of-buffer-command)
+(global-set-key "M-g" 'goto-line-command)
+(global-set-key "C-s" 'search-forward-command)
+(global-set-key "C-r" 'search-backward-command)
 (global-set-key "M-h" 'mark-paragraph)
 (global-set-key "M-@" 'mark-word)
 (global-set-key "C-M-space" 'mark-sexp)

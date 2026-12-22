@@ -1,0 +1,461 @@
+# -*- buffer-read-only: t -*-
+#+TITLE: Normal mode, a programmed lesson
+
+This lesson teaches Chezweb's normal mode, the keys of Vim and
+Neovim, in small steps called frames.  It is read-only: you do
+not change it.  Press C-c C-c (hold Ctrl, press c twice) and
+Chezweb makes your own practice file, a fresh copy of the frames
+below, and opens it.  Work there, not here.
+
+In each frame of the practice file: read it, do what it asks,
+then press C-c C-c.  Chezweb checks your work and asks the
+frame's question at the bottom of the screen.  Type your answer
+and press Return.  A right answer shows why, and marks the frame
+DONE; C-c C-n then takes you to the next frame.  If you are
+stuck, answer ? and Chezweb shows the answer.  Save the practice
+file with C-x C-s whenever you like, and open it again later.
+
+Teachers: C-x C-q makes this lesson editable.  The lines that
+start with #+ say what the machine checks, and the practice file
+never shows them:
+
+    #+expect: TEXT       a line the exercise must leave
+    #+expect-not: TEXT   a line the exercise must remove
+    #+answer: TEXT       an answer, exactly as typed
+    #+answer-word: TEXT  an answer, whatever its case
+    #+explain: TEXT      shown once the answer is right
+
+* Frame 1: Two modes
+Chezweb has two ways of reading keys.  In Emacs mode, the usual
+one, a letter types itself.  In normal mode a letter is a
+command: x deletes, j moves down, u undoes.  C-] (hold Ctrl,
+press ]) goes from one mode to the other.  The mode line at the
+bottom shows NORMAL while normal mode is on.
+
+Do it: press C-] twice and watch NORMAL appear and disappear.
+Esc does not leave normal mode: in Chezweb, Esc is the Meta key
+of Emacs (Esc x is M-x).
+
+Question: in normal mode, does typing x put an x in the text
+(yes or no)?
+Your answer:
+#+answer-word: no
+#+explain: No.  In normal mode x is a command: it deletes the
+#+explain: character under the cursor.
+
+* Frame 2: h j k l
+The cursor moves with four keys under your right hand:
+
+    h  left       j  down       k  up       l  right
+
+The arrows work too, but h j k l keep your hand still.  A way to
+remember: j has a tail that points down.
+
+Do it: press C-] for normal mode, then move to the O in the box
+below with h j k l only.
+
+    +-------+
+    |       |
+    |   O   |
+    |       |
+    +-------+
+
+Question: which key moves the cursor up?
+Your answer:
+#+answer: k
+#+explain: k.  j goes down, k up; h is at the left,
+#+explain: l at the right.
+
+* Frame 3: Counts
+A number typed before a key repeats it: 5j moves five lines
+down, 3l three characters right.  The number is a count.
+
+Do it: put the cursor on the line "count from here", type 3j,
+and read the line you land on.
+
+    count from here
+    one
+    two
+    you are here
+
+Question: what do you type to move four lines down?
+Your answer:
+#+answer: 4j
+#+explain: 4j: the count, then the key.
+
+* Frame 4: Words, w b e
+A word is a run of letters and digits.  Three keys move by
+words:
+
+    w  to the start of the next word
+    b  back to the start of this word, or of the one before
+    e  to the end of the word
+
+Do it: on the line below, put the cursor on alpha and press w
+twice.  The cursor stops on gamma.  Press e, then b.
+
+    alpha beta gamma delta
+
+Question: with the cursor at the start of gamma, which word does
+b take it to?
+Your answer:
+#+answer-word: beta
+#+explain: beta: at the start of a word, b goes to the start of
+#+explain: the word before.
+
+* Frame 5: The ends of a line, 0 ^ $
+    0  the first column of the line
+    ^  the first character that is not a space
+    $  the last character of the line
+
+Do it: on the indented line below, press 0, then ^, then $.
+
+        indented line, with an end.
+
+Question: on that line, does 0 land on a space or on a letter?
+Your answer:
+#+answer-word: space
+#+answer-word: a space
+#+answer-word: on a space
+#+explain: On a space.  0 is the first column; ^ skips
+#+explain: the spaces.
+
+* Frame 6: Far away, gg G and the line number
+    gg     the first line of the file
+    G      the last line
+    42G    line 42 (also :42 and Return)
+    C-d    half a page down;  C-u  half a page up
+
+The mode line shows the line you are on: L. 42.
+
+Do it: press G: you are at the end of the file.  Press C-o: you
+are back here, where the jump started (frame 19 says more).
+Press gg, then C-o again.
+
+Question: G goes to the last line; which two keys go to the
+first one?
+Your answer:
+#+answer: gg
+#+answer: 1G
+#+explain: gg (or 1G, line 1).
+
+* Frame 7: Deleting characters, x and X
+    x  delete the character under the cursor
+    X  delete the character before it
+    3x delete three characters
+
+Do it: correct the line below with x.  Put the cursor on the
+second h of Thhe and press x; then on the last t of matt, x.
+
+    Thhe cat sat on the matt.
+
+Question: what is left of the word "Thhe" if you press 2x with
+the cursor on its first h?
+Your answer:
+#+expect:     The cat sat on the mat.
+#+answer: Te
+#+explain: Te: 2x deletes "hh", the character under the cursor
+#+explain: and the one after it.
+
+* Frame 8: Undo and redo, u and C-r
+    u    undo the last change; again, the one before
+    C-r  redo what u took back
+
+Every change in normal mode undoes in one step: 3x is one
+change, not three.
+
+Do it: on the line below, press x three times, then u three
+times, then C-r once.
+
+    undo me
+
+Question: after those keys, how many letters are gone?
+Your answer:
+#+expect:     ndo me
+#+answer-word: 1
+#+answer-word: one
+#+explain: One.  Three x, three u (all back), one C-r:
+#+explain: one x again.
+
+* Frame 9: d and a motion
+d deletes what a motion covers: d, then a key that moves.
+
+    dw   to the start of the next word
+    d$   to the end of the line (also D)
+    dd   the whole line;  3dd three lines
+    dgg  up to the first line;  dG  to the last
+
+Do it: delete the second "extra" below: put the cursor on it
+(3w from the start of the line) and press dw.
+
+    Delete the extra extra word.
+
+Then delete these three lines with 3dd, from the first one:
+
+    DELETE ME one
+    DELETE ME two
+    DELETE ME three
+
+Question: which two keys delete the whole line?
+Your answer:
+#+expect:     Delete the extra word.
+#+expect-not:     DELETE ME one
+#+expect-not:     DELETE ME two
+#+expect-not:     DELETE ME three
+#+answer: dd
+#+explain: dd: an operator typed twice acts on the whole line
+#+explain: (cc, yy, >> do the same).
+
+* Frame 10: The dot
+The dot, ., repeats the last change where the cursor is.  Make
+one change, move, press ., move, press . again.
+
+Do it: below, put the cursor on the first xx and press 2x.  Then
+w and . three times.
+
+    xxThis xxline xxhas xxnoise.
+
+Question: after 2x, how many characters does each . delete?
+Your answer:
+#+expect:     This line has noise.
+#+answer-word: 2
+#+answer-word: two
+#+explain: Two: . repeats the whole change, and the change
+#+explain: was 2x.
+
+* Frame 11: Change, c
+c is d that then lets you type: it deletes, and Chezweb returns
+to Emacs mode for the new text.  C-] comes back to normal mode.
+
+    cw   change to the end of the word
+    cc   change the whole line (also S)
+    C    change to the end of the line
+    s    change the character under the cursor
+
+Do it: below, put the cursor on red (3w), type cw, then blue,
+then C-].
+
+    The colour is red.
+
+Question: after cw, which mode are you in, normal or Emacs?
+Your answer:
+#+expect:     The colour is blue.
+#+answer-word: emacs
+#+answer-word: emacs mode
+#+explain: Emacs mode, to type the new text; C-] returns
+#+explain: to normal mode.
+
+* Frame 12: Copy and paste, y and p
+    yy  copy the line (also Y);  yw copy a word
+    p   paste after the cursor;  P  before it
+        a whole line pastes below (p) or above (P)
+
+What d and x delete is kept as well, so dd then p moves a line.
+Copies go to Emacs's kill ring: C-y pastes them in Emacs mode.
+
+Do it: put the cursor on "second line" and press dd, then p.
+The two lines swap.
+
+    second line
+    first line
+
+Question: which three keys make a copy of the line just below
+it?
+Your answer:
+#+expect:     first line
+#+expect:     second line
+#+answer: yyp
+#+explain: yyp: yy copies the line, p pastes it below.
+
+* Frame 13: Small fixes, r J ~
+    r   replace the character under the cursor: rb puts b there
+    J   join the next line to this one, with a space between
+    ~   swap a letter's case and move right
+
+Do it: on "hat", press rc: it becomes "cat".
+
+    hat
+#+expect:     cat
+
+On "hello World", press ~ on the h, then w, then ~ on the W.
+
+    hello World
+#+expect:     Hello world
+
+Join these two lines: J on the first.
+
+    join these
+    two lines
+#+expect:     join these two lines
+
+Question: what does 5~ make of "hello", from its h?
+Your answer:
+#+answer: HELLO
+#+explain: HELLO: the count makes ~ swap five letters.
+
+* Frame 14: Indenting, >> and <<
+    >>  indent the line by four spaces;  3>> three lines
+    <<  take four spaces away
+    >j  indent this line and the next one (> with a motion)
+
+Do it: indent the line below twice with >> >>, then once back
+with <<.
+
+    indent me
+
+Question: how many spaces did the line gain in the end?
+Your answer:
+#+expect:         indent me
+#+answer-word: 4
+#+answer-word: four
+#+explain: Four: two indents of four, one taken back.
+
+* Frame 15: Back to typing, i a I A o O
+Each of these keys returns to Emacs mode, at a different place:
+
+    i  before the cursor          a  after it
+    I  at the line's first non-blank
+    A  at the end of the line
+    o  on a new line below        O  on a new line above
+
+Type, then C-] to come back to normal mode.
+
+Do it: on the line below, press A, type a full stop, press C-].
+Then press o, type "a new line", press C-].
+
+    The end
+
+Question: which key opens a new line above the cursor?
+Your answer:
+#+expect:     The end.
+#+expect:     a new line
+#+answer: O
+#+explain: O, the capital letter; o opens one below.
+
+* Frame 16: Selecting, v
+v starts a selection at the cursor; the motions extend it; then
+d deletes it, y copies it, > indents its lines, ~ swaps its
+case.  C-g cancels the selection.
+
+Do it: below, put the cursor on the first DROP (w), press v,
+then e twice (to the end of the second DROP), then d.  Two
+spaces remain between the keeps: x removes one.
+
+    keep DROP DROP keep
+
+Question: with a selection made, which key copies it?
+Your answer:
+#+expect:     keep keep
+#+answer: y
+#+explain: y, as in yy and yw.
+
+* Frame 17: Searching, / ? n N
+    /text Return   search forward for text
+    ?text Return   search backward
+    n              the next match, in the same direction
+    N              the match in the other direction
+
+Do it: type /needle and Return.  Then n to the next one.
+
+    hay hay needle hay needle hay
+
+Question: after /needle, does N search forward or backward?
+Your answer:
+#+answer-word: backward
+#+answer-word: backwards
+#+answer-word: back
+#+explain: Backward: N goes the other way from the search, and /
+#+explain: searched forward.
+
+* Frame 18: Brackets, %
+% on a bracket, ( [ or {, jumps to the bracket that matches it.
+The highlight shows the pair under the cursor.
+
+Do it: put the cursor on the first ( below and press %.  Press
+% again.
+
+    (define (square x) (* x x))
+
+Question: on a [, % goes to which character?
+Your answer:
+#+answer: ]
+#+explain: ], the one that closes it.
+
+* Frame 19: Going back, C-o and ``
+A jump is a long move: G, gg, 42G, /, n, N, %, :42.  Chezweb
+remembers where each jump started.
+
+    C-o   back to where the last jump started; again, further
+    ``    back to where the last jump started, and `` again
+          returns: two backquotes
+
+In Emacs mode, C-u C-SPC does what C-o does.
+
+Do it: press G (the end of the file), then C-o.  You are back.
+Press gg, then `` and `` again.
+
+Question: which two keys take you back and forth between here
+and where your last jump started?
+Your answer:
+#+answer: ``
+#+explain: `` (two backquotes); C-o only goes back.
+
+* Frame 20: The command line, :
+A colon opens a command line at the bottom.  TAB completes the
+command, then a file name, or a buffer's name after :b.
+Backspace on the colon alone, or C-g, closes it.
+
+    :w           save;  :w FILE  save as FILE
+    :e FILE      open FILE;  :e!  read the file again
+    :b NAME      go to the buffer NAME
+    :sp  :vsp    split the window, top and bottom, side by side
+    :only        close the other windows
+    :term        a shell in a new window
+    :42          go to line 42
+    :q           close the window; the last one quits Chezweb
+    :q!          quit without saving
+
+Do it: type :sp and Return, then :only and Return.  Then save
+your practice file with :w.
+
+Question: what do you type to save the file as notes.txt?
+Your answer:
+#+answer: :w notes.txt
+#+explain: :w notes.txt; then :w saves to notes.txt.
+
+* Frame 21: Review
+Correct the line below with what you learned.  It should read:
+"The quick brown fox jumped over the lazy dog."
+
+    Teh quikc brwon fox jumped over over the lazy dog
+
+Then press C-c C-c: Chezweb checks the line.
+#+expect:     The quick brown fox jumped over the lazy dog.
+
+* Frame 22: The end
+One way to correct the line of frame 21, from the T: xp swaps
+e and h (Teh, The); w cw quick C-]; w cw brown C-]; 3w dw (the
+second over); A . C-] (the full stop).
+
+The keys of this lesson, in one table:
+
+#+begin_src lisp
+(("h j k l"         "left, down, up, right; a count repeats")
+ ("w b e"           "next word, back a word, end of word")
+ ("0 ^ $"           "first column, first non-blank, last char")
+ ("gg G 42G C-d C-u" "first, last, line 42, half pages")
+ ("x X"             "delete under, before the cursor")
+ ("d{motion} dd D"  "delete: dw, d$, dgg, 3dd")
+ ("c{motion} cc C s" "change: delete, then type; C-] back")
+ ("y{motion} yy p P" "copy, paste after, before")
+ ("u C-r ."         "undo, redo, repeat the last change")
+ ("r J ~ >> <<"     "replace, join, case, indent, outdent")
+ ("i a I A o O"     "type in Emacs mode; C-] back")
+ ("v"               "select, then d y > ~")
+ ("/ ? n N %"       "search, next, previous, matching bracket")
+ ("C-o ``"          "back to where the last jump started")
+ (":w :q :e :b"     "the command line; TAB completes"))
+#+end_src
+
+The help page, C-h, lists every key under "Read-only, vim and
+normal mode".  Press C-c C-c here to finish the lesson.
