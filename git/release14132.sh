@@ -15,7 +15,7 @@ find_run() {
     --limit 1 --json databaseId --jq '.[0].databaseId // empty'
 }
 linux_run=$(find_run linux-deb.yml)
-portable_run=${2:-$(gh run list -w windows-preview.yml -b windows -e push -s success --limit 1 --json databaseId --jq ' .[0].databaseId // empty')}
+portable_run=${2:-$(gh run list -w windows-preview.yml -b windows -e push --limit 1 --json databaseId --jq ' .[0].databaseId // empty')}
 if [ -n "$portable_run" ]; then
   workflow=$(gh run view "$portable_run" --json workflowName --jq .workflowName)
   case "$workflow" in
