@@ -5,11 +5,11 @@ cd "$(dirname "$0")/.."
 version=1.41.3
 tag=v$version
 sha=$(git rev-parse "${1:-HEAD}^{commit}")
-git show "$sha:src/header.h" | grep -qF "Chezweb $version (1.42-3),"
 if gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null | grep -qx false; then
   echo "$tag is already published"
   exit 0
 fi
+git show "$sha:src/header.h" | grep -qF "Chezweb $version (1.42-3),"
 find_run() {
   gh run list -w "$1" -b master -e push -c "$sha" -s success \
     --limit 1 --json databaseId --jq '.[0].databaseId // empty'
