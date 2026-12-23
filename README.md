@@ -42,8 +42,9 @@ Install the build tools first:
   For the graphical window, also install `libsdl2-dev libsdl2-ttf-dev`.
 
 ```sh
-git clone https://github.com/FemtoEmacs/Femto-Emacs.git
-cd Femto-Emacs
+git clone https://github.com/FemtoEmacs/Femto-Emacs.git ~/chezmoi
+cd chezmoi
+make browser-rebuild
 make
 make check
 ./chezweb notes.md
@@ -64,7 +65,7 @@ This developer sequence works on both Mac architectures. The rebuild
 refreshes the browser bundle; ordinary `make` uses the matching bundle
 already included in the published sources.
 
-Keep the executable with its scripts and runtime. To run it from any
+Keep the executable, its scripts, and runtime. To run it from any
 folder, add the checkout folder to your PATH. For example, from that
 folder on macOS:
 
