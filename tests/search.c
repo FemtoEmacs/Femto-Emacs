@@ -7,6 +7,13 @@ char searchtext[STRBUF_M],*whatKey="C-s";
 static const unsigned char *test_keys;
 static char bytes[128];
 static int renders;
+char_t *scrap;
+point_t nscrap;
+static int clipboard_events;
+int call_lisp_event(char *kind,char *arg){
+    assert(strcmp(kind,"search-yank")==0);assert(*arg==0);
+    clipboard_events++;return 1;
+}
 static unsigned char unread[16];
 static int unread_count;
 void unread_key_bytes(const char *s,int n){assert(n>=0 && n<=16);memcpy(unread,s,n);unread_count=n;}
@@ -58,6 +65,10 @@ int main(void){
     setup(0);test_keys=(const unsigned char *)"alpha\x1b[A";search();
     assert(read_key_byte()==0x1b);assert(read_key_byte()=='[');assert(read_key_byte()=='A');
     setup(0);test_keys=(const unsigned char *)"alpha\x01";search();assert(read_key_byte()==0x01);
+    setup(0);scrap=(char_t *)"beta";nscrap=4;
+    test_keys=(const unsigned char *)"\x19\r";search();
+    assert(storage.b_point==10);assert(strcmp(searchtext,"beta")==0);
+    assert(clipboard_events==1);
     assert(renders>0);puts("PASS: incremental search, repeat, reverse, Enter, cancel, gap and bounds");
     return 0;
 }

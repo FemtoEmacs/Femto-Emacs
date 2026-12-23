@@ -1492,7 +1492,8 @@ U+FFFD, such a fold refused (Lean/utf8-cursor.lean)."
 
 ;;; C-x v: the version people see.  fe-version is "Chezweb 1.41.1
 ;;; (1.42-5), ..."; the parentheses hold the shown name, and 1.42-5
-;;; means 5 bugs to 1.42.  Without parentheses the version is final.
+;;; means 5 bugs to 1.42; 1.42-3.2 is patch 2 of 1.42-3, still 3 bugs to
+;;; 1.42.  Without parentheses the version is final.
 (define (version-countdown-message v)
   (let* ((open (string-search "(" v))
          (close (and open (string-search ")" v open)))
@@ -1505,7 +1506,9 @@ U+FFFD, such a fold refused (Lean/utf8-cursor.lean)."
                       (substring v s e))))
          (dash (string-search "-" shown)))
     (if dash
-        (let ((bugs (substring shown (+ dash 1) (string-length shown))))
+        (let* ((after (substring shown (+ dash 1) (string-length shown)))
+               (dot (string-search "." after))
+               (bugs (if dot (substring after 0 dot) after)))
           (string-append "Version " shown ", " bugs
                          (if (string=? bugs "1") " bug" " bugs")
                          " to " (substring shown 0 dash)))

@@ -2,6 +2,12 @@
 Chezweb is a simpler implementation of Emacs, where simpler means fewer
 features, but also means it's easier to learn and install.
 
+Version 1.42-3.2 (1.41.3.2 for packages and the Mac app) is patch 2
+of 1.42-3: still three bugs to go before 1.42, and C-x v says so
+(Version 1.42-3.2, 3 bugs to 1.42). In normal mode the colon runs any
+M-x command, as :x NAME or :NAME (:toggle-linkgrammar), and TAB
+completes it.
+
 Version 1.42-3 means three bugs to go before 1.42: the next ones are
 1.42-2 and then 1.42. C-x v shows it in the editor (Version 1.42-3,
 3 bugs to 1.42). Packages and the Mac app carry the plain number behind
@@ -688,11 +694,12 @@ A colon opens Vim's command line at the bottom of the window:
  (":e!"        "read the file again, dropping the changes (u: back)")
  (":sp :vsp"   "split the window top and bottom, side by side")
  (":only"      "close the other windows")
- (":term"      "a shell in a new window"))
+ (":term"      "a shell in a new window")
+ (":x NAME"     "the M-x command NAME; also :NAME, :toggle-rasp"))
 ```
 
-TAB completes the command, then the file after :e, :sp, :vsp and :w,
-and the buffer after :b. Backspace on the colon alone, or C-g, leaves
+TAB completes the command, M-x's commands included, then the file
+after :e, :sp, :vsp and :w, and the buffer after :b. Backspace on the colon alone, or C-g, leaves
 the command line.
 
 To learn normal mode step by step, open the programmed lesson

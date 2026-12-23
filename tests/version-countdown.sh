@@ -24,7 +24,7 @@ plist=$(sed -n 's/.*CFBundleShortVersionString<\/key><string>\([^<]*\)<.*/\1/p' 
 [ "$plist" = "$machine" ] || fail "Info.plist says $plist, --version says $machine"
 [ -n "$shown" ] || fail "no shown version in: $line"
 case $shown in
- *-*) bugs=${shown#*-}; target=${shown%-*}
+ *-*) bugs=${shown#*-}; bugs=${bugs%%.*}; target=${shown%-*}   # 3.2: patch 2, 3 bugs
       [ "$bugs" = 1 ] && word=bug || word=bugs
       want="Version $shown, $bugs $word to $target" ;;
  *) want="Version $shown" ;;
