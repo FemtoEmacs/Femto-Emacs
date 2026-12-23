@@ -29,8 +29,9 @@
 /* VERSION: the machine version (packages, the Mac app), then the
    name people see: 1.42-5 is five bugs before 1.42.  Shown
    1.42-5 1.42-4 1.42-3 1.42-2 1.42 are machine 1.41.1 1.41.2
-   1.41.3 1.41.4 1.42.  C-x v reads the parentheses. */
-#define VERSION	 "Chezweb 1.41.3 (1.42-3), compiled Scheme, Public Domain"
+   1.41.3 1.41.4 1.42.  A fourth part is a patch: 1.41.3.2 is shown
+   1.42-3.2, patch 2 of 1.42-3.  C-x v reads the parentheses. */
+#define VERSION	 "Chezweb 1.41.3.2 (1.42-3.2), compiled Scheme, Public Domain"
 #define EXIT_OK         0               /* Success */
 #define EXIT_ERROR      1               /* Unknown error. */
 #define EXIT_USAGE      2               /* Usage */

@@ -112,6 +112,7 @@
    ("version" (get-version-string))
    ("version countdown" (list (version-countdown-message (get-version-string))
                               (version-countdown-message "Chezweb 1.41.4 (1.42-2), x")
+                              (version-countdown-message "Chezweb 1.41.3.2 (1.42-3.2), x")
                               (version-countdown-message "Chezweb 1.42 (1.42-1), x")
                               (version-countdown-message "Chezweb 1.42, x")))
    ;; highlight.scm

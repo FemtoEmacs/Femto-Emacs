@@ -538,6 +538,8 @@ without passing through Scheme."
                      ((string=? kind "select") (run-hook '*select-hook*))
                      ((string=? kind "complete-file")
                       (fe-set-completions (string-join (%call 'file-name-completions arg) "\n")))
+                     ;; C-y in a search (search.c): what C-y pastes, ready in the scrap
+                     ((string=? kind "search-yank") (set! handled #t) (adopt-system-clipboard))
                      ((string=? kind "complete-ex")
                       (fe-set-completions (string-join (%call 'normal-ex-completions arg) "\n")))
                      ((string=? kind "complete-command")

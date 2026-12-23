@@ -381,13 +381,46 @@ changes not saved."
                ;; C-x C-c: it still asks when a terminal runs
                (execute-builtin "exit"))))))
 
+;;; M-x commands on the command line: :toggle-linkgrammar, or :x NAME
+
+(define (normal-mx-names)
+  "The names M-x knows: the C core's and the scripts', sorted, each once."
+  (let ((seen (make-hashtable string-hash string=?)) (out '()))
+    (for-each (lambda (n) (unless (hashtable-ref seen n #f) (hashtable-set! seen n #t) (set! out (cons n out))))
+              (append (builtin-command-names) (vector->list (hashtable-keys *commands*))))
+    (list-sort string<? out)))
+
+(define (normal-mx-matches prefix)
+  (filter (lambda (n) (starts-with-p prefix n)) (normal-mx-names)))
+
+(define (normal-ex-own-word? word)
+  "A word the command line itself knows, with or without !."
+  (let ((w (if (ends-with-p "!" word) (substring word 0 (- (string-length word) 1)) word)))
+    (member w '("w" "write" "q" "quit" "b" "buffer" "e" "edit" "sp" "split" "vs" "vsp"
+                "vsplit" "on" "only" "ter" "term" "terminal" "x"))))
+
+(define (normal-mx-run name)
+  "Run the M-x command NAME, or the only one whose name starts with it."
+  (let ((matches (normal-mx-matches name)))
+    (cond ((member name matches) (command name))
+          ((and (pair? matches) (null? (cdr matches))) (command (car matches)))
+          ((pair? matches) (message "E464: Ambiguous use of user-defined command: " name))
+          (else (message "E492: Not an editor command: " name)))))
+
 (define (normal-ex line)
   "Run a command line typed after :."
-  (let* ((parts (normal-ex-split line)) (cmd (car parts)) (arg (cdr parts))
+  (let* ((word (let* ((s (trim line)) (sp (string-search " " s))) (if sp (substring s 0 sp) s)))
+         (rest (trim (substring (trim line) (string-length word) (string-length (trim line)))))
+         (parts (normal-ex-split line)) (cmd (car parts)) (arg (cdr parts))
          (bang (and (> (string-length cmd) 0)
                     (char=? (string-ref cmd (- (string-length cmd) 1)) #\!)))
          (name (if bang (substring cmd 0 (- (string-length cmd) 1)) cmd)))
     (cond ((string=? (trim line) "") #f)
+          ;; :x NAME, and a name M-x knows exactly: that command
+          ((string=? word "x")
+           (if (string=? rest "") (message "E471: Argument required: :x NAME runs M-x NAME") (normal-mx-run rest)))
+          ((and (string=? rest "") (not (normal-ex-own-word? word)) (member word (normal-mx-names)))
+           (command word))
           ;; :42 line 42, :$ the last line, on the first non-blank
           ((and (string=? cmd "") (or (string=? arg "$")
                                       (let ((n (string->number arg))) (and n (exact-integer? n) (>= n 0)))))
@@ -416,6 +449,9 @@ changes not saved."
            ((command-procedure 'term)))
           ((member name '("on" "only"))
            (if (string=? arg "") (delete-other-windows) (message "E488: Trailing characters: " arg)))
+          ;; else a beginning of an M-x name, if only one command has it
+          ((and (string=? rest "") (not (string=? word "")))
+           (normal-mx-run word))
           (else (message "E492: Not an editor command: " (trim line))))))
 
 ;;; TAB on the command line: the C line editor (complete.c, fe-ex-prompt)
@@ -436,7 +472,10 @@ after :e :sp :vsp :w, buffer names after :b."
          (arg (if space (trim (substring line space (string-length line))) ""))
          (name (if (ends-with-p "!" cmd) (substring cmd 0 (- (string-length cmd) 1)) cmd)))
     (cond ((not space)
-           (filter (lambda (c) (starts-with-p cmd c)) *normal-ex-commands*))
+           (let ((own (filter (lambda (c) (starts-with-p cmd c)) *normal-ex-commands*)))
+             (append own (filter (lambda (n) (not (member n own))) (normal-mx-matches cmd)))))
+          ((string=? cmd "x")
+           (map (lambda (n) (concat "x " n)) (normal-mx-matches arg)))
           ((member name '("e" "edit" "sp" "split" "vs" "vsp" "vsplit" "w" "write"))
            (map (lambda (f) (concat cmd " " f)) (file-name-completions arg)))
           ((member name '("b" "buffer"))

@@ -164,6 +164,18 @@ await-screen "scrap-complete.txt" written
 K
 probe T13
 cat <<'K'
+keys :x end-of-buffer\r
+wait 400
+K
+probe T14
+cat <<'K'
+keys :beginning-of-b\t\r
+wait 400
+K
+probe T15
+cat <<'K'
+keys :toggle-\r
+await-screen E464: Ambiguous use of user-defined command: toggle-
 keys :q\r
 wait 1000
 K
@@ -172,8 +184,10 @@ run c.txt || fail 'TAB, :w FILE, :w! and backspace'
 expect T11 '(0 1 1 "scrap-complete.t" #f)' ':on TAB and :e TAB'
 expect T12 '(0 1 1 "c.txt" #f)' ':b TAB'
 expect T13 '(0 1 1 "scrap-complete.t" #f)' ':w FILE and :w! FILE'
+expect T14 '(5 2 1 "scrap-complete.t" #f)' ':x end-of-buffer'
+expect T15 '(0 1 1 "scrap-complete.t" #f)' ':beginning-of-b TAB, an M-x command completed'
 [ "$(cat "$work/saved-as.txt")" = elta ] || fail 'backspace on : did not cancel, or :w FILE did not write'
 [ "$(cat "$work/scrap-complete.txt")" = elta ] || fail ':w! FILE did not write over the file'
 [ "$(cat "$work/c.txt")" = delta ] || fail ':w FILE wrote the old file too'
 
-echo "PASS normal mode's command line: :N :\$ :w :q :q! :b :e :e! :sp :vsp :only :term, TAB, :w FILE, backspace"
+echo "PASS normal mode's command line: :N :\$ :w :q :q! :b :e :e! :sp :vsp :only :term, TAB, :w FILE, backspace, M-x commands"

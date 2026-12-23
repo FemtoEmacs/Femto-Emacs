@@ -45,6 +45,25 @@ void search(void)
             /* Remove the whole UTF-8 character, not only its final byte. */
             do { cpos--; } while(cpos>0 && ((unsigned char)searchtext[cpos]&0xc0)==0x80);
             searchtext[cpos]=0;curbp->b_point=origin;
+        } else if(c==0x19){
+            /*
+             * C-y: what C-y would paste goes into the search string, as in
+             * Emacs's isearch.  Before, C-y ended the search and pasted into
+             * the text.  Scripts first adopt the system clipboard, as C-y
+             * does (core.scm); a text too long is cut between characters.
+             */
+            int n,room=STRBUF_M-1-cpos;
+            (void)call_lisp_event("search-yank","");
+            n=scrap ? (int)nscrap : 0;
+            if(n>room){
+                n=room;
+                while(n>0 && ((unsigned char)scrap[n]&0xc0)==0x80)n--;
+            }
+            if(n<=0)continue;
+            memcpy(searchtext+cpos,scrap,(size_t)n);
+            cpos+=n;searchtext[cpos]=0;
+            cpos=(int)strlen(searchtext);       /* a NUL byte ends the string */
+            curbp->b_point=origin;
         } else if(c>=32 && cpos<STRBUF_M-1){
             searchtext[cpos++]=(char)c;searchtext[cpos]=0;
             curbp->b_point=origin;

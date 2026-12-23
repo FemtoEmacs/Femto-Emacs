@@ -626,3 +626,8 @@ check: check-mark-ring
 check-normal-tutorial: chezemax chezemax.wasm chezemax.cwasm
 	sh tests/normal-tutorial.sh
 check: check-normal-tutorial
+
+.PHONY: check-search-yank
+check-search-yank: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/search-yank.sh
+check: check-search-yank
