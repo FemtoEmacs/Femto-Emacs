@@ -453,12 +453,21 @@ static void osc52_copy(const char *text)
 	fflush(stdout);
 }
 
+/* A simulated session owns its clipboard: replay must not read or replace
+ * the user's clipboard. Each editor process starts with an empty one. */
+static char *sim_clipboard;
+
 void screen_set_clipboard(const char *text)
 {
 	const struct clip_tool *t;
 	FILE *f;
 
 	if (!text || !*text) return;
+	if (sim_active()) {
+		char *copy = malloc(strlen(text) + 1);
+		if (copy) { strcpy(copy, text); free(sim_clipboard); sim_clipboard = copy; }
+		return;
+	}
 	t = clip_tool();
 #if defined(__CYGWIN__) || defined(CHEZWEB_TEST_CYGWIN_CLIPBOARD)
 	(void) f;
@@ -509,7 +518,7 @@ static void clip_put(struct clip_copy *k, int c)
  */
 char *screen_get_clipboard_unless(const char *same, size_t n, size_t *len, int *was_same)
 {
-	const struct clip_tool *t = clip_tool();
+	const struct clip_tool *t;
 	struct clip_copy k = { NULL, 0, 0, 0, 0 };
 	FILE *f;
 	size_t i = 0, j;
@@ -517,6 +526,20 @@ char *screen_get_clipboard_unless(const char *same, size_t n, size_t *len, int *
 
 	if (len) *len = 0;
 	if (was_same) *was_same = 0;
+	if (sim_active()) {
+		const char *text = sim_clipboard ? sim_clipboard : "";
+		size_t count = strlen(text);
+		if (len) *len = count;
+		if (same && n == count && memcmp(same, text, count) == 0) {
+			if (was_same) *was_same = 1;
+			return NULL;
+		}
+		if (!count) return NULL;
+		char *copy = malloc(count + 1);
+		if (copy) memcpy(copy, text, count + 1);
+		return copy;
+	}
+	t = clip_tool();
 #if defined(__CYGWIN__) || defined(CHEZWEB_TEST_CYGWIN_CLIPBOARD)
 	(void) f; (void) c;
 	if (!t) return NULL;
