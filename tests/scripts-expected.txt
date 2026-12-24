@@ -35,8 +35,10 @@
 "colours" (4 1 200 33488896 17 0)
 "bad colours" error
 "builtin-command-names" ("apropos" "chez-tester" "run-tester" "backdoor-claude" "backdoor-codex" "backspace" "backward-character" "backward-page" "backward-word" "beginning-of-buffer" "beginning-of-line" "clear-message-line" "copy-region" "cursor-position" "delete-left" "delete-other-windows" "delete-window" "enlarge-window" "describe-key" "discard-undo-history" "end-of-buffer" "end-of-line" "eval-block" "exec-lisp-command" "exit" "find-file" "forward-character" "forward-delete-char" "forward-page" "forward-word" "find-file-shards" "goto-line" "insert-file" "kill-buffer" "kmacro-end-and-call-macro" "kmacro-end-macro" "kmacro-start-macro" "kill-line" "kill-region" "list-bindings" "list-buffers" "list-undo" "move-beginning-of-line" "move-end-of-line" "recover-file" "delete-old-backups" "delete-auto-saves" "list-stats-undo" "next-buffer" "previous-buffer" "next-line" "other-window" "previous-line" "query-replace" "recenter" "refresh" "resize-terminal" "save-buffer" "search-backward" "search-forward" "set-mark" "shard-first" "shard-goto" "shard-last" "shard-next" "shard-previous" "shell-command" "show-version" "split-window" "split-window-right" "toggle-overwrite-mode" "undo" "write-file" "yank")
-"version" "Chezweb 1.41.3.2 (1.42-3.2), compiled Scheme, Public Domain"
-"version countdown" ("Version 1.42-3.2, 3 bugs to 1.42" "Version 1.42-2, 2 bugs to 1.42" "Version 1.42-3.2, 3 bugs to 1.42" "Version 1.42-1, 1 bug to 1.42" "Version 1.42")
+"version" "Chezweb 1.41.5 (1.42-5), compiled Scheme, Public Domain"
+"version countdown" ("Version 1.42-5, 5 bugs to 1.42" "Version 1.42-2, 2 bugs to 1.42" "Version 1.42-3.2, 3 bugs to 1.42" "Version 1.42-1, 1 bug to 1.42" "Version 1.42")
+"mark ring places move" ((8 3 0) (3 1 0) 1)
+"vim $ on a whole character" (2 7 13 15)
 "C keywords, numbers, comments" ((4 . "int") (6 . "42") (7 . "// hi"))
 "C block comment and string" ((8 . "/* a */") (9 . "\"s\\\"q\""))
 "C char literal with a double quote" ((9 . "'\"'") (4 . "return"))
@@ -100,6 +102,7 @@
 "undo: a command is a group" ((((insert 0 "zz")) ((delete 0 "a")) ((insert 0 "abcé"))) 0 8 #f)
 "undo: DEL and C-d join" ((((delete 4 "yxwv"))) 0 4 #f)
 "undo: saved, then forgotten" (((((delete 4 "yxwv"))) 0 4 #t) (() 0 0 #t))
+"undo: forgotten while modified" (-1 0)
 "undo: empty changes and *undoing*" (() 0 0 #t)
 "undo: the limit" ((((insert 4 "5")) ((insert 2 "34"))) 0 3 #f)
 "undo, redo keys" (undo undo universal-argument redo redo)

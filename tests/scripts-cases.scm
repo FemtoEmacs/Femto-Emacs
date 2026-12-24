@@ -115,6 +115,14 @@
                               (version-countdown-message "Chezweb 1.41.3.2 (1.42-3.2), x")
                               (version-countdown-message "Chezweb 1.42 (1.42-1), x")
                               (version-countdown-message "Chezweb 1.42, x")))
+   ;; regression mark-ring-moves-with-text (tests/sim-editor.sh, seed 1):
+   ;; 3 bytes inserted at 0, 3, 5; 2 deleted at 1 (5 -> 3, 2 -> 1, 0 stays)
+   ("mark ring places move" (list (shift-places '(5 3 0) 105 3 3) (shift-places '(5 2 0) 100 1 2)
+                                  (shift-place 2 100 1 2)))
+   ;; regression vim-dollar-multibyte (tests/sim-editor.sh, seed 3): $ on the
+   ;; first byte of a last character of 3 and 4 bytes; ASCII; an empty line
+   ("vim $ on a whole character" (begin (set-buffer-text! "ab中\nx🙂\nab\n\n")
+                                       (map last-char-of-line '(0 6 12 15))))
    ;; highlight.scm
    ("C keywords, numbers, comments" (faces "int x = 42; // hi" "a.c"))
    ("C block comment and string" (faces "/* a */ \"s\\\"q\"" "a.c"))
@@ -200,6 +208,14 @@
    ("undo: saved, then forgotten" (begin (record-change 7002 115 0 (test-bytes ""))
                                          (list (undo-summary 7002)
                                                (begin (record-change 7002 114 0 (test-bytes "")) (undo-summary 7002)))))
+   ;; regression discard-keeps-modified (tests/sim-editor.sh, seed 4): a
+   ;; history forgotten in a modified buffer has no saved state (-1); in an
+   ;; unmodified one, its start is saved (0)
+   ("undo: forgotten while modified" (let ((id (fe-buffer-id)))
+                                       (fe-set-modified 1) (record-change id 114 0 (test-bytes ""))
+                                       (let ((m (undo-history-saved-id (history-of id))))
+                                         (fe-set-modified 0) (record-change id 114 0 (test-bytes ""))
+                                         (list m (undo-history-saved-id (history-of id))))))
    ("undo: empty changes and *undoing*" (begin (record-change 7003 105 0 (test-bytes ""))
                                                (call-undoing (lambda () (record-change 7003 105 0 (test-bytes "q"))))
                                                (undo-summary 7003)))

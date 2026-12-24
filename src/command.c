@@ -688,12 +688,45 @@ char *rename_current_buffer(char *bname)
 	return curbp->b_bname;
 }
 
+/*
+ * Another buffer that visits FN, or NULL.  C-x C-w (and C-x C-s in a buffer
+ * without a file) wrote over a file open in another buffer, and both then
+ * visited it: the other, not modified, no longer showed its file; and
+ * over any existing file without asking, where Emacs asks (regression
+ * save-as-asks, tests/sim-editor.sh, seed 98).
+ */
+static buffer_t *other_visitor(const char *fn)
+{
+	extern int same_file(const char *, const char *);
+	buffer_t *bp;
+	for (bp = bheadp; bp != NULL; bp = bp->b_next)
+		if (bp != curbp && bp->b_fname[0] && same_file(fn, bp->b_fname)) return bp;
+	return NULL;
+}
+
 void writefile()
 {
 	safe_strncpy(response_buf, curbp->b_fname, NAME_MAX);
 	if (getfilename_default(str_write, (char*)response_buf, NAME_MAX)) {
 		extern int save_overwrites;     /* gap.c: the file named is written */
+		extern int same_file(const char *, const char *);
+		buffer_t *other = other_visitor(response_buf);
+		struct stat st;
 		int saved;
+		if (other != NULL) {
+			msg("%s is open in buffer %s: save it there, or C-x k it first", response_buf, other->b_bname);
+			return;
+		}
+		if (stat(response_buf, &st) == 0 && !(curbp->b_fname[0] && same_file(response_buf, curbp->b_fname))) {
+			char question[NAME_MAX + 40];
+			snprintf(question, sizeof question, "%s exists; overwrite (y/n) ?", response_buf);
+			screen_mvaddstr(MSGLINE, 0, question);
+			screen_clrtoeol();
+			if (!yesno(FALSE)) {
+				msg("Not written");
+				return;
+			}
+		}
 		save_overwrites = 1;
 		saved = save_buffer(curbp, response_buf);
 		save_overwrites = 0;
@@ -708,7 +741,7 @@ void writefile()
 
 /* Normal mode's :w FILE (normal.scm): C-x C-w without the prompt.  1
  * saved; 0 not saved; -1 FILE is another file that exists, and FORCE (:w!)
- * was not given. */
+ * was not given; -2 another buffer visits FILE (vim's E139, with ! too). */
 int fe_write_file(char *name, int force)
 {
 	extern int save_overwrites;     /* gap.c: the file named is written */
@@ -716,6 +749,7 @@ int fe_write_file(char *name, int force)
 	int saved;
 
 	if (name == NULL || name[0] == '\0' || strlen(name) >= NAME_MAX) return 0;
+	if (other_visitor(name) != NULL) return -2;     /* vim: E139, even with ! */
 	if (!force && strcmp(name, curbp->b_fname) != 0 && stat(name, &st) == 0) return -1;
 	save_overwrites = 1;
 	saved = save_buffer(curbp, name);

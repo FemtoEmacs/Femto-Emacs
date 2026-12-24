@@ -44,6 +44,7 @@
 (start-hook! hook-change
   (lambda (id kind offset text)
     (record-change id kind offset text)
+    (mark-rings-change! id kind offset text)      ; emacs-keys.scm: the places move
     (when *after-change* (*after-change* id kind offset text))
     #t))
 

@@ -35,6 +35,7 @@
  * Emacs.  The browser saves through its page (web/files.js): none of this there.
  */
 #include "header.h"
+#include "sim.h"
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <time.h>
@@ -44,6 +45,7 @@
 #include <dirent.h>
 
 extern void fe_delete_region(long start, long end);     /* interface.c */
+extern long long file_time_ns(const struct stat *sb);   /* gap.c */
 
 #define AUTOSAVE_LIMIT (10L * 1024 * 1024)
 #define AUTOSAVE_IDLE_MS 30000
@@ -52,16 +54,12 @@ extern void fe_delete_region(long start, long end);     /* interface.c */
 
 #ifndef __EMSCRIPTEN__
 
-static long long now_ms(void)
-{
-	struct timespec t;
-	clock_gettime(CLOCK_MONOTONIC, &t);
-	return (long long) t.tv_sec * 1000 + t.tv_nsec / 1000000;
-}
+static long long now_ms(void) { return fe_now_ms(); }      /* sim.c: real or simulated */
 
 /* force FD onto the disk; on macOS fsync leaves it in the drive's cache */
 static int force(int fd)
 {
+	if (fe_fault("fsync", EIO)) return -1;      /* sim.c: a failing drive */
 #ifdef F_FULLFSYNC
 	if (fcntl(fd, F_FULLFSYNC) == 0) return 0;
 #endif
@@ -140,7 +138,7 @@ static int write_text(buffer_t *bp, int fd)
 	for (k = 0; k < 2; k++) {
 		size_t done = 0;
 		while (done < len[k]) {
-			ssize_t w = write(fd, part[k] + done, len[k] - done);
+			long w = fe_write(fd, part[k] + done, len[k] - done);
 			if (w < 0) { if (errno == EINTR) continue; return 0; }
 			done += (size_t) w;
 		}
@@ -156,22 +154,67 @@ static int write_by_rename(buffer_t *bp, const char *path, mode_t mode)
 	int fd, ok;
 
 	snprintf(temp, sizeof temp, "%s.chezweb-%ld~", path, (long) getpid());
-	fd = open(temp, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+	fd = fe_open(temp, O_WRONLY | O_CREAT | O_TRUNC, 0600);
 	if (fd < 0) return -1;                  /* the folder: not writable */
 	ok = write_text(bp, fd) && fchmod(fd, mode) == 0 && force(fd) == 0;
-	if (close(fd) != 0) ok = 0;
-	if (ok && rename(temp, path) != 0) ok = 0;
+	if (fe_close(fd) != 0) ok = 0;
+	if (ok && fe_rename(temp, path) != 0) ok = 0;
 	if (!ok) { (void) unlink(temp); return 0; }
 	force_folder(path);
 	return 1;
 }
 
+/*
+ * In place (other hard links, another owner, a folder that takes no new
+ * file): the file's old text is kept in memory, the new one written over
+ * it, and the file cut to its length.  When a write fails, the old text
+ * is written back.  This was open with O_TRUNC and write: a full disk in
+ * the middle left a file cut short, neither text (regression
+ * failed-save-keeps-file, tests/sim-editor.sh with faults of the disk,
+ * seed 4).  The old text goes back over blocks the file already holds,
+ * which a full disk does not refuse (a disk that copies blocks on write,
+ * as APFS does, could); a file above AUTOSAVE_LIMIT is written without
+ * that net, as before.
+ */
 static int write_in_place(buffer_t *bp, const char *path, mode_t mode)
 {
-	int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, mode), ok;
-	if (fd < 0) return 0;
-	ok = write_text(bp, fd) && force(fd) == 0;
-	if (close(fd) != 0) ok = 0;
+	int fd, ok;
+	char *old = NULL;
+	long oldlen = -1;
+	struct stat sb;
+
+	if (stat(path, &sb) == 0 && S_ISREG(sb.st_mode) && (long long) sb.st_size <= AUTOSAVE_LIMIT) {
+		int in = open(path, O_RDONLY);
+		if (in < 0) return 0;
+		old = malloc((size_t) sb.st_size + 1);
+		if (old == NULL) { close(in); return 0; }
+		oldlen = 0;
+		while (oldlen < (long) sb.st_size) {
+			ssize_t n = read(in, old + oldlen, (size_t) sb.st_size - (size_t) oldlen);
+			if (n < 0 && errno == EINTR) continue;
+			if (n <= 0) break;
+			oldlen += (long) n;
+		}
+		close(in);
+		if (oldlen != (long) sb.st_size) { free(old); errno = EIO; return 0; }
+	}
+	fd = fe_open(path, O_WRONLY | O_CREAT | (old ? 0 : O_TRUNC), mode);
+	if (fd < 0) { free(old); return 0; }
+	ok = write_text(bp, fd) && ftruncate(fd, (off_t) document_size(bp)) == 0 && force(fd) == 0;
+	if (!ok && old) {               /* the old text back, without the faults of sim.c */
+		int e = errno;
+		long done = 0;
+		while (done < oldlen) {
+			ssize_t n = pwrite(fd, old + done, (size_t) (oldlen - done), (off_t) done);
+			if (n < 0 && errno == EINTR) continue;
+			if (n <= 0) break;
+			done += (long) n;
+		}
+		if (ftruncate(fd, (off_t) oldlen) == 0) (void) fsync(fd);
+		errno = e;
+	}
+	if (fe_close(fd) != 0) ok = 0;
+	free(old);
 	return ok;
 }
 
@@ -184,14 +227,14 @@ static int copy_file(const char *from, const char *to)
 	int ok = 1;
 
 	if (in < 0) return 0;
-	out = open(to, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+	out = fe_open(to, O_WRONLY | O_CREAT | O_TRUNC, 0600);
 	if (out < 0) { close(in); return 0; }
 	while ((n = read(in, buf, sizeof buf)) > 0)
-		if (write(out, buf, (size_t) n) != n) { ok = 0; break; }
+		if (fe_write(out, buf, (size_t) n) != n) { ok = 0; break; }
 	if (n < 0) ok = 0;
 	if (force(out) != 0) ok = 0;
 	close(in);
-	if (close(out) != 0) ok = 0;
+	if (fe_close(out) != 0) ok = 0;
 	return ok;
 }
 
@@ -213,11 +256,13 @@ static int in_temp_folder(const char *file)
  * Before the first save of FILE in this session (BP->b_backed_up): the
  * version on disk to ~/.chezemax/backup, .~1~ the newest of BACKUPS.
  */
-static void backup_before_save(buffer_t *bp, const char *file, const struct stat *sb, int may_link)
+static void backup_before_save(buffer_t *bp, const char *file, const struct stat *sb, int may_link,
+                               char *linked, size_t nlinked)
 {
 	char dir[PATH_MAX], m[PATH_MAX], name[PATH_MAX + 16], older[PATH_MAX + 16];
 	int k;
 
+	linked[0] = '\0';
 	if (bp->b_backed_up) return;
 	bp->b_backed_up = 1;
 	if (!S_ISREG(sb->st_mode) || in_temp_folder(file)) return;
@@ -232,7 +277,7 @@ static void backup_before_save(buffer_t *bp, const char *file, const struct stat
 	(void) unlink(name);
 	/* the old file itself, kept: the rename leaves it to the backup (not
 	   when the file is written in place: the link would see it change) */
-	if (may_link && link(file, name) == 0) return;
+	if (may_link && fe_link(file, name) == 0) { snprintf(linked, nlinked, "%s", name); return; }
 	if ((long long) sb->st_size <= AUTOSAVE_LIMIT && copy_file(file, name)) return;
 	(void) unlink(name);
 }
@@ -243,7 +288,7 @@ static void backup_before_save(buffer_t *bp, const char *file, const struct stat
  */
 int save_file_safely(buffer_t *bp, const char *fn)
 {
-	char target[PATH_MAX];
+	char target[PATH_MAX], linked[PATH_MAX + 16];
 	struct stat sb, lsb;
 	int exists, r, in_place;
 	mode_t mode;
@@ -275,12 +320,29 @@ int save_file_safely(buffer_t *bp, const char *fn)
 		in_place = (exists && (sb.st_nlink > 1 || sb.st_uid != geteuid())) ||
 		           access(dir, W_OK) != 0;
 	}
+	linked[0] = '\0';
 	if (exists && bp->b_fname[0] && strcmp(fn, bp->b_fname) == 0)
-		backup_before_save(bp, target, &sb, !in_place);
+		backup_before_save(bp, target, &sb, !in_place, linked, sizeof linked);
 	if (in_place) return write_in_place(bp, target, mode);
 	r = write_by_rename(bp, target, mode);
-	if (r < 0) return write_in_place(bp, target, mode);
-	return r;
+	/* in place only when the folder takes no new file: a full disk or a
+	   failing drive would fail there too, after cutting the file */
+	if (r < 0 && (errno == EACCES || errno == EPERM)) return write_in_place(bp, target, mode);
+	if (r == 1) return 1;
+	/*
+	 * Not saved.  The backup made now is a second name of the file (a
+	 * link): left, the file had two names, and every later save of the
+	 * session went in place, as for a file with other links, where a
+	 * failure cut it short (and the backup changed with it).  The link
+	 * goes, and the next save makes the backup again.
+	 */
+	if (linked[0]) {
+		int e = errno;
+		(void) unlink(linked);
+		bp->b_backed_up = 0;
+		errno = e;
+	}
+	return 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -309,7 +371,14 @@ static int autosave_all(const char *why)
 
 	for (bp = bheadp; bp != NULL; bp = bp->b_next) {
 		if (!wants_autosave(bp)) continue;
-		if (autosave_name(bp->b_fname, name, sizeof name) && write_by_rename(bp, name, 0600) == 1) {
+		int ok = 0;
+		if (autosave_name(bp->b_fname, name, sizeof name)) {
+			long oldlen;
+			char *old = sim_disk() ? sim_snapshot(name, &oldlen) : NULL;
+			ok = write_by_rename(bp, name, 0600) == 1;
+			if (sim_disk()) sim_file_check(bp, name, "auto-save", old, oldlen, ok, 0);
+		}
+		if (ok) {
 			bp->b_autosaved = bp->b_changes;
 			one = bp;
 			n++;
@@ -394,7 +463,10 @@ void autosave_visited(buffer_t *bp)
 
 	if (!bp->b_fname[0] || !autosave_name(bp->b_fname, name, sizeof name)) return;
 	if (stat(name, &a) != 0) return;
-	if (stat(bp->b_fname, &f) == 0 && a.st_mtime < f.st_mtime) return;
+	/* in nanoseconds: in whole seconds, an auto-save and a save of the
+	   same second counted as newer work (and the answer depended on
+	   when the second turned: tests/sim-editor.sh, seed 2, two runs) */
+	if (stat(bp->b_fname, &f) == 0 && file_time_ns(&a) <= file_time_ns(&f)) return;
 	msg("%s has auto-saved changes newer than the file: M-x recover-file restores them",
 	    bp->b_bname);
 }

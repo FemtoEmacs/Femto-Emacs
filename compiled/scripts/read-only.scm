@@ -109,9 +109,15 @@ Again (or i): back to Emacs to edit."
     (if (memv (byte-at q) '(32 9)) (loop (+ q 1)) q)))
 
 (define (last-char-of-line p)
-  "Vim's $: on the last character, not after it (an empty line: its start)."
+  "Vim's $: on the last character, not after it (an empty line: its start).
+On its first byte: a last character of several bytes (中, 🙂) left the
+cursor inside it (regression vim-dollar-multibyte, found by
+tests/sim-editor.sh, seed 3: C-e C-] x)."
   (let ((s (line-start p)) (e (line-end p)))
-    (if (> e s) (- e 1) s)))
+    (let back ((q (- e 1)))
+      (cond ((<= q s) s)
+            ((= (bitwise-and (byte-at q) #xC0) #x80) (back (- q 1)))
+            (else q)))))
 
 (define (save-point thunk)
   (let ((p (point)))

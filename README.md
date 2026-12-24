@@ -3,17 +3,17 @@
 Chezweb is a small Emacs-style editor with terminal, graphical and browser
 interfaces. Its C core runs editing commands written in compiled Scheme.
 
-**Current version: 1.41.3.2**, shown in the editor as **1.42-3.2**
-(three bugs to 1.42). This patch adds M-x commands and TAB completion to
-normal mode's colon prompt, and clipboard pasting into incremental search.
+**Current version: 1.41.5**, shown in the editor as **1.42-5**
+(five bugs to 1.42). This release improves file-save safety, buffer ownership
+and UTF-8 navigation, with deterministic native and browser simulation tests.
 
 ## Download
 
-[Chezweb 1.41.3.2 release, sources and checksums](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.3.2)
+[Chezweb 1.41.5 release, sources and checksums](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.5)
 
-- [Windows x86-64: Chezweb-1.41.3.2-Windows-x86_64-Setup.exe](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.3.2/Chezweb-1.41.3.2-Windows-x86_64-Setup.exe)
-- [Linux AMD64 (Intel/AMD): chezweb_1.41.3.2_amd64.deb](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.3.2/chezweb_1.41.3.2_amd64.deb)
-- [Linux ARM64: chezweb_1.41.3.2_arm64.deb](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.3.2/chezweb_1.41.3.2_arm64.deb)
+- [Windows x86-64: Chezweb-1.41.5-Windows-x86_64-Setup.exe](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.5/Chezweb-1.41.5-Windows-x86_64-Setup.exe)
+- [Linux AMD64 (Intel/AMD): chezweb_1.41.5_amd64.deb](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.5/chezweb_1.41.5_amd64.deb)
+- [Linux ARM64: chezweb_1.41.5_arm64.deb](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.5/chezweb_1.41.5_arm64.deb)
 
 **Windows:** run the installer. It installs for your account and adds
 Chezweb, Chezweb GUI and Uninstall to the Start menu.
@@ -22,47 +22,56 @@ Chezweb, Chezweb GUI and Uninstall to the Start menu.
 (`dpkg --print-architecture` identifies it), then install it:
 
 ```sh
-sudo apt install ./chezweb_1.41.3.2_amd64.deb
+sudo apt install ./chezweb_1.41.5_amd64.deb
 ```
 
-For ARM64, use `chezweb_1.41.3.2_arm64.deb` instead. Start `chezweb` in a
+For ARM64, use `chezweb_1.41.5_arm64.deb` instead. Start `chezweb` in a
 terminal or choose Chezweb from the applications menu.
 
 ## Build on macOS or Linux
 
 The same commands work on **macOS Apple Silicon and Intel**.
-Download the [1.41.3.2 source archive](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.3.2/Chezweb-1.41.3.2-source.tar.gz)
+Download the [1.41.5 source archive](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.5/Chezweb-1.41.5-source.tar.gz)
 or clone this repository.
 
-Install the build tools first:
+Install the build tools and **Emscripten before building Chezweb**.
+Emscripten compiles the browser editor; the system C compiler builds the
+native terminal and graphical versions.
 
-- macOS: `xcode-select --install`. For the graphical window, also run
-  `brew install pkg-config sdl2 sdl2_ttf`.
-- Debian/Ubuntu: `sudo apt install build-essential libncurses-dev pkg-config curl xz-utils git`.
-  For the graphical window, also install `libsdl2-dev libsdl2-ttf-dev`.
+- macOS: run `xcode-select --install`, then
+  `brew install pkg-config sdl2 sdl2_ttf emscripten`.
+- Debian/Ubuntu: run `sudo apt install build-essential libncurses-dev pkg-config curl xz-utils git libsdl2-dev libsdl2-ttf-dev`,
+  then install and activate the current SDK using the
+  [Emscripten installation instructions](https://emscripten.org/docs/getting_started/downloads.html).
+  Follow that page's platform prerequisites and run
+  `source ~/emsdk/emsdk_env.sh` if you installed the SDK in `~/emsdk`.
+
+Check that Emscripten is available in the terminal you will use:
+
+```sh
+emcc --version
+```
+
+Then build the browser editor and native versions together:
 
 ```sh
 git clone https://github.com/FemtoEmacs/Femto-Emacs.git
 cd Femto-Emacs
-make
-make check
+make browser-rebuild && make && make check
 ./chezweb notes.md
 ```
 
-`make` downloads the verified Wasmtime runtime and uses the included
-browser bundle. No Scheme installation or Emscripten is needed for this
-build. `./chezweb --gui notes.md` opens a graphical window. On macOS,
-`make app` creates Chezweb.app.
+The same sequence works on macOS Apple Silicon, macOS Intel and Linux.
+`make browser-rebuild` compiles the browser editor and refreshes its bundle;
+`make` builds the native versions and installs the browser files;
+`make check` runs the automated tests. The verified Wasmtime runtime is
+downloaded during the build.
 
-After changing editor or browser sources, install Emscripten and run:
+`./chezweb --gui notes.md` opens the graphical window; `C-c d` opens the
+browser editor in Google Chrome. On macOS, `make app` creates Chezweb.app.
 
-```sh
-make browser-rebuild && make && make check
-```
-
-This developer sequence works on both Mac architectures. The rebuild
-refreshes the browser bundle; ordinary `make` uses the matching bundle
-already included in the published sources.
+An unchanged release also includes a ready-made browser bundle: users who
+want to use it without installing Emscripten can run `make && make check`.
 
 Keep the executable with its scripts and runtime. To run it from any
 folder, add the checkout folder to your PATH. For example, from that

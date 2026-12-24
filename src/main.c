@@ -4,6 +4,8 @@
  */
 
 #include "header.h"
+#include "sim.h"
+#include <sys/stat.h>
 
 /* Background handoffs may run only while the top-level editor waits for a
  * key, never inside a Scheme command, search or filename prompt. */
@@ -94,6 +96,7 @@ void editor_dispatch_key(void)
  */
 int fe_main(int argc, char **argv)
 {
+	static char load_failed[TEMPBUF];       /* why the file was not read */
 	int i;
 	/* Find basename. */
 	prog_name = *argv;
@@ -137,7 +140,9 @@ int fe_main(int argc, char **argv)
 		if (shard_wanted(fname))         /* shard.c: too large to hold */
 			(void)shard_open(curbp, fname);
 		else {
-			(void)insert_file(fname, FALSE);
+			struct stat there;
+			if (!insert_file(fname, FALSE) && stat(fname, &there) == 0)
+				safe_strncpy(load_failed, msgline, sizeof load_failed - 1);   /* said after the startup message */
 			record_change(curbp, 'r', 0, NULL, 0);  /* the file as read: no history */
 		}
 		strcpy(curbp->b_fname, fname);
@@ -153,6 +158,7 @@ int fe_main(int argc, char **argv)
 	undoset();
 	check_mode = getenv("CHEZWEB_CHECK") && *getenv("CHEZWEB_CHECK") == '1';
 	call_lisp_event("startup", "");
+	if (load_failed[0]) msg("%s", load_failed);   /* a file there but not read (gap.c) */
 	autosave_visited(curbp);        /* backup.c: newer work kept?  After the
 	                                   startup message, which would hide it */
 	key_map = keymap;
@@ -180,6 +186,7 @@ int fe_main(int argc, char **argv)
 		editor_dispatch_key();
 		autosave_key();                         /* backup.c: every 300 keys */
 		if (check_mode) editor_check(0);        /* before the display uses it */
+		sim_check_disk();                       /* sim.c: $CHEZWEB_SIM_DISK */
 		if (backdoor_on) backdoor_commanded();
 		chez_tester_poll();
 	}

@@ -81,9 +81,27 @@ keys ``
 wait 300
 K
 probe I
+# Regression mark-ring-moves-with-text (tests/sim-editor.sh, seed 1): a
+# place in the ring moves when text is inserted before it, so C-u C-SPC
+# lands after the é, never between its two bytes
 cat <<'K'
 keys ^]
 wait 300
+keys \e<
+wait 300
+keys é
+wait 200
+keys ^@
+wait 200
+keys ^B
+wait 200
+keys x
+wait 200
+keys ^U^@
+wait 300
+K
+probe J
+cat <<'K'
 keys \e:
 wait 200
 keys (call-with-output-file "text.out" (lambda (o) (write (buffer-substring (point-of-line 4) (line-end (point-of-line 4))) o)))\r
@@ -94,7 +112,9 @@ keys y
 wait 300
 K
 } | sed "s|TEXTFILE|$work/text.out|" > "$work/keys"
-(cd "$work"; HOME="$work/home" CHEZEMAX_NO_INIT=1 LC_ALL=C.UTF-8 "$work/pty" "$work/keys" 120 "$work/screen" "$root/chezemax" t.txt) ||
+# Slow macOS Intel runners need extra time for this multi-probe session.
+# The assertions and keys stay identical; this is the overall PTY deadline.
+(cd "$work"; HOME="$work/home" CHEZEMAX_NO_INIT=1 LC_ALL=C.UTF-8 "$work/pty" "$work/keys" 240 "$work/screen" "$root/chezemax" t.txt) ||
  fail 'the keys did not run to the end'
 expect A '(1 0)' 'C-u C-SPC after M->'
 expect B '(40 7)' 'M-g 20, C-s line 40'
@@ -105,5 +125,6 @@ expect F '(4 3)' 'C-u 3 z, C-u y, C-/ (one undo for C-u y)'
 expect G '(30 0)' 'normal mode: 30G gg C-o'
 expect H '(1 0)' '`` back'
 expect I '(30 0)' '`` again'
+expect J '(1 3)' 'C-u C-SPC after text inserted before the place (mark-ring-moves-with-text)'
 [ "$(cat "$work/text.out")" = '"zzzline 4"' ] || fail "C-u 3 z: $(cat "$work/text.out")"
-echo "PASS the mark ring: M-> M-g C-s, C-u C-SPC back and further back; C-u 3 C-n, C-u 3 z as one undo; normal mode's C-o and \`\`"
+echo "PASS the mark ring: M-> M-g C-s, C-u C-SPC back and further back; C-u 3 C-n, C-u 3 z as one undo; normal mode's C-o and \`\`; the places move with the text"

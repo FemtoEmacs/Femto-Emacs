@@ -70,5 +70,6 @@ check-browser: browser chezweb
 	node tests/chezweb-save-roundtrip.cjs
 	node tests/chezweb-native.cjs
 	node tests/chezweb-one-tab.cjs
+	node tests/sim-browser.cjs --seed 1 --walks 6 --keys 300
 run: chezweb
 	./chezweb

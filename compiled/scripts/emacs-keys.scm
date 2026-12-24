@@ -1092,20 +1092,50 @@ line is in none."
 deactivates the region."
   (if (and (region-active-p) (eqv? (mark) (point)))
       (begin (deactivate-mark) (message "Mark deactivated"))
-      (begin (push-mark-ring! (get-buffer-name) (point)) (set-mark) (message "Mark set"))))
+      (begin (push-mark-ring! (fe-buffer-id) (point)) (set-mark) (message "Mark set"))))
 
 ;;; The mark ring: each buffer keeps the last 16 places a jump left (M-<,
 ;;; M->, M-g, a search, C-SPC; in normal mode G gg / n %), newest first.
 ;;; C-u C-SPC (normal mode: C-o) goes back to them one by one, as Emacs's
-;;; pop-to-mark does.  The places are offsets: text added or removed before
-;;; one moves what it points at, and one past the end goes to the end.
+;;; pop-to-mark does.  The places move with the text, as Emacs's markers:
+;;; text inserted or deleted before one moves it, and one inside deleted
+;;; text goes to where the deletion was (mark-rings-change!, told of every
+;;; change by hook-change in start.scm).  Without that, C-u C-SPC after an
+;;; insertion before the place landed in the middle of a character (found
+;;; by tests/sim-editor.sh, seed 1).  The rings are kept by buffer number.
 
 (define *mark-ring-size* 16)
-(define *mark-rings* (make-hashtable string-hash string=?))
+(define *mark-rings* (make-eqv-hashtable))
 
-(define *jump-origins* (make-hashtable string-hash string=?))   ; buffer -> the place the last jump left
+(define *jump-origins* (make-eqv-hashtable))   ; buffer -> the place the last jump left
 
-(define (mark-ring) (hashtable-ref *mark-rings* (get-buffer-name) '()))
+(define (mark-ring) (hashtable-ref *mark-rings* (fe-buffer-id) '()))
+
+(define (shift-place p kind pos n)
+  "Where place P is after N bytes were inserted (KIND 105) or deleted (100)
+at POS.  Text inserted at P itself leaves P before it, as in Emacs."
+  (cond ((= kind 105) (if (> p pos) (+ p n) p))
+        ((>= p (+ pos n)) (- p n))
+        ((> p pos) pos)
+        (else p)))
+
+(define (shift-places ring kind pos n)
+  (let loop ((l ring) (acc '()))
+    (if (null? l) (reverse acc) (loop (cdr l) (cons (shift-place (car l) kind pos n) acc)))))
+
+(define (mark-rings-change! id kind pos text)
+  "hook-change (start.scm): the places of buffer ID move with its text; a
+text replaced wholesale (114) or changed without its bytes (111) forgets them."
+  (cond ((or (= kind 105) (= kind 100))
+         (let ((n (bytevector-length text)) (pos (max pos 0))
+               (ring (hashtable-ref *mark-rings* id #f))
+               (origin (hashtable-ref *jump-origins* id #f)))
+           (when (> n 0)
+             (when ring (hashtable-set! *mark-rings* id (shift-places ring kind pos n)))
+             (when origin (hashtable-set! *jump-origins* id (shift-place origin kind pos n))))))
+        ((or (= kind 114) (= kind 111))
+         (hashtable-delete! *mark-rings* id)
+         (hashtable-delete! *jump-origins* id))))
 
 (define (push-mark-ring! buffer p)
   "Remember P in BUFFER's ring, unless it is the newest already."
@@ -1118,9 +1148,9 @@ deactivates the region."
 (define (record-jump thunk)
   "Run THUNK; when it moved point in the same buffer, the place it left goes
 to the ring."
-  (let ((buffer (get-buffer-name)) (before (point)))
+  (let ((buffer (fe-buffer-id)) (before (point)))
     (thunk)
-    (when (and (string=? buffer (get-buffer-name)) (not (= before (point))))
+    (when (and (= buffer (fe-buffer-id)) (not (= before (point))))
       (hashtable-set! *jump-origins* buffer before)
       (push-mark-ring! buffer before))))
 
@@ -1132,18 +1162,18 @@ again goes further back, and round."
     (if (null? ring)
         (message "No earlier position in this buffer")
         (begin
-          (hashtable-set! *mark-rings* (get-buffer-name) (append (cdr ring) (list (car ring))))
-          (hashtable-set! *jump-origins* (get-buffer-name) here)
+          (hashtable-set! *mark-rings* (fe-buffer-id) (append (cdr ring) (list (car ring))))
+          (hashtable-set! *jump-origins* (fe-buffer-id) here)
           (deactivate-mark)
           (goto-char (min (car ring) (buffer-size)))))))
 
 (define (swap-with-jump-origin)
   "Vim's ``: to the place the last jump (C-o and `` too) left; `` again
 comes back."
-  (let ((p (hashtable-ref *jump-origins* (get-buffer-name) #f)))
+  (let ((p (hashtable-ref *jump-origins* (fe-buffer-id) #f)))
     (if (not p)
         (message "No earlier position in this buffer")
-        (begin (hashtable-set! *jump-origins* (get-buffer-name) (point))
+        (begin (hashtable-set! *jump-origins* (fe-buffer-id) (point))
                (goto-char (min p (buffer-size)))))))
 
 (defcommand (beginning-of-buffer-command) (record-jump (lambda () (fe-run-c-key "esc <"))))

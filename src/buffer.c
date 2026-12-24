@@ -3,6 +3,8 @@
 #include <assert.h>
 #include <string.h>
 #include "header.h"
+#include <sys/stat.h>
+#include <limits.h>
 
 static long buffer_ids = 0;  /* b_id: a new one for every buffer */
 
@@ -126,14 +128,47 @@ buffer_t *find_buffer (char *bname, int cflag)
  * Given a file name, either find the buffer it uses, or create a new
  * empty buffer to put it in.
  */
+/* FN with its folder made real (links, .., the current folder resolved),
+ * its last name as written: one spelling for one file, there or not yet */
+static int real_name(const char *fn, char *out, size_t n)
+{
+	char dir[PATH_MAX], real[PATH_MAX];
+	const char *slash = strrchr(fn, '/'), *base = slash ? slash + 1 : fn;
+	if (slash == fn) snprintf(dir, sizeof dir, "/");
+	else if (slash) snprintf(dir, sizeof dir, "%.*s", (int) (slash - fn), fn);
+	else snprintf(dir, sizeof dir, ".");
+	if (realpath(dir, real) == NULL) return 0;
+	return snprintf(out, n, "%s/%s", strcmp(real, "/") ? real : "", base) < (int) n;
+}
+
+/*
+ * Are A and B one file?  The same name, the same file on disk (device and
+ * inode: hard links, symbolic links), or, for a file not on disk yet, the
+ * same real name.  Comparing the names alone, C-x C-f with the whole path
+ * (as TAB completes it) of a file open by a shorter name made a second
+ * buffer of the same file, t.txt0: two texts, and a save of one wrote over
+ * the other (tests/sim-editor.sh, seed 7; regression one-buffer-per-file).
+ */
+int same_file(const char *a, const char *b)      /* command.c too */
+{
+	struct stat sa, sb;
+	char ra[PATH_MAX + NAME_MAX + 2], rb[PATH_MAX + NAME_MAX + 2];
+	if (strcmp(a, b) == 0) return 1;
+	if (!a[0] || !b[0]) return 0;
+	if (stat(a, &sa) == 0 && stat(b, &sb) == 0) return sa.st_dev == sb.st_dev && sa.st_ino == sb.st_ino;
+	return real_name(a, ra, sizeof ra) && real_name(b, rb, sizeof rb) && strcmp(ra, rb) == 0;
+}
+
 buffer_t *find_buffer_by_fname(char *fname)
 {
 	buffer_t *bp;
 	char	 bname[NBUFN];
 
-	bp = bheadp;
 	for (bp = bheadp; bp != NULL; bp = bp->b_next)
 		if (strcmp(fname, bp->b_fname) == 0)
+			return (bp);
+	for (bp = bheadp; bp != NULL; bp = bp->b_next)
+		if (same_file(fname, bp->b_fname))
 			return (bp);
 
 	make_buffer_name(bname, fname);
@@ -161,12 +196,40 @@ void delete_mode(buffer_t *bp, buffer_flags_t mode)
  * Free the memory associated with the buffer
  * assumes that buffer has been saved if modified
  */
+static buffer_t *other_buffer(buffer_t *not);
+
 int delete_buffer(buffer_t *bp)
 {
 	buffer_t *sb = NULL;
+	window_t *wp;
 
 	/* we must have switched to a different buffer first */
 	assert(bp != curbp);
+
+	/*
+	 * The other windows that show it show another buffer.  Only the
+	 * selected window was moved (C-x k, a script's kill-buffer, C-x C-v):
+	 * with the window split, the other kept the freed buffer, and C-x 1
+	 * then read it (heap-use-after-free, tests/sim-editor.sh, seed 7;
+	 * regression kill-buffer-in-two-windows).
+	 */
+	for (wp = wheadp; wp != NULL; wp = wp->w_next)
+		if (wp->w_bufp == bp) {
+			buffer_t *other = other_buffer(bp);
+			if (other == bp) return FALSE;  /* no other buffer to show */
+			disassociate_b(wp);
+			associate_b2w(other, wp);
+			wp->w_point = other->b_point;   /* the window's places in its new buffer */
+			wp->w_mark = other->b_mark;
+			wp->w_page = other->b_page;
+			wp->w_update = TRUE;
+		}
+	for (wp = wheadp; wp != NULL; wp = wp->w_next)   /* a pop-up's window gives back another */
+		if (wp->w_hijack == bp) {
+			buffer_t *other = other_buffer(bp);
+			if (other == bp) return FALSE;
+			wp->w_hijack = other;
+		}
 
 	/* if buffer is the head buffer */
 	if (bp == bheadp) {
