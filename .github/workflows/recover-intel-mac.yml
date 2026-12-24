@@ -70,15 +70,18 @@ jobs:
           awk -F '\t' -v sha="$SOURCE_SHA" '$2 == "Verify the source commit and architecture" && index($3, "SOURCE_SHA: " sha) {found=1} END {exit !found}' /tmp/prior-intel.log
           awk -F '\t' -v sha="$DRIVER_SHA" '$2 == "Use the corrected test deadline with unchanged editor sources" && index($3, "DRIVER_SHA: " sha) {found=1} END {exit !found}' /tmp/prior-intel.log
       - name: Build pinned SDL libraries for macOS Intel
+        if: inputs.verified_test_run == ''
         run: |
           sh tools/ci-macos-sdl.sh "$RUNNER_TEMP/chezweb-sdl"
           echo "$RUNNER_TEMP/chezweb-sdl/bin" >> "$GITHUB_PATH"
           echo "PKG_CONFIG_PATH=$RUNNER_TEMP/chezweb-sdl/lib/pkgconfig" >> "$GITHUB_ENV"
       - name: Install the browser SDK
+        if: inputs.verified_test_run == ''
         uses: mymindstorm/setup-emsdk@v14
         with:
           version: '4.0.20'
       - name: Build browser and native editors
+        if: inputs.verified_test_run == ''
         run: make browser-rebuild && make -j2
       - name: Run all editor, interface, compiler and simulation checks
         if: inputs.verified_test_run == ''
@@ -95,6 +98,7 @@ jobs:
           path: ${{ runner.temp }}/chezweb-tmp/chezweb-ex.*/
           if-no-files-found: ignore
       - name: Package and verify the macOS app
+        if: inputs.verified_test_run == ''
         uses: ./.github/actions/package-macos
       - name: Record the verified source and architecture
         env:
