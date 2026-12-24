@@ -19,13 +19,30 @@ find_run() {
   --limit 1 --json databaseId --jq '.[0].databaseId // empty'
 }
 linux_run=$(find_run linux-deb.yml)
-portable_run=$(find_run build.yml)
+portable_run=$(gh run list -w build.yml -b master -e push -c "$sha" \
+ --limit 1 --json databaseId --jq '.[0].databaseId // empty')
 if [ -z "$linux_run" ] || [ -z "$portable_run" ]; then
  echo "Waiting for successful Linux packages and all-platform tests on $sha"
  exit 0
 fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
+gh run view "$portable_run" --json jobs > "$stage/jobs.json"
+if ! jq -e '[.jobs[] | select(.name == "Linux Intel" or .name == "Linux ARM64" or .name == "macOS Intel" or .name == "Windows x86_64 installer / installer")] | length == 4 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
+ echo "Waiting for Linux, Intel Mac and Windows checks on $sha"
+ exit 0
+fi
+apple_run=
+if ! jq -e '[.jobs[] | select(.name == "macOS Apple Silicon")] | length == 1 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
+ apple_run=$(gh run list -w recover-apple-silicon.yml -b master -e workflow_dispatch -s success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+ if [ -z "$apple_run" ]; then
+  echo "Waiting for full Apple Silicon verification on $sha"
+  exit 0
+ fi
+ gh run download "$apple_run" -n Chezweb-Apple-Silicon-verification -D "$stage/apple"
+ test "$(cat "$stage/apple/source-sha")" = "$sha"
+ test "$(cat "$stage/apple/architecture")" = ARM64
+fi
 gh run download "$linux_run" -n chezweb-amd64-deb -D "$stage/amd64"
 gh run download "$linux_run" -n chezweb-arm64-deb -D "$stage/arm64"
 gh run download "$portable_run" -n Chezweb-Windows-x86_64-test -D "$stage/windows"
@@ -64,6 +81,8 @@ Chezweb $version ($shown) improves file-save safety, buffer ownership and UTF-8 
 On macOS Apple Silicon and Intel, install Emscripten first, then run \`make browser-rebuild && make && make check\`. Unchanged source releases also include the matching browser bundle for ordinary \`make\` builds.
 
 Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows installer passed their workflows. [Portable build](https://github.com/$GH_REPO/actions/runs/$portable_run), [Linux packages](https://github.com/$GH_REPO/actions/runs/$linux_run).
+
+Apple Silicon recovery run (when needed): ${apple_run:-not needed}.
 
 Common source commit $sha. Windows source commit $windows_sha.
 NOTES
