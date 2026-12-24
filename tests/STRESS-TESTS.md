@@ -32,7 +32,10 @@ Do not confuse a proposed suite with an implemented or passing one.
    buffers, read the file again, replace and recover. That found four
    more (unread-file-asks, one-buffer-per-file, kill-buffer-in-two-windows,
    save-as-asks): `disk-faults.sh`, `same-file.sh`,
-   `kill-buffer-windows.sh`. Processes are not simulated.
+   `kill-buffer-windows.sh`. Simulated terminal sessions use a private,
+   initially empty clipboard; replay never reads or replaces the user's
+   clipboard. This fixes nonidentical seed-3 traces after C-s C-y on macOS.
+   Processes are not simulated.
 
 ## 1. Random-walk UTF-8 and memory-corruption fuzzer
 

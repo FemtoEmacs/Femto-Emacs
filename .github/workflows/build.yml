@@ -81,7 +81,6 @@ jobs:
         run: make check check-ui check-selfhost
 
       - name: Test deterministic native simulation
-        if: runner.os == 'Linux' && runner.arch == 'X64'
         run: make check-sim-editor
 
       - name: Package and upload the macOS app

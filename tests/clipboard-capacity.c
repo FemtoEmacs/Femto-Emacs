@@ -6,6 +6,8 @@
 #include "screen.h"
 static struct { void *p; size_t n; } blocks[32];
 static size_t largest;
+static int simulated;
+int sim_active(void) { return simulated; }
 static int slot(void *p) { for (int i=0;i<32;i++) if(blocks[i].p==p) return i; abort(); }
 void *clip_test_malloc(size_t n) {
  if(n>largest) largest=n; void *p=malloc(n); assert(p);
@@ -64,6 +66,22 @@ int main(void) {
  other=screen_get_clipboard_unless(s,n,&m,&same);
  if(other) {assert(m==n && !memcmp(other,s,n));clip_test_free(other);} else assert(same);clip_test_free(s);
  for(int i=0;i<32;i++) assert(!blocks[i].p);
+ /* Replay starts empty even when the host clipboard has text. Copies
+  * remain readable inside the simulated process and do not invoke tools. */
+ simulated=1;
+ s=screen_get_clipboard_unless(NULL,0,&n,&same);assert(!s && n==0);
+ screen_set_clipboard("private α");
+ s=screen_get_clipboard_unless(NULL,0,&n,&same);
+ assert(s && n==strlen("private α") && !strcmp(s,"private α"));
+ other=screen_get_clipboard_unless(s,n,&m,&same);assert(!other && same);
+ clip_test_free(s);
+ screen_set_clipboard("replacement");
+ s=screen_get_clipboard_unless(NULL,0,&n,&same);
+ assert(s && !strcmp(s,"replacement"));clip_test_free(s);
+ f=fopen(getenv("CLIPBOARD_TEST_TEXT"),"rb");assert(f);
+ char still[sizeof raw];assert(fread(still,1,sizeof still,f)==sizeof still);
+ fclose(f);assert(!memcmp(still,raw,sizeof raw));
+ puts("PASS simulation: private initially empty clipboard, copies and replacement");
  puts("PASS clipboard: exact retained capacity with nonshrinking realloc; identical copy not duplicated");
  return 0;
 }
