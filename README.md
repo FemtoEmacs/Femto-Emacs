@@ -39,12 +39,21 @@ Emscripten compiles the browser editor; the system C compiler builds the
 native terminal and graphical versions.
 
 - macOS: run `xcode-select --install`, then
-  `brew install pkg-config sdl2 sdl2_ttf emscripten`.
-- Debian/Ubuntu: run `sudo apt install build-essential libncurses-dev pkg-config curl xz-utils git libsdl2-dev libsdl2-ttf-dev`,
-  then install and activate the current SDK using the
-  [Emscripten installation instructions](https://emscripten.org/docs/getting_started/downloads.html).
-  Follow that page's platform prerequisites and run
-  `source ~/emsdk/emsdk_env.sh` if you installed the SDK in `~/emsdk`.
+  `brew install pkg-config sdl2 sdl2_ttf`.
+- Debian/Ubuntu: run `sudo apt install build-essential libncurses-dev pkg-config curl xz-utils git libsdl2-dev libsdl2-ttf-dev`.
+
+On **both Mac architectures and Linux**, follow the
+[Emscripten SDK prerequisites](https://emscripten.org/docs/getting_started/downloads.html),
+then install the version used by our Mac builds:
+
+```sh
+git clone https://github.com/emscripten-core/emsdk.git ~/emsdk
+~/emsdk/emsdk install 4.0.20
+~/emsdk/emsdk activate 4.0.20
+source ~/emsdk/emsdk_env.sh
+```
+
+In each new terminal, run `source ~/emsdk/emsdk_env.sh` before building.
 
 Check that Emscripten is available in the terminal you will use:
 

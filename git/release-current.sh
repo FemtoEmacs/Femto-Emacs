@@ -67,8 +67,17 @@ test -f "$installer"
 (cd "$(dirname "$installer")" && sha256sum -c SHA256SUMS)
 cp "$installer" "$stage/release/Chezweb-$version-Windows-x86_64-Setup.exe"
 (cd "$stage/windows-source" && zip -q -0 -r "$stage/release/Windows-corresponding-source.zip" .)
-git archive --format=tar.gz --prefix="Chezweb-$version/" "$sha" > "$stage/release/Chezweb-$version-source.tar.gz"
-git archive --format=zip --prefix="Chezweb-$version/" "$sha" > "$stage/release/Chezweb-$version-source.zip"
+# Include current installation instructions in the source archives, while
+# requiring every build/runtime input to remain identical to the tested SHA.
+source_sha=$(git rev-parse HEAD)
+for file in $(git diff --name-only "$sha" "$source_sha"); do
+ case $file in
+  README.md|git/release-current.sh|.github/workflows/recover-apple-silicon.yml) ;;
+  *) echo "Untested source change: $file" >&2; exit 1 ;;
+ esac
+done
+git archive --format=tar.gz --prefix="Chezweb-$version/" "$source_sha" > "$stage/release/Chezweb-$version-source.tar.gz"
+git archive --format=zip --prefix="Chezweb-$version/" "$source_sha" > "$stage/release/Chezweb-$version-source.zip"
 (cd "$stage/release" && sha256sum ./* > SHA256SUMS)
 cat > "$stage/notes" <<NOTES
 Chezweb $version ($shown) improves file-save safety, buffer ownership and UTF-8 navigation. Deterministic simulation tests exercise disk failures, external file changes, undo/redo, and browser saves.
@@ -84,10 +93,10 @@ Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows insta
 
 Apple Silicon recovery run (when needed): ${apple_run:-not needed}.
 
-Common source commit $sha. Windows source commit $windows_sha.
+Tested editor source commit $sha. Source archives and installation instructions: $source_sha. Windows source commit $windows_sha.
 NOTES
 if ! gh release view "$tag" >/dev/null 2>&1; then
- gh release create "$tag" --draft --target "$sha" --title "Chezweb $version ($shown)" --notes-file "$stage/notes"
+ gh release create "$tag" --draft --target "$source_sha" --title "Chezweb $version ($shown)" --notes-file "$stage/notes"
 fi
 gh release upload "$tag" "$stage/release/"* --clobber
 gh release edit "$tag" --draft=false --prerelease=false --latest --notes-file "$stage/notes"
