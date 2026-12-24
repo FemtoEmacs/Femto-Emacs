@@ -41,5 +41,17 @@
       "name": "local-normal-traced-check.log",
       "sha256": "41d70f494c8075ec64dd8ee7eec8d3d53599a96a901957876abbd0296b9ebaa5"
     }
-  ]
+  ],
+  "source_archive_check": {
+    "passed": true,
+    "without_git": true,
+    "archive_commit": "2da164b",
+    "commands": [
+      "make browser-rebuild",
+      "make -j2",
+      "make check-browser-assets",
+      "./chezweb --version"
+    ],
+    "log_sha256": "373d2330b6f8888716f4729ecdb00a1a48895c41407d5f81834029bb90c8f3e9"
+  }
 }

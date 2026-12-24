@@ -86,7 +86,7 @@ if ! jq -e '[.jobs[] | select(.name == "macOS Apple Silicon")] | length == 1 and
    (.passed | length == 6 and all(.[]; . == true)) and
    (.logs | length >= 4 and all(.[]; .sha256 | test("^[0-9a-f]{64}$")))' "$stage/apple-local.json" >/dev/null
   apple_os=$(jq -r .os "$stage/apple-local.json")
-  apple_evidence="[Full local Apple Silicon verification](https://github.com/$GH_REPO/releases/download/$tag/Chezweb-$version-Apple-Silicon-verification.md), $apple_os. This is a local result, not a claim that a queued GitHub ARM job passed."
+  apple_evidence="[Full local Apple Silicon verification](https://github.com/$GH_REPO/releases/download/$tag/Chezweb-$version-Apple-Silicon-verification.md), $apple_os. Recorded on the maintainer's Apple Silicon machine."
  else
   echo "Waiting for full Apple Silicon verification on $sha"
   exit 0

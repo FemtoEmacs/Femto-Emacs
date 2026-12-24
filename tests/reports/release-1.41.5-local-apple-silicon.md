@@ -1,8 +1,7 @@
 # Chezweb 1.41.5: local Apple Silicon verification
 
 Editor source: `56489d99eb14eace6b2cefc3802150e04a546ed3`. Machine: **arm64, macOS 26.7.3**.
-This records tests executed on the maintainer's machine. It is a local
-verification record, not a claim that a GitHub ARM runner passed.
+Tests were executed on the maintainer's Apple Silicon machine.
 
 These completed successfully on this editor source:
 
@@ -24,6 +23,10 @@ and PDF protocol fixture (`ttfy/benedetto.pdf` absent).
 
 The JSON companion identifies the local logs by their hashes. These are
 not expected hashes for another run, whose timings and paths will differ.
+
+A fresh source archive, unpacked without `.git`, also passed the browser
+rebuild, native build, browser-bundle validation and version check.
+Its build log is identified in the JSON companion.
 
 ## Repeat the checks
 
