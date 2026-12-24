@@ -14,7 +14,7 @@ jobs:
     # macOS Intel runners vary twofold: its tests took 34 to 39 minutes,
     # then a slow one built in 8 minutes instead of 4 and passed 50.
     # Leave additional time for bounded Mac artifact-upload retries.
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -83,6 +83,15 @@ jobs:
       - name: Test deterministic native simulation
         run: make check-sim-editor
 
+      - name: Preserve failing editor replays and memory measurements
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chezweb-failure-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            sim-editor-*/
+            endurance-meters.txt
+          if-no-files-found: ignore
       - name: Package and upload the macOS app
         if: runner.os == 'macOS' && github.event_name == 'push'
         timeout-minutes: 20

@@ -563,8 +563,9 @@ check-endurance-sanitized: chezemax chezemax-sanitized
 # the kill ring copies what it cannot keep into the compiled program
 # (tests/endurance.sh -t big; some seconds)
 .PHONY: check-big-edit
-check-big-edit: chezemax chezemax.wasm chezemax.cwasm
+check-big-edit: chezemax chezemax-sanitized chezemax.wasm chezemax.cwasm
 	sh tests/endurance.sh -t big
+	ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 sh tests/endurance.sh -a -t big
 check: check-big-edit
 
 # The classic traps of an editor, each key within 2 seconds: unclosed
