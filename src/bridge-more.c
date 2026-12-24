@@ -14,6 +14,7 @@
 #include "bridge.h"
 #include "highlight.h"
 #include "system.h"
+#include "sim.h"
 
 extern long fe_buffer_size(void);
 extern long fe_copy_text(long start, long len, char *out);
@@ -317,12 +318,11 @@ static void b_getpid(bridge_in *in, bridge_out *out)
 /* (current-jiffy): milliseconds since the editor started, for TIME */
 static void b_jiffy(bridge_in *in, bridge_out *out)
 {
-	static struct timespec start;
-	struct timespec now;
+	static long long start = -1;     /* sim.c: real or simulated */
+	long long now = fe_now_ms();
 	(void) in;
-	clock_gettime(CLOCK_MONOTONIC, &now);
-	if (start.tv_sec == 0 && start.tv_nsec == 0) start = now;
-	bridge_put_int(out, (long) ((now.tv_sec - start.tv_sec) * 1000L + (now.tv_nsec - start.tv_nsec) / 1000000L));
+	if (start < 0) start = now;
+	bridge_put_int(out, (long) (now - start));
 }
 
 static void b_getenv(bridge_in *in, bridge_out *out)

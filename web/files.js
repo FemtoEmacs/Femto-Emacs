@@ -251,7 +251,11 @@ var ChezwebFiles=(function(){
    throw Error(shown(path)+' changed on disk since this tab read it, and was not saved. C-x C-w saves your text under another name.');
   if(!before&&now&&now.size>0)
    throw Error(shown(path)+' was created on disk by another program meanwhile, and was not saved. C-x C-w saves your text under another name.');
-  var writable=await handle.createWritable();await writable.write(bytes);await writable.close();
+  // A failed write or close gives the swap file back (abort): left open,
+  // Chrome kept NAME.crswap in the folder until the tab closed.
+  var writable=await handle.createWritable();
+  try{await writable.write(bytes);await writable.close();}
+  catch(e){try{await writable.abort();}catch(_){}throw e;}
   try{remember(path,await handle.getFile());}catch(_){seen.delete(path);}
  }
  return {

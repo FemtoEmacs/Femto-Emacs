@@ -404,7 +404,10 @@ void fe_kill_line(void)         { killtoeol(); }
 void fe_undo(void)              { undo_command(); }
 
 /* the current buffer's id (see b_id), and its modified flag */
-long fe_buffer_id(void)         { return curbp->b_id; }
+/* Without a buffer yet (chezemax --eval of a test program, before the first
+ * buffer): -1, not a crash.  undo.scm asks for it when a history is
+ * forgotten (tests/history-limits.sh crashed, 24 December 2026). */
+long fe_buffer_id(void)         { return curbp ? curbp->b_id : -1; }
 void fe_set_modified(int on)
 {
 	/* shard.c: undo back to a shard as read; another shard may be edited */
@@ -658,7 +661,7 @@ int fe_search_backward(char *str)
 int   fe_buffer_count(void)          { return count_buffers(); }
 char *fe_buffer_name(void)           { return get_current_bufname(); }
 char *fe_buffer_filename(void)       { return curbp->b_fname; }
-int   fe_buffer_modified(void)       { return (curbp->b_flags & B_MODIFIED) != 0; }
+int   fe_buffer_modified(void)       { return curbp && (curbp->b_flags & B_MODIFIED) != 0; }
 /* The first buffer with changes not saved, as C-x C-c counts them (not
    the special ones), or "": normal mode's :q */
 char *fe_modified_buffer(void)

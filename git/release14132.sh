@@ -5,17 +5,17 @@ cd "$(dirname "$0")/.."
 version=1.41.3.2
 tag=v$version
 sha=$(git rev-parse "${1:-HEAD}^{commit}")
-git show "$sha:src/header.h" | grep -qF "Chezweb $version (1.42-3.2),"
 if gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null | grep -qx false; then
   echo "$tag is already published"
   exit 0
 fi
+git show "$sha:src/header.h" | grep -qF "Chezweb $version (1.42-3.2),"
 find_run() {
   gh run list -w "$1" -b master -e push -c "$sha" -s success \
     --limit 1 --json databaseId --jq '.[0].databaseId // empty'
 }
 linux_run=$(find_run linux-deb.yml)
-portable_run=${2:-$(gh run list -w windows-preview.yml -b windows -e push -s success --limit 1 --json databaseId --jq ' .[0].databaseId // empty')}
+portable_run=${2:-$(gh run list -w windows-preview.yml -b windows -e push --limit 1 --json databaseId --jq ' .[0].databaseId // empty')}
 if [ -n "$portable_run" ]; then
   workflow=$(gh run view "$portable_run" --json workflowName --jq .workflowName)
   case "$workflow" in

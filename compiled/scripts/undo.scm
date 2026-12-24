@@ -164,7 +164,16 @@ inserted at POS), 100 #\\d (deleted), 114 #\\r (replaced wholesale:
 forget), 115 #\\s (saved) or 111 #\\o (a change larger than
 *undo-limit*, without its bytes: forget-oversized)."
   (cond
-    ((= kind 114) (hashtable-delete! *undo-histories* id))
+    ;; A forgotten history starts again from the text as it is.  Its first
+    ;; state counted as saved (saved-id 0), true for a file just read, but
+    ;; not after M-x discard-undo-history in a modified buffer: an edit and
+    ;; its undo then marked the buffer unmodified, unsaved, and C-x C-c
+    ;; did not ask (regression discard-keeps-modified, tests/sim-editor.sh,
+    ;; seed 4).  Then no state of the new history is the saved one (-1).
+    ((= kind 114)
+     (hashtable-delete! *undo-histories* id)
+     (when (and (= id (fe-buffer-id)) (= 1 (fe-buffer-modified)))
+       (vector-set! (history-of id) 3 -1)))
     ((= kind 115) (let ((h (history-of id))) (vector-set! h 3 (top-id h))))
     ((= kind 111)
      (when (and (not *undoing*) *undo-mode*) (forget-oversized (history-of id))))

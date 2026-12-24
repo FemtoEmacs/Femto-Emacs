@@ -14,6 +14,25 @@ Do not confuse a proposed suite with an implemented or passing one.
 2. Long-session memory: planned; no implementation or passing claim yet.
 3. Adversarial complexity: planned; no implementation or passing claim yet.
 4. Shards and clipboard: planned; no implementation or passing claim yet.
+5. Deterministic simulation: `sim-editor.sh`, `sim-walk.c` and
+   `src/sim.c`; `make check-sim-editor`. The random walk of the whole
+   editor in a simulated world: keys from a file, a simulated clock, pauses
+   that fire auto-save between any two bytes, resizes, a paste in pieces.
+   Every walk runs twice and the traces must be identical. Its first walks
+   found two bugs (regressions mark-ring-moves-with-text and
+   vim-dollar-multibyte). Since 24 December the disk fails too (a full
+   disk, no permission, a failing drive, half a write or a read): a buffer
+   not modified must be its file, and a failed save or auto-save must
+   leave the old file or the new one. That found three more
+   (short-read-keeps-file, failed-save-keeps-file, in-place-restores),
+   now fixed tests in `disk-faults.sh` (`make check-disk-faults`), which
+   fails chosen calls ($CHEZWEB_SIM_FAULTS). Since 24 December another
+   program changes the files while the person pauses, and a save must ask
+   before writing over its text; the walks open a second file, switch
+   buffers, read the file again, replace and recover. That found four
+   more (unread-file-asks, one-buffer-per-file, kill-buffer-in-two-windows,
+   save-as-asks): `disk-faults.sh`, `same-file.sh`,
+   `kill-buffer-windows.sh`. Processes are not simulated.
 
 ## 1. Random-walk UTF-8 and memory-corruption fuzzer
 

@@ -1,0 +1,74 @@
+#!/bin/sh
+# Publish only a common source revision tested on all supported platforms.
+set -eu
+cd "$(dirname "$0")/.."
+: "${GH_REPO:=FemtoEmacs/Femto-Emacs}"
+export GH_REPO
+sha=$(git rev-parse "${1:-HEAD}^{commit}")
+header=$(git show "$sha:src/header.h")
+version=$(printf '%s\n' "$header" | sed -nE 's/^#define VERSION.*Chezweb ([0-9]+(\.[0-9]+){1,3})[ ,(].*/\1/p')
+shown=$(printf '%s\n' "$header" | sed -nE 's/^#define VERSION.*Chezweb [^ ]+ \(([^)]+)\).*/\1/p')
+test -n "$version"
+tag=v$version
+if gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null | grep -qx false; then
+ echo "$tag is already published"
+ exit 0
+fi
+find_run() {
+ gh run list -w "$1" -b master -e push -c "$sha" -s success \
+  --limit 1 --json databaseId --jq '.[0].databaseId // empty'
+}
+linux_run=$(find_run linux-deb.yml)
+portable_run=$(find_run build.yml)
+if [ -z "$linux_run" ] || [ -z "$portable_run" ]; then
+ echo "Waiting for successful Linux packages and all-platform tests on $sha"
+ exit 0
+fi
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT HUP INT TERM
+gh run download "$linux_run" -n chezweb-amd64-deb -D "$stage/amd64"
+gh run download "$linux_run" -n chezweb-arm64-deb -D "$stage/arm64"
+gh run download "$portable_run" -n Chezweb-Windows-x86_64-test -D "$stage/windows"
+gh run download "$portable_run" -n Chezweb-Windows-corresponding-source -D "$stage/windows-source"
+mkdir "$stage/release"
+for arch in amd64 arm64; do
+ set -- "$stage/$arch/chezweb_${version}"+*_"$arch".deb
+ [ "$#" = 1 ] && [ -f "$1" ]
+ test "$(dpkg-deb -f "$1" Architecture)" = "$arch"
+ case $(dpkg-deb -f "$1" Version) in "$version"+*) ;; *) exit 1 ;; esac
+ cp "$1" "$stage/release/chezweb_${version}_${arch}.deb"
+done
+windows_tar="$stage/windows-source/Chezweb-source.tar.gz"
+tar -xOzf "$windows_tar" src/header.h > "$stage/windows-header.h"
+grep -qF "Chezweb $version ($shown)," "$stage/windows-header.h"
+windows_sha=$(gzip -dc "$windows_tar" | git get-tar-commit-id)
+# The port retains its own platform support and merges the tested master.
+status=$(gh api "repos/$GH_REPO/compare/$sha...$windows_sha" --jq .status)
+case $status in ahead|identical) ;; *) echo 'Windows sources do not include the tested master' >&2; exit 1 ;; esac
+installer=$(find "$stage/windows" -name Chezweb-Windows-x86_64-Setup.exe -type f)
+test -f "$installer"
+(cd "$(dirname "$installer")" && sha256sum -c SHA256SUMS)
+cp "$installer" "$stage/release/Chezweb-$version-Windows-x86_64-Setup.exe"
+(cd "$stage/windows-source" && zip -q -0 -r "$stage/release/Windows-corresponding-source.zip" .)
+git archive --format=tar.gz --prefix="Chezweb-$version/" "$sha" > "$stage/release/Chezweb-$version-source.tar.gz"
+git archive --format=zip --prefix="Chezweb-$version/" "$sha" > "$stage/release/Chezweb-$version-source.zip"
+(cd "$stage/release" && sha256sum ./* > SHA256SUMS)
+cat > "$stage/notes" <<NOTES
+Chezweb $version ($shown) improves file-save safety, buffer ownership and UTF-8 navigation. Deterministic simulation tests exercise disk failures, external file changes, undo/redo, and browser saves.
+
+- [Chezweb $version Windows x86-64 installer](https://github.com/$GH_REPO/releases/download/$tag/Chezweb-$version-Windows-x86_64-Setup.exe)
+- [Chezweb $version Linux AMD64 package](https://github.com/$GH_REPO/releases/download/$tag/chezweb_${version}_amd64.deb)
+- [Chezweb $version Linux ARM64 package](https://github.com/$GH_REPO/releases/download/$tag/chezweb_${version}_arm64.deb)
+- [Chezweb $version source archive](https://github.com/$GH_REPO/releases/download/$tag/Chezweb-$version-source.tar.gz)
+
+On macOS Apple Silicon and Intel, install Emscripten first, then run \`make browser-rebuild && make && make check\`. Unchanged source releases also include the matching browser bundle for ordinary \`make\` builds.
+
+Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows installer passed their workflows. [Portable build](https://github.com/$GH_REPO/actions/runs/$portable_run), [Linux packages](https://github.com/$GH_REPO/actions/runs/$linux_run).
+
+Common source commit $sha. Windows source commit $windows_sha.
+NOTES
+if ! gh release view "$tag" >/dev/null 2>&1; then
+ gh release create "$tag" --draft --target "$sha" --title "Chezweb $version ($shown)" --notes-file "$stage/notes"
+fi
+gh release upload "$tag" "$stage/release/"* --clobber
+gh release edit "$tag" --draft=false --prerelease=false --latest --notes-file "$stage/notes"

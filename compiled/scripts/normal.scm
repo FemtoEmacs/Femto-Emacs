@@ -499,6 +499,7 @@ only with :w!."
                (hashtable-delete! *vim-kinds* old)))
            (message "\"" file "\" written"))
           ((= r -1) (message "E13: File exists (add ! to override)"))
+          ((= r -2) (message "E139: File is loaded in another buffer"))
           (else (message "E212: Cannot write \"" file "\"")))))
 
 (define (normal-command-line)

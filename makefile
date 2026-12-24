@@ -535,6 +535,23 @@ check-fuzz-found: chezemax chezemax.wasm chezemax.cwasm
 check: check-fuzz-core check-fuzz-found
 check-fuzz-editor: chezemax chezemax-sanitized
 	sh tests/fuzz-editor.sh -n 10
+# Deterministic simulation testing (23 December 2026): random walks of the
+# whole editor in a simulated world (src/sim.c), each run twice and compared
+.PHONY: check-sim-editor
+check-sim-editor: chezemax chezemax-sanitized
+	sh tests/sim-editor.sh -s 1 -n 10 -k 400
+# Faults of the disk as fixed tests ($CHEZWEB_SIM_FAULTS, 24 December 2026)
+.PHONY: check-disk-faults
+check-disk-faults: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/disk-faults.sh
+check: check-disk-faults
+# One buffer per file; a buffer killed in two windows (24 December 2026)
+.PHONY: check-same-file check-kill-buffer-windows
+check-same-file: chezemax chezemax.wasm chezemax.cwasm
+	sh tests/same-file.sh
+check-kill-buffer-windows: chezemax-sanitized chezemax.wasm chezemax.cwasm
+	sh tests/kill-buffer-windows.sh
+check: check-same-file check-kill-buffer-windows
 check-fuzz: chezemax chezemax-sanitized
 	sh tests/fuzz-core.sh -t 300
 	sh tests/fuzz-editor.sh -n 10

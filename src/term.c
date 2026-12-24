@@ -14,6 +14,7 @@
 #include <unistd.h>
 #endif
 #include "screen.h"
+#include "sim.h"
 #if defined(__CYGWIN__) || defined(CHEZWEB_TEST_CYGWIN_CLIPBOARD)
 #include "system.h"
 #endif
@@ -221,6 +222,13 @@ static int pushed_back = 0;     /* screen_key_waiting gave curses a byte back */
 int screen_getch(void)
 {
  int c;
+ if (sim_active()) {           /* sim.c: keys, time and resizes simulated */
+  int rows, cols;
+  c = sim_getch(&rows, &cols);
+  if (c != SIM_RESIZE) return c;
+  resizeterm(rows, cols);
+  return SCR_KEY_RESIZE;
+ }
  if (editor_is_idle()) {
   timeout(term_poll_ms());    /* terminal.c: shorter while a shell runs */
   while ((c = getch()) == ERR) editor_idle_poll();
@@ -244,6 +252,7 @@ void screen_cursor_shown(int on)
 int screen_key_waiting(int ms)
 {
 	int c;
+	if (sim_active()) return sim_key_waiting(ms);
 	timeout(ms);
 	c = getch();
 	timeout(-1);
@@ -263,6 +272,7 @@ int screen_key_waiting(int ms)
 int screen_read_keys(unsigned char *buf, int max)
 {
 	int c;
+	if (sim_active()) return sim_read_keys(buf, max);
 	if (pushed_back || max <= 1) {
 		c = screen_getch();
 		if (c < 0) return c;

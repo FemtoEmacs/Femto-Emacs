@@ -25,6 +25,7 @@
  * bound.  The Scheme side counts its own tables (tests/endurance.scm).
  */
 #include "header.h"
+#include "sim.h"
 
 extern long long term_bytes_read;      /* terminal.c */
 #include <unistd.h>
@@ -147,12 +148,7 @@ void fe_meter_note(char *label)
 }
 
 #include <sys/time.h>
-static long now_ms(void)
-{
-	struct timeval tv;
-	gettimeofday(&tv, NULL);
-	return (long) tv.tv_sec * 1000 + tv.tv_usec / 1000;
-}
+static long now_ms(void) { return (long) fe_now_ms(); }    /* sim.c: real or simulated */
 
 /* main.c, while the editor waits: a line of meters every $CHEZWEB_METERS_MS */
 void meters_tick(void)

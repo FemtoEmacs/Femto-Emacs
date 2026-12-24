@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include "header.h"
+#include "sim.h"
 
 /*
  * Enlarge gap by n chars, position of gap cannot change.
@@ -166,7 +167,7 @@ static int make_parent_folders(char *fn)
  * native window, as before; the native window refreshes this record when
  * it writes or reloads the file for the browser (browser-save.h).
  */
-static long long file_time_ns(const struct stat *sb)
+long long file_time_ns(const struct stat *sb)     /* backup.c too */
 {
 #if defined(__APPLE__)
 	return (long long) sb->st_mtimespec.tv_sec * 1000000000LL + sb->st_mtimespec.tv_nsec;
@@ -223,7 +224,29 @@ static int file_is_buffer(buffer_t *bp, const char *fn)
 	return same && at == size;
 }
 
+static int save_buffer_1(buffer_t *bp, char *fn);
+
+/* sim.c, with $CHEZWEB_SIM_DISK: what the save left on the disk is checked */
 int save_buffer(buffer_t *bp, char *fn)
+{
+	long oldlen;
+	char *old;
+	int was, r;
+	if (!sim_disk()) return save_buffer_1(bp, fn);
+	{
+		int foreign = sim_foreign(fn), asked = sim_questions();
+		old = sim_snapshot(fn, &oldlen);
+		was = (bp->b_flags & B_MODIFIED) != 0;
+		r = save_buffer_1(bp, fn);
+		if (was || !r) {
+			sim_file_check(bp, fn, "save", old, oldlen, r, was);
+			sim_save_asked_check(bp, fn, foreign, asked, r && was);
+		} else free(old);
+	}
+	return r;
+}
+
+static int save_buffer_1(buffer_t *bp, char *fn)
 {
 	FILE *fp;
 	point_t length;
@@ -261,6 +284,7 @@ int save_buffer(buffer_t *bp, char *fn)
 			 name ? name + 1 : fn);
 		screen_mvaddstr(MSGLINE, 0, question);
 		screen_clrtoeol();
+		sim_asked();                    /* sim.c: a save over another program's text asks */
 		if (!yesno(FALSE)) {
 			msg("Not saved: %s keeps the other program's version", name ? name + 1 : fn);
 			return (FALSE);
@@ -347,19 +371,44 @@ int insert_file(char *fn, int modflag)
 		msg(m_stat, fn);
 		return (FALSE);
 	}
+	/* A file there but not read counts as not on disk (b_disk 2): a save
+	   asks before it writes over it.  It stayed unknown (0), and a save
+	   never asked (regression unread-file-asks, tests/sim-editor.sh,
+	   seed 35). */
 	if (MAX_SIZE_T < sb.st_size) {
+		if (!modflag) curbp->b_disk = 2;
 		msg(m_toobig, fn);
 		return (FALSE);
 	}
-	if (curbp->b_egap - curbp->b_gap < sb.st_size * sizeof (char_t) && !growgap(curbp, sb.st_size))
+	if (curbp->b_egap - curbp->b_gap < sb.st_size * sizeof (char_t) && !growgap(curbp, sb.st_size)) {
+		if (!modflag) curbp->b_disk = 2;
 		return (FALSE);
+	}
 	if ((fp = fopen(fn, "rb")) == NULL) {
+		if (!modflag) curbp->b_disk = 2;
 		msg(m_open, fn);
 		return (FALSE);
 	}
 	curbp->b_point = movegap(curbp, curbp->b_point);
 	undoset();
-	curbp->b_gap += len = fread(curbp->b_gap, sizeof (char), (size_t) sb.st_size, fp);
+	curbp->b_gap += len = fe_fread(curbp->b_gap, sizeof (char), (size_t) sb.st_size, fp);
+	/*
+	 * Fewer bytes than the file has: a failing drive, or another program
+	 * shortened the file since stat.  What was read is not the file, and
+	 * was kept as if it were: unmodified, so the first edit and C-x C-s
+	 * wrote the part over the whole (regression short-read-keeps-file,
+	 * found by tests/sim-editor.sh with faults of the disk, seed 3).  The
+	 * part is dropped; a file not read counts as not on disk (b_disk 2),
+	 * so a save asks before it writes over the file.
+	 */
+	if (len != (size_t) sb.st_size) {
+		curbp->b_gap -= len;
+		(void) fclose(fp);
+		if (!modflag) curbp->b_disk = 2;
+		msg("Could not read all of %s (%ld of %lld bytes); C-x C-v reads it again",
+		    fn, (long) len, (long long) sb.st_size);
+		return (FALSE);
+	}
 	/*
 	 * Inserting a file (C-x i) is a change that undo must know.  Visiting
 	 * one (MODFLAG 0) is not: both callers, load_file and main, record 'r'
@@ -375,16 +424,18 @@ int insert_file(char *fn, int modflag)
 	else if (modflag)
 		record_change(curbp, 'i', curbp->b_point, curbp->b_gap - len, (long) len);
 
-	if (fclose(fp) != 0) {
-		msg(m_close, fn);
-		return (FALSE);
-	}
+	/* Every byte was read (the length was checked above): an error on
+	   closing a file only read changes nothing.  It made the visit fail
+	   with the whole text in the buffer and the file's record unknown, so
+	   a save wrote over another program's change without asking (seed 35). */
+	(void) fe_fclose(fp);
 	/* C-x i changed the text; visiting a file did not.  (This was
 	 * b_flags &= (modflag ? B_MODIFIED : ~B_MODIFIED), which for C-x i
 	 * left the flag as it was and cleared every other one: read-only,
 	 * overwrite.  An insertion into an unmodified buffer was not saved.) */
 	if (modflag) add_mode(curbp, B_MODIFIED);
 	else delete_mode(curbp, B_MODIFIED);
+	if (!modflag) sim_file_read(fn);       /* sim.c: the editor knows the file again */
 	if (!modflag && S_ISREG(sb.st_mode)) {   /* visiting FN: the file as read */
 		curbp->b_disk = 1;
 		curbp->b_disk_time = file_time_ns(&sb);

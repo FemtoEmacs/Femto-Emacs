@@ -130,8 +130,10 @@ K
 run b.txt || fail ':term and :q'
 expect T10 '(0 1 2 "b.txt" #f)' ':term'
 # 3. TAB completes commands, files and buffers; :w FILE saves as, and
-# writes over another file only with :w!; backspace on : alone cancels
+# writes over another file only with :w!, and never over a file open in
+# another buffer (vim's E139); backspace on : alone cancels
 printf 'gamma\n' > "$work/scrap-complete.txt"
+printf 'epsilon\n' > "$work/other.txt"
 printf 'delta\n' > "$work/c.txt"
 { cat <<'K'
 await-screen [SAVE]
@@ -157,10 +159,12 @@ keys x
 wait 300
 keys :w saved-as.txt\r
 await-screen "saved-as.txt" written
-keys :w scrap-complete.txt\r
-await-screen E13: File exists (add ! to override)
 keys :w! scrap-complete.txt\r
-await-screen "scrap-complete.txt" written
+await-screen E139: File is loaded in another buffer
+keys :w other.txt\r
+await-screen E13: File exists (add ! to override)
+keys :w! other.txt\r
+await-screen "other.txt" written
 K
 probe T13
 cat <<'K'
@@ -183,11 +187,12 @@ K
 run c.txt || fail 'TAB, :w FILE, :w! and backspace'
 expect T11 '(0 1 1 "scrap-complete.t" #f)' ':on TAB and :e TAB'
 expect T12 '(0 1 1 "c.txt" #f)' ':b TAB'
-expect T13 '(0 1 1 "scrap-complete.t" #f)' ':w FILE and :w! FILE'
-expect T14 '(5 2 1 "scrap-complete.t" #f)' ':x end-of-buffer'
-expect T15 '(0 1 1 "scrap-complete.t" #f)' ':beginning-of-b TAB, an M-x command completed'
+expect T13 '(0 1 1 "other.txt" #f)' ':w FILE and :w! FILE'
+expect T14 '(5 2 1 "other.txt" #f)' ':x end-of-buffer'
+expect T15 '(0 1 1 "other.txt" #f)' ':beginning-of-b TAB, an M-x command completed'
 [ "$(cat "$work/saved-as.txt")" = elta ] || fail 'backspace on : did not cancel, or :w FILE did not write'
-[ "$(cat "$work/scrap-complete.txt")" = elta ] || fail ':w! FILE did not write over the file'
+[ "$(cat "$work/other.txt")" = elta ] || fail ':w! FILE did not write over the file'
+[ "$(cat "$work/scrap-complete.txt")" = gamma ] || fail ':w! wrote over a file open in another buffer'
 [ "$(cat "$work/c.txt")" = delta ] || fail ':w FILE wrote the old file too'
 
 echo "PASS normal mode's command line: :N :\$ :w :q :q! :b :e :e! :sp :vsp :only :term, TAB, :w FILE, backspace, M-x commands"

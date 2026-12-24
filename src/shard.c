@@ -27,8 +27,10 @@
  * what saving must do and proves it of a model.
  */
 #include "header.h"
+#include "sim.h"
 #include <errno.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #ifdef __EMSCRIPTEN__
 long shard_threshold = 0;               /* never: the browser loads whole files */
@@ -578,6 +580,7 @@ int shard_save(buffer_t *bp, char *fn)
 			 name ? name + 1 : fn);
 		screen_mvaddstr(MSGLINE, 0, question);
 		screen_clrtoeol();
+		sim_asked();
 		if (!yesno(FALSE)) {
 			msg("Not saved: %s keeps the other program's version", name ? name + 1 : fn);
 			return FALSE;
@@ -585,18 +588,21 @@ int shard_save(buffer_t *bp, char *fn)
 	}
 	snprintf(tmp, sizeof tmp, "%s.chezweb-save", fn);
 	if ((in = fopen(s->path, "rb")) == NULL) { msg(m_open, s->path); return FALSE; }
-	if ((out = fopen(tmp, "wb")) == NULL) { fclose(in); msg(m_open, tmp); return FALSE; }
+	if ((out = fe_fopen(tmp, "wb")) == NULL) { fclose(in); msg(m_open, tmp); return FALSE; }
 	msg("Writing %s...", fn);
 	screen_refresh();
 	for (int k = 0; k < s->n && ok; k++) {
 		shard_entry *e = &s->e[k];
-		if (e->text) ok = fwrite(e->text, 1, (size_t) e->tlen, out) == (size_t) e->tlen;
+		if (e->text) ok = fe_fwrite(e->text, 1, (size_t) e->tlen, out) == (size_t) e->tlen;
 		else ok = copy_range(in, e->off, e->len, out);
 	}
 	fclose(in);
-	if (fclose(out) != 0) ok = 0;
+	/* on the disk before the rename, as backup.c does: after a crash, the
+	   file is the old text or the new, never an empty one */
+	if (ok && (fflush(out) != 0 || fe_fault("fsync", EIO) || fsync(fileno(out)) != 0)) ok = 0;
+	if (fe_fclose(out) != 0) ok = 0;
 	if (ok && stat(s->path, &sb) == 0) (void) chmod(tmp, sb.st_mode & 07777);
-	if (!ok || rename(tmp, fn) != 0) {
+	if (!ok || fe_rename(tmp, fn) != 0) {
 		remove(tmp);
 		msg("Not saved: could not write %s (%s)", fn, strerror(errno));
 		return FALSE;
