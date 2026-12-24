@@ -318,11 +318,20 @@ fake_clipboard() {
 
 # the meters of one session: base, peak, and the verdict against the limits
 big_verdict() {
-	awk -v size="$2" -v sanitized="$sanitized" -v what="$3" -v heap="$4" -v rss="$5" '
+	# The native Mac allocator can reuse a larger unsplit block for a
+	# smaller request. Its size_in_use includes that unused capacity.
+	# make check-big-edit also runs ASan, which enforces the original
+	# requested-byte limits exactly, without allocator rounding; the
+	# native run keeps its RSS bound and allows half a copy of slack.
+	allocator_slack=0
+	if [ "$sanitized" = no ] && [ "$(uname -s)" = Darwin ]; then allocator_slack=0.5; fi
+	awk -v slack="$allocator_slack" -v size="$2" -v sanitized="$sanitized" -v what="$3" -v heap="$4" -v rss="$5" '
 	$1 == "tick" { n++; if (n == 1) { h0 = $5; r0 = $6 } if ($5 > hp) hp = $5; if ($6 > rp) rp = $6 }
 	END {
 		printf "big: %s of %.1f MB: C heap %.1f -> %.1f MB at the peak, RSS %.1f -> %.1f MB\n", what, size / 1048576, h0 / 1048576, hp / 1048576, r0 / 1048576, rp / 1048576
 		bad = 0
+		heap += slack
+		if (slack > 0) printf "  native allocator capacity allowance: %.1f copy; exact bound checked under ASan\n", slack
 		if (h0 < 0) printf "  SKIP C heap bound: allocator meter unavailable on this platform\n"; else if (hp - h0 > heap * size) { printf "  the C heap rose by more than %s copies of the text\n", heap; bad = 1 }
 		if (r0 < 0) printf "  SKIP RSS bound: resident-memory meter unavailable on this platform\n"; else if (rp - r0 > rss * size && sanitized != "yes") { printf "  RSS rose by more than %s copies: the text was copied into the compiled program\n", rss; bad = 1 }
 		exit bad

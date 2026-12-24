@@ -1432,7 +1432,7 @@ void repl()
  * evaluate a block of lisp code encased between a start ( and end )
  *
  */
-void eval_block() {
+void eval_block(void) {
 	point_t found, start, end;
 
 	match_parens();
@@ -1472,7 +1472,7 @@ void eval_block() {
 	clear_message_line();
 }
 
-void resize_terminal()
+void resize_terminal(void)
 {
 	/* the windows keep their share of the new size (window.c) */
 	relayout_windows();

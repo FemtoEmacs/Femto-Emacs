@@ -19,13 +19,30 @@ find_run() {
   --limit 1 --json databaseId --jq '.[0].databaseId // empty'
 }
 linux_run=$(find_run linux-deb.yml)
-portable_run=$(find_run build.yml)
+portable_run=$(gh run list -w build.yml -b master -e push -c "$sha" \
+ --limit 1 --json databaseId --jq '.[0].databaseId // empty')
 if [ -z "$linux_run" ] || [ -z "$portable_run" ]; then
  echo "Waiting for successful Linux packages and all-platform tests on $sha"
  exit 0
 fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
+gh run view "$portable_run" --json jobs > "$stage/jobs.json"
+if ! jq -e '[.jobs[] | select(.name == "Linux Intel" or .name == "Linux ARM64" or .name == "macOS Intel" or .name == "Windows x86_64 installer / installer")] | length == 4 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
+ echo "Waiting for Linux, Intel Mac and Windows checks on $sha"
+ exit 0
+fi
+apple_run=
+if ! jq -e '[.jobs[] | select(.name == "macOS Apple Silicon")] | length == 1 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
+ apple_run=$(gh run list -w recover-apple-silicon.yml -b master -e workflow_dispatch -s success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+ if [ -z "$apple_run" ]; then
+  echo "Waiting for full Apple Silicon verification on $sha"
+  exit 0
+ fi
+ gh run download "$apple_run" -n Chezweb-Apple-Silicon-verification -D "$stage/apple"
+ test "$(cat "$stage/apple/source-sha")" = "$sha"
+ test "$(cat "$stage/apple/architecture")" = ARM64
+fi
 gh run download "$linux_run" -n chezweb-amd64-deb -D "$stage/amd64"
 gh run download "$linux_run" -n chezweb-arm64-deb -D "$stage/arm64"
 gh run download "$portable_run" -n Chezweb-Windows-x86_64-test -D "$stage/windows"
@@ -50,8 +67,17 @@ test -f "$installer"
 (cd "$(dirname "$installer")" && sha256sum -c SHA256SUMS)
 cp "$installer" "$stage/release/Chezweb-$version-Windows-x86_64-Setup.exe"
 (cd "$stage/windows-source" && zip -q -0 -r "$stage/release/Windows-corresponding-source.zip" .)
-git archive --format=tar.gz --prefix="Chezweb-$version/" "$sha" > "$stage/release/Chezweb-$version-source.tar.gz"
-git archive --format=zip --prefix="Chezweb-$version/" "$sha" > "$stage/release/Chezweb-$version-source.zip"
+# Include current installation instructions in the source archives, while
+# requiring every build/runtime input to remain identical to the tested SHA.
+source_sha=$(git rev-parse HEAD)
+for file in $(git diff --name-only "$sha" "$source_sha"); do
+ case $file in
+  README.md|git/release-current.sh|.github/workflows/recover-apple-silicon.yml) ;;
+  *) echo "Untested source change: $file" >&2; exit 1 ;;
+ esac
+done
+git archive --format=tar.gz --prefix="Chezweb-$version/" "$source_sha" > "$stage/release/Chezweb-$version-source.tar.gz"
+git archive --format=zip --prefix="Chezweb-$version/" "$source_sha" > "$stage/release/Chezweb-$version-source.zip"
 (cd "$stage/release" && sha256sum ./* > SHA256SUMS)
 cat > "$stage/notes" <<NOTES
 Chezweb $version ($shown) improves file-save safety, buffer ownership and UTF-8 navigation. Deterministic simulation tests exercise disk failures, external file changes, undo/redo, and browser saves.
@@ -65,10 +91,12 @@ On macOS Apple Silicon and Intel, install Emscripten first, then run \`make brow
 
 Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows installer passed their workflows. [Portable build](https://github.com/$GH_REPO/actions/runs/$portable_run), [Linux packages](https://github.com/$GH_REPO/actions/runs/$linux_run).
 
-Common source commit $sha. Windows source commit $windows_sha.
+Apple Silicon recovery run (when needed): [${apple_run:-not needed}](https://github.com/$GH_REPO/actions/runs/${apple_run:-$portable_run}).
+
+Tested editor source commit $sha. Source archives and installation instructions: $source_sha. Windows source commit $windows_sha.
 NOTES
 if ! gh release view "$tag" >/dev/null 2>&1; then
- gh release create "$tag" --draft --target "$sha" --title "Chezweb $version ($shown)" --notes-file "$stage/notes"
+ gh release create "$tag" --draft --target "$source_sha" --title "Chezweb $version ($shown)" --notes-file "$stage/notes"
 fi
 gh release upload "$tag" "$stage/release/"* --clobber
 gh release edit "$tag" --draft=false --prerelease=false --latest --notes-file "$stage/notes"

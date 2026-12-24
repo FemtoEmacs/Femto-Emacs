@@ -1,0 +1,93 @@
+name: Verify Apple Silicon release
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact master commit to build and test
+        type: string
+        required: true
+      runner:
+        description: Standard Apple Silicon image
+        type: choice
+        options: [macos-26, macos-15]
+        default: macos-26
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: macOS Apple Silicon full verification
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+      - name: Verify the source commit and architecture
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          test "$RUNNER_ARCH" = ARM64
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - name: Install Mac build libraries
+        run: brew install pkg-config sdl2 sdl2_ttf
+      - name: Install the browser SDK
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '4.0.20'
+      - name: Build browser and native editors
+        run: make browser-rebuild && make -j2
+      - name: Measure allocator capacity for the large clipboard
+        run: |
+          cat > /tmp/clipboard-allocator.c <<'C'
+          #include <stdio.h>
+          #include <stdlib.h>
+          #include <malloc/malloc.h>
+          int main(void) {
+            const size_t len = 21600000;
+            size_t cap = 0;
+            char *p = NULL;
+            while (cap < len + 1) {
+              cap = cap ? cap + (cap < 1048576 ? cap : cap / 8) : 4096;
+              p = realloc(p, cap);
+              if (!p) return 1;
+            }
+            printf("clipboard requested=%zu allocated=%zu\n", cap, malloc_size(p));
+            char *exact = malloc(len + 1);
+            if (!exact) return 1;
+            free(p);
+            char *gap = malloc(len + 1025);
+            if (!gap) return 1;
+            printf("scrap requested=%zu allocated=%zu; gap requested=%zu allocated=%zu\n",
+              len + 1, malloc_size(exact), len + 1025, malloc_size(gap));
+            free(exact); free(gap);
+            return 0;
+          }
+          C
+          cc /tmp/clipboard-allocator.c -o /tmp/clipboard-allocator
+          /tmp/clipboard-allocator
+      - name: Run all editor, interface, compiler and simulation checks
+        env:
+          ENDURANCE_KEEP: '1'
+        run: make check check-ui check-selfhost check-sim-editor
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Apple-Silicon-endurance-diagnostics
+          path: /var/folders/**/chezweb-endurance.*/
+          if-no-files-found: ignore
+      - name: Package and verify the macOS app
+        uses: ./.github/actions/package-macos
+      - name: Record the verified source and architecture
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          test "$RUNNER_ARCH" = ARM64
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          mkdir verification
+          git rev-parse HEAD > verification/source-sha
+          printf '%s\n' "$RUNNER_ARCH" > verification/architecture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chezweb-Apple-Silicon-verification
+          path: verification/
+          if-no-files-found: error

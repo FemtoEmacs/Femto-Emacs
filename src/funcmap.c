@@ -280,7 +280,7 @@ static int complete_command(char *buf, int nbuf, int len, int again)
 }
 
 /* Esc-x execute command prompt */
-void execute_command()
+void execute_command(void)
 {
 	window_t *wp;
 	string_list_t *cmd_list, *sl;
