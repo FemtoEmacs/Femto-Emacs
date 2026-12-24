@@ -155,6 +155,38 @@ static int send_file(const char *path, long deadline)
 	return ok;
 }
 
+/* Optional diagnostics, never a change to the key sequence or verdict. */
+static void timeout_diagnostics(pid_t pid, const char *path)
+{
+	fflush(screen);
+	size_t first = observed_len > 500 ? observed_len - 500 : 0;
+	fprintf(stderr, "Screen tail before timeout (pid %ld):\n", (long) pid);
+	fwrite(observed + first, 1, observed_len - first, stderr);
+	fputc('\n', stderr);
+#ifdef __APPLE__
+	if (getenv("CHEZWEB_PTY_SAMPLE")) {
+		char number[32], report[4096];
+		snprintf(number, sizeof number, "%ld", (long) pid);
+		snprintf(report, sizeof report, "%s.sample.txt", path);
+		pid_t sampler = fork();
+		if (sampler == 0) {
+			execl("/usr/bin/sample", "sample", number, "3", "1", "-file", report, (char *) NULL);
+			_exit(127);
+		}
+		if (sampler > 0) {
+			int done = 0;
+			for (int i = 0; i < 60; i++) {
+				if (waitpid(sampler, NULL, WNOHANG) == sampler) { done = 1; break; }
+				usleep(100000);
+			}
+			if (!done) { kill(sampler, SIGKILL); waitpid(sampler, NULL, 0); }
+		}
+	}
+#else
+	(void) path;
+#endif
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 5) {
@@ -178,9 +210,11 @@ int main(int argc, char **argv)
 	}
 
 	long start = now_ms();
+	int trace = getenv("CHEZWEB_PTY_TRACE") != NULL;
 	char line[4096];
 	while (fgets(line, sizeof line, script)) {
 		line[strcspn(line, "\n")] = '\0';
+		if (trace) fprintf(stderr, "PTY +%ldms pid=%ld %s\n", now_ms() - start, (long) pid, line);
 		if (strncmp(line, "wait ", 5) == 0) drain(atol(line + 5));
 		else if (strncmp(line, "keys ", 5) == 0) type_text(line + 5, 0);
 		else if (strncmp(line, "paste ", 6) == 0) type_text(line + 6, 1);
@@ -208,7 +242,8 @@ int main(int argc, char **argv)
 				if (is_screen ? strstr(observed, target) != NULL :
 				    (stat(target, &st) == 0 && st.st_size > 0)) break;
 				if (now_ms() - start > timeout) {
-					fprintf(stderr, "Timed out: %s\n", line);
+					fprintf(stderr, "Timed out at +%ldms: %s\n", now_ms() - start, line);
+					timeout_diagnostics(pid, argv[3]);
 					kill(pid, SIGKILL);
 					waitpid(pid, NULL, 0);
 					fclose(script);
@@ -217,6 +252,7 @@ int main(int argc, char **argv)
 				}
 				drain(50);
 			}
+			if (trace) fprintf(stderr, "PTY +%ldms matched %s\n", now_ms() - start, line);
 		}
 	}
 	fclose(script);

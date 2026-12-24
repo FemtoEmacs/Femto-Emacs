@@ -10,7 +10,12 @@ on:
         description: Commit containing the normal-mode test deadline correction
         type: string
         required: true
+      verified_test_run:
+        description: Optional prior Intel run whose complete test step passed
+        type: string
+        required: false
 permissions:
+  actions: read
   contents: read
 jobs:
   verify:
@@ -34,12 +39,36 @@ jobs:
         run: |
           for path in $(git diff --name-only HEAD "$DRIVER_SHA"); do
             case "$path" in
-              tests/normal-ex.sh|git/release-current.sh|.github/workflows/recover-intel-mac.yml) ;;
+              tests/normal-ex.sh|tests/pty-keys.c|git/release-current.sh|.github/workflows/*.yml) ;;
               *) echo "Unexpected editor change: $path" >&2; exit 1 ;;
             esac
           done
           git show "$DRIVER_SHA:tests/normal-ex.sh" > tests/normal-ex.sh
+          git show "$DRIVER_SHA:tests/pty-keys.c" > tests/pty-keys.c
+          mkdir -p "$RUNNER_TEMP/chezweb-tmp"
+          echo "TMPDIR=$RUNNER_TEMP/chezweb-tmp/" >> "$GITHUB_ENV"
           git diff --quiet -- src compiled scheme schemer web
+      - name: Validate a previously completed identical-source test run
+        if: inputs.verified_test_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_RUN: ${{ inputs.verified_test_run }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          DRIVER_SHA: ${{ inputs.test_driver_sha }}
+        run: |
+          gh run view "$PRIOR_RUN" --json workflowName,headBranch,event,headSha,jobs > /tmp/prior-intel.json
+          jq -e --arg driver "$DRIVER_SHA" '
+            .workflowName == "Verify Intel Mac release" and .headBranch == "master" and
+            .event == "workflow_dispatch" and .headSha == $driver and
+            (.jobs | length == 1) and
+            ([.jobs[0].steps[] | select(.name == "Verify the source commit and architecture" or
+              .name == "Use the corrected test deadline with unchanged editor sources" or
+              .name == "Build browser and native editors" or
+              .name == "Run all editor, interface, compiler and simulation checks")] |
+              length == 4 and all(.[]; .conclusion == "success"))' /tmp/prior-intel.json
+          gh run view "$PRIOR_RUN" --log > /tmp/prior-intel.log
+          awk -F '\t' -v sha="$SOURCE_SHA" '$2 == "Verify the source commit and architecture" && index($3, "SOURCE_SHA: " sha) {found=1} END {exit !found}' /tmp/prior-intel.log
+          awk -F '\t' -v sha="$DRIVER_SHA" '$2 == "Use the corrected test deadline with unchanged editor sources" && index($3, "DRIVER_SHA: " sha) {found=1} END {exit !found}' /tmp/prior-intel.log
       - name: Build pinned SDL libraries for macOS Intel
         run: |
           sh tools/ci-macos-sdl.sh "$RUNNER_TEMP/chezweb-sdl"
@@ -52,14 +81,18 @@ jobs:
       - name: Build browser and native editors
         run: make browser-rebuild && make -j2
       - name: Run all editor, interface, compiler and simulation checks
+        if: inputs.verified_test_run == ''
         env:
           CHEZWEB_NORMAL_EX_KEEP: '1'
+          CHEZWEB_PTY_TRACE: '1'
+          CHEZWEB_PTY_SAMPLE: '1'
         run: make check check-ui check-selfhost check-sim-editor
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: Intel-Mac-normal-mode-diagnostics
-          path: /var/folders/**/chezweb-ex.*/
+          path: ${{ runner.temp }}/chezweb-tmp/chezweb-ex.*/
           if-no-files-found: ignore
       - name: Package and verify the macOS app
         uses: ./.github/actions/package-macos
@@ -67,10 +100,12 @@ jobs:
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           DRIVER_SHA: ${{ inputs.test_driver_sha }}
+          VERIFIED_TEST_RUN: ${{ inputs.verified_test_run || github.run_id }}
         run: |
           test "$RUNNER_ARCH" = X64
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           mkdir verification
+          printf '%s\n' "$VERIFIED_TEST_RUN" > verification/verified-test-run
           printf '%s\n' "$DRIVER_SHA" > verification/test-driver-sha
           git rev-parse HEAD > verification/source-sha
           printf '%s\n' "$RUNNER_ARCH" > verification/architecture

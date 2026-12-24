@@ -1,0 +1,69 @@
+name: Diagnose Mac normal-mode test
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        type: string
+        required: true
+      test_driver_sha:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+      - name: Verify source and install only the diagnostic test drivers
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          DRIVER_SHA: ${{ inputs.test_driver_sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git show "$DRIVER_SHA:tests/normal-ex.sh" > tests/normal-ex.sh
+          git show "$DRIVER_SHA:tests/pty-keys.c" > tests/pty-keys.c
+          git diff --quiet -- src compiled scheme schemer web
+          mkdir -p "$RUNNER_TEMP/chezweb-tmp" "$RUNNER_TEMP/chezweb-diag"
+          echo "TMPDIR=$RUNNER_TEMP/chezweb-tmp/" >> "$GITHUB_ENV"
+          uname -m
+      - name: Build the release editor
+        run: make -j2
+      - name: Run the focused normal-mode test with timings
+        env:
+          CHEZWEB_NORMAL_EX_KEEP: '1'
+          CHEZWEB_NORMAL_EX_TIMEOUT: '300'
+          CHEZWEB_PTY_TRACE: '1'
+          CHEZWEB_PTY_SAMPLE: '1'
+        run: |
+          set -euo pipefail
+          sh tests/normal-ex.sh 2>&1 | tee "$RUNNER_TEMP/chezweb-diag/normal-ex.log"
+      - name: Collect bounded fixture files and probe times
+        if: always()
+        continue-on-error: true
+        run: |
+          for work in "$RUNNER_TEMP"/chezweb-tmp/chezweb-ex.*; do
+            test -d "$work" || continue
+            dest="$RUNNER_TEMP/chezweb-diag/$(basename "$work")"
+            mkdir -p "$dest"
+            for file in "$work"/keys "$work"/screen* "$work"/*.out "$work"/*.txt; do
+              test -f "$file" || continue
+              stat -f '%N modified=%m size=%z' "$file" >> "$dest/probe-times.txt"
+              head -c 1048576 "$file" > "$dest/$(basename "$file")"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: Mac-normal-mode-${{ runner.arch }}
+          path: ${{ runner.temp }}/chezweb-diag/
+          if-no-files-found: warn

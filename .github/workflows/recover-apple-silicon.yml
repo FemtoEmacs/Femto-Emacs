@@ -6,6 +6,10 @@ on:
         description: Exact master commit to build and test
         type: string
         required: true
+      test_driver_sha:
+        description: Commit containing the diagnostic test drivers
+        type: string
+        required: true
       runner:
         description: Standard Apple Silicon image
         type: choice
@@ -22,12 +26,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
       - name: Verify the source commit and architecture
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
           test "$RUNNER_ARCH" = ARM64
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - name: Install test drivers with unchanged editor sources
+        env:
+          DRIVER_SHA: ${{ inputs.test_driver_sha }}
+        run: |
+          git show "$DRIVER_SHA:tests/normal-ex.sh" > tests/normal-ex.sh
+          git show "$DRIVER_SHA:tests/pty-keys.c" > tests/pty-keys.c
+          git diff --quiet -- src compiled scheme schemer web
+          mkdir -p "$RUNNER_TEMP/chezweb-tmp"
+          echo "TMPDIR=$RUNNER_TEMP/chezweb-tmp/" >> "$GITHUB_ENV"
       - name: Install Mac build libraries
         run: brew install pkg-config sdl2 sdl2_ttf
       - name: Install the browser SDK
@@ -68,22 +82,30 @@ jobs:
       - name: Run all editor, interface, compiler and simulation checks
         env:
           ENDURANCE_KEEP: '1'
+          CHEZWEB_NORMAL_EX_KEEP: '1'
+          CHEZWEB_PTY_TRACE: '1'
+          CHEZWEB_PTY_SAMPLE: '1'
         run: make check check-ui check-selfhost check-sim-editor
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: Apple-Silicon-endurance-diagnostics
-          path: /var/folders/**/chezweb-endurance.*/
+          path: |
+            ${{ runner.temp }}/chezweb-tmp/chezweb-endurance.*/
+            ${{ runner.temp }}/chezweb-tmp/chezweb-ex.*/
           if-no-files-found: ignore
       - name: Package and verify the macOS app
         uses: ./.github/actions/package-macos
       - name: Record the verified source and architecture
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
+          DRIVER_SHA: ${{ inputs.test_driver_sha }}
         run: |
           test "$RUNNER_ARCH" = ARM64
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           mkdir verification
+          printf '%s\n' "$DRIVER_SHA" > verification/test-driver-sha
           git rev-parse HEAD > verification/source-sha
           printf '%s\n' "$RUNNER_ARCH" > verification/architecture
       - uses: actions/upload-artifact@v4

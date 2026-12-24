@@ -44,6 +44,7 @@ if ! jq -e '[.jobs[] | select(.name == "macOS Intel")] | length == 1 and all(.[]
  test "$(cat "$stage/intel/source-sha")" = "$sha"
  test "$(cat "$stage/intel/architecture")" = X64
  intel_driver=$(cat "$stage/intel/test-driver-sha")
+ intel_test_run=$(cat "$stage/intel/verified-test-run" 2>/dev/null || printf '%s' "$intel_run")
  # The source archive must contain the exact test driver that passed.
  test "$(git show "$intel_driver:tests/normal-ex.sh" | git hash-object --stdin)" = "$(git rev-parse HEAD:tests/normal-ex.sh)"
 fi
@@ -75,6 +76,8 @@ if ! jq -e '[.jobs[] | select(.name == "macOS Apple Silicon")] | length == 1 and
  gh run download "$apple_run" -n Chezweb-Apple-Silicon-verification -D "$stage/apple"
  test "$(cat "$stage/apple/source-sha")" = "$sha"
  test "$(cat "$stage/apple/architecture")" = ARM64
+ apple_driver=$(cat "$stage/apple/test-driver-sha")
+ test "$(git show "$apple_driver:tests/normal-ex.sh" | git hash-object --stdin)" = "$(git rev-parse HEAD:tests/normal-ex.sh)"
 fi
 gh run download "$linux_run" -n chezweb-amd64-deb -D "$stage/amd64"
 gh run download "$linux_run" -n chezweb-arm64-deb -D "$stage/arm64"
@@ -105,7 +108,7 @@ cp "$installer" "$stage/release/Chezweb-$version-Windows-x86_64-Setup.exe"
 source_sha=$(git rev-parse HEAD)
 for file in $(git diff --name-only "$sha" "$source_sha"); do
  case $file in
-  README.md|git/release-current.sh|.github/workflows/recover-apple-silicon.yml|.github/workflows/recover-intel-mac.yml|.github/workflows/release-current.yml|tests/normal-ex.sh) ;;
+  README.md|git/release-current.sh|.github/workflows/recover-apple-silicon.yml|.github/workflows/recover-intel-mac.yml|.github/workflows/release-current.yml|tests/normal-ex.sh|tests/pty-keys.c|.github/workflows/diagnose-mac-normal.yml) ;;
   *) echo "Untested source change: $file" >&2; exit 1 ;;
  esac
 done
@@ -124,7 +127,7 @@ On macOS Apple Silicon and Intel, install Emscripten first, then run \`make brow
 
 Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows installer passed their build and test jobs. [Portable build](https://github.com/$GH_REPO/actions/runs/$portable_run), [Linux packages](https://github.com/$GH_REPO/actions/runs/$linux_run).
 
-Intel Mac recovery run (when needed): [${intel_run:-not needed}](https://github.com/$GH_REPO/actions/runs/${intel_run:-$portable_run}). Normal-mode test driver commit: ${intel_driver:-$sha}.
+Intel Mac recovery run (when needed): [${intel_run:-not needed}](https://github.com/$GH_REPO/actions/runs/${intel_run:-$portable_run}). Full Intel test run: [${intel_test_run:-$portable_run}](https://github.com/$GH_REPO/actions/runs/${intel_test_run:-$portable_run}). Normal-mode test driver commit: ${intel_driver:-$sha}.
 
 Apple Silicon recovery run (when needed): [${apple_run:-not needed}](https://github.com/$GH_REPO/actions/runs/${apple_run:-$portable_run}).
 
