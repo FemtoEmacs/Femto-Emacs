@@ -91,7 +91,7 @@ On macOS Apple Silicon and Intel, install Emscripten first, then run \`make brow
 
 Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows installer passed their workflows. [Portable build](https://github.com/$GH_REPO/actions/runs/$portable_run), [Linux packages](https://github.com/$GH_REPO/actions/runs/$linux_run).
 
-Apple Silicon recovery run (when needed): ${apple_run:-not needed}.
+Apple Silicon recovery run (when needed): [${apple_run:-not needed}](https://github.com/$GH_REPO/actions/runs/${apple_run:-$portable_run}).
 
 Tested editor source commit $sha. Source archives and installation instructions: $source_sha. Windows source commit $windows_sha.
 NOTES
