@@ -107,7 +107,7 @@ Chezweb $version ($shown) improves file-save safety, buffer ownership and UTF-8 
 
 On macOS Apple Silicon and Intel, install Emscripten first, then run \`make browser-rebuild && make && make check\`. Unchanged source releases also include the matching browser bundle for ordinary \`make\` builds.
 
-Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows installer passed their workflows. [Portable build](https://github.com/$GH_REPO/actions/runs/$portable_run), [Linux packages](https://github.com/$GH_REPO/actions/runs/$linux_run).
+Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows installer passed their build and test jobs. [Portable build](https://github.com/$GH_REPO/actions/runs/$portable_run), [Linux packages](https://github.com/$GH_REPO/actions/runs/$linux_run).
 
 Apple Silicon recovery run (when needed): [${apple_run:-not needed}](https://github.com/$GH_REPO/actions/runs/${apple_run:-$portable_run}).
 
