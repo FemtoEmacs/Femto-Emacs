@@ -7,6 +7,7 @@ origin_url=$(git remote get-url origin)
 # An independent checkout keeps platform work away from local documents.
 if [ "${1:-}" = --windows-checkout ]; then
  [ "$#" -eq 2 ] || { echo 'Supply an empty destination path' >&2;exit 1; }
+ git fetch origin refs/heads/windows:refs/remotes/origin/windows
  source_root=$(pwd)
  git clone --shared --no-checkout "$source_root" "$2"
  git -C "$2" fetch "$source_root" refs/remotes/origin/windows:refs/remotes/origin/windows
@@ -16,6 +17,22 @@ if [ "${1:-}" = --windows-checkout ]; then
   value=$(git config "$field" || true)
   [ -z "$value" ] || git -C "$2" config "$field" "$value"
  done
+ exit
+fi
+# Prepare a tested Windows descendant without launching a duplicate push
+# build: the master Portable build calls its Windows installer workflow.
+if [ "${1:-}" = --windows-merge ]; then
+ [ "$#" -eq 2 ] && [ "$(git branch --show-current)" = windows ] || exit 1
+ source_sha=$(git rev-parse "$2^{commit}")
+ git merge --no-ff -m "Merge Chezweb release $source_sha for the portable matrix [skip ci]" "$source_sha"
+ exit
+fi
+if [ "${1:-}" = --windows-push ]; then
+ [ "$#" -eq 2 ] && [ "$(git branch --show-current)" = windows ] || exit 1
+ git merge-base --is-ancestor "$2" HEAD
+ git diff --quiet
+ git diff --cached --quiet
+ git push origin HEAD:windows
  exit
 fi
 if [ "${1:-}" = --delete-codemax ]; then

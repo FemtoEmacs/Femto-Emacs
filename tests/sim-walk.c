@@ -75,7 +75,12 @@ int main(int argc, char **argv)
 			else if (strcmp(k, "md") == 0 && i % 4 == 0) printf("## Heading %d\n", i);
 			else if (strcmp(k, "scm") == 0 && i % 3 == 0)
 				printf("(define (f%d x) ; %s\n  (+ x %d))\n", i, texts[pick(NTEXTS)], i);
-			printf("%s %s\n", texts[pick(NTEXTS)], texts[pick(NTEXTS)]);
+			/* two picks, in this order: as arguments of one call their
+			   order is the compiler's (GCC and clang differ), and the
+			   files of Linux and macOS differed (tests/sim-compare.sh) */
+			const char *first = texts[pick(NTEXTS)];
+			const char *second = texts[pick(NTEXTS)];
+			printf("%s %s\n", first, second);
 		}
 		return 0;
 	}

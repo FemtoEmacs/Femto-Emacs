@@ -1,0 +1,57 @@
+{
+  "release": "1.41.5",
+  "kind": "local-verification",
+  "source_sha": "56489d99eb14eace6b2cefc3802150e04a546ed3",
+  "architecture": "arm64",
+  "os": "macOS 26.7.3",
+  "verified_by": "Codex on the maintainer local machine",
+  "recorded_at": "2026-12-24T11:18:46Z",
+  "passed": {
+    "browser_rebuild": true,
+    "native_build": true,
+    "full_make_check": true,
+    "ui_checks": true,
+    "selfhost_checks": true,
+    "simulated_walks": true
+  },
+  "simulation": {
+    "walks": 10,
+    "keys_per_walk": 400,
+    "replays_per_walk": 2
+  },
+  "normal_mode_fixture": "Full suite passed with the original 150-second session budget. The current 300-second fixture and optional diagnostic driver also passed locally with unchanged keys and assertions.",
+  "optional_checks_skipped": [
+    "Live LinkGram protocol: LINKGRAM_PROGRAM unset",
+    "PDF fixture: ttfy/benedetto.pdf unavailable"
+  ],
+  "logs": [
+    {
+      "name": "chezweb-1415-final-local-full.log",
+      "sha256": "c1253c814c396e08113d15158165c708bae1104acf8f12a92d159c28fb6478d1"
+    },
+    {
+      "name": "chezweb-1415-callback-checks.log",
+      "sha256": "28c0eacbe3506ae0a0c3143ee06df6b36e97e7150ca5784f534d8fb8f86b9484"
+    },
+    {
+      "name": "chezweb-1415-paired-memory-check.log",
+      "sha256": "40ccf5f8066257b2cd7223a6df3b72c0d271a39de422951f463b5ead5e7dacf7"
+    },
+    {
+      "name": "local-normal-traced-check.log",
+      "sha256": "41d70f494c8075ec64dd8ee7eec8d3d53599a96a901957876abbd0296b9ebaa5"
+    }
+  ],
+  "source_archive_check": {
+    "passed": true,
+    "without_git": true,
+    "archive_commit": "2da164b",
+    "commands": [
+      "make browser-rebuild",
+      "make -j2",
+      "make check-browser-assets",
+      "./chezweb --version"
+    ],
+    "log_sha256": "373d2330b6f8888716f4729ecdb00a1a48895c41407d5f81834029bb90c8f3e9"
+  }
+}

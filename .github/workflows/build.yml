@@ -2,13 +2,43 @@ name: Portable build
 on:
   push:
     branches: [master]
+    paths-ignore: ['README.md']
   pull_request:
     branches: [master]
   workflow_dispatch:
+concurrency:
+  group: chezweb-portable-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
+  harness:
+    name: Simulation harness preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      windows_sha: ${{ steps.windows.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check failure reporting without building Chezweb
+        run: make check-sim-harness
+      - name: Pin the Windows source for this build
+        id: windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/windows" --jq .object.sha)
+          test -n "$sha"
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            relation=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$sha" --jq .status)
+            case "$relation" in
+              ahead|identical) ;;
+              *) echo 'Windows must include this source commit before release builds start' >&2; exit 1 ;;
+            esac
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
   build:
+    needs: harness
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     # macOS Intel runners vary twofold: its tests took 34 to 39 minutes,
@@ -47,9 +77,11 @@ jobs:
           done
           exit 1
       - name: Install optional Mac SDL libraries
+        timeout-minutes: 10
         if: runner.os == 'macOS' && runner.arch == 'ARM64'
         run: brew install pkg-config sdl2 sdl2_ttf
       - name: Build pinned SDL libraries for macOS Intel
+        timeout-minutes: 15
         if: runner.os == 'macOS' && runner.arch == 'X64'
         run: |
           sh tools/ci-macos-sdl.sh "$RUNNER_TEMP/chezweb-sdl"
@@ -62,14 +94,17 @@ jobs:
       # Homebrew's current Emscripten dependency chain excludes Intel Macs.
       # Pin the portable SDK so both Mac architectures use the same compiler.
       - name: Install the browser SDK on macOS
+        timeout-minutes: 15
         if: runner.os == 'macOS'
         uses: mymindstorm/setup-emsdk@v14
         with:
           version: '4.0.20'
       - name: Rebuild the browser on macOS Silicon and Intel
+        timeout-minutes: 15
         if: runner.os == 'macOS'
         run: make browser-rebuild
       - name: Build with the common makefile
+        timeout-minutes: 15
         run: make -j2
       - name: Verify browser editor is included without a browser SDK
         run: |
@@ -78,10 +113,12 @@ jobs:
           test -s build/chezweb.wasm
           make check-browser-assets
       - name: Test editor, runtime, prompts and mocked assistants
+        timeout-minutes: 80
         run: make check check-ui check-selfhost
 
       - name: Test deterministic native simulation
-        run: make check-sim-editor
+        timeout-minutes: 15
+        run: make check-sim-editor SIM_TEST_FLAGS='-s 1 -n 10 -k 400 -S'
 
       - name: Preserve failing editor replays and memory measurements
         if: failure()
@@ -100,7 +137,8 @@ jobs:
   # The native Windows port is maintained on its own branch.
   windows:
     name: Windows x86_64 installer
+    needs: harness
     uses: FemtoEmacs/Femto-Emacs/.github/workflows/build-windows-installer.yml@windows
     with:
-      source_ref: windows
+      source_ref: ${{ needs.harness.outputs.windows_sha }}
       installed_smoke_test: true

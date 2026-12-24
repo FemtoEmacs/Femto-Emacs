@@ -597,7 +597,12 @@ char *screen_get_clipboard(void) { return screen_get_clipboard_unless(NULL, 0, N
 
 const char *screen_clipboard_tool(void)
 {
-	const struct clip_tool *t = clip_tool();
+	const struct clip_tool *t;
+	/* a simulated walk has its own clipboard: no "install xclip" on Linux
+	   that macOS, with pbcopy, never says (tests/sim-compare.sh, seeds 3
+	   and 20) */
+	if (sim_active()) return "simulated";
+	t = clip_tool();
 	return t ? t->program : "";
 }
 #else

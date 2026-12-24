@@ -10,12 +10,16 @@ name: Linux packages
 on:
   push:
     branches: [master]
+    paths-ignore: ['README.md']
   workflow_dispatch:
     inputs:
       publish:
         description: Publish the packages in the release chezweb-linux
         type: boolean
         default: true
+concurrency:
+  group: chezweb-linux-packages-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

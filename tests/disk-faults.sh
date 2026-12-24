@@ -19,6 +19,11 @@
 #   unread-file-asks        an error closing the file just read lost the
 #                           record of the file: a save wrote over another
 #                           program's text without asking.
+#   revert-keeps-text       :e! (and M-x recover-file) deleted the text before
+#                           reading the file; a short read left the buffer
+#                           half full.  The text is put back.
+#   autosave-says-why       a failed auto-save names the error it met, not
+#                           what later calls left in errno.
 #   in-place-restores       a file with another hard link is saved in
 #                           place; a write fails in the middle: the old text
 #                           is written back; the next save writes both names.
@@ -91,4 +96,21 @@ grep -q '^asked' "$work/unread/trace" || fail 'unread-file-asks: the save did no
 same "$work/unread/files/t.txt" 'rewritten by another program, 0
 ' 'unread-file-asks'
 
-echo "PASS faults of the disk: a short read keeps nothing as the file; failed saves keep it, by rename and in place; the backup is the old text; a file read with an error on closing still asks before a save writes over another program's text"
+# revert-keeps-text: :e! deleted the text and read the file again; when the
+# read came short (fread 2: the first is the visit), the buffer was left
+# half full (tests/sim-compare.sh, seed 14).  Now the text is put back: x
+# typed before stays, and the size after is the file's and one byte.
+run revert "fread:2" 'x\035:e!\r\007'
+last=$(grep '^key ' "$work/revert/trace" | tail -1)
+size=$(printf '%s' "$orig" | wc -c | tr -d ' ')
+case "$last" in *" sz=$((size + 1)) "*) ;; *) fail "revert-keeps-text: after :e! read short, $last (the text was $((size + 1)) bytes)";; esac
+grep -q '^key .* sz=0 ' "$work/revert/trace" && fail 'revert-keeps-text: the buffer was emptied'
+
+# autosave-says-why: the auto-save after 300 keys fails at its write (a
+# full disk); its message said the error that later calls left in errno
+# ("File exists" on macOS, "Invalid argument" on Linux: tests/sim-compare.sh)
+run autosave "write:1" "$(awk 'BEGIN { for (i = 0; i < 301; i++) printf "a" }')"
+grep -q '^msg Auto-save failed (No space left on device)' "$work/autosave/trace" ||
+	fail "autosave-says-why: $(grep '^msg Auto-save' "$work/autosave/trace" | head -1)"
+
+echo "PASS faults of the disk: a short read keeps nothing as the file, and :e! read short puts the text back; failed saves keep it, by rename and in place; the backup is the old text; a file read with an error on closing still asks before a save writes over another program's text"
