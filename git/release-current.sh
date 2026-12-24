@@ -25,9 +25,19 @@ if [ -z "$linux_run" ] || [ -z "$portable_run" ]; then
  echo "Waiting for successful Linux packages and all-platform tests on $sha"
  exit 0
 fi
+# A completed package build can notify us while the portable matrix still
+# runs. Wait before inspecting fallback evidence from older releases.
+if [ "$(gh run view "$portable_run" --json status --jq .status)" != completed ]; then
+ echo "Waiting for the Portable build on $sha; no release was published"
+ exit 0
+fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
 gh run view "$portable_run" --json jobs > "$stage/jobs.json"
+if ! jq -e '[.jobs[] | select(.name == "Simulation harness preflight")] | length == 1 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
+ echo "Waiting for the simulation harness preflight on $sha"
+ exit 0
+fi
 if ! jq -e '[.jobs[] | select(.name == "Linux Intel" or .name == "Linux ARM64")] | length == 2 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
  echo "Waiting for Linux checks on $sha"
  exit 0
@@ -41,7 +51,10 @@ if ! jq -e '[.jobs[] | select(.name == "macOS Intel")] | length == 1 and all(.[]
   exit 0
  fi
  gh run download "$intel_run" -n Chezweb-Intel-Mac-verification -D "$stage/intel"
- test "$(cat "$stage/intel/source-sha")" = "$sha"
+ if [ "$(cat "$stage/intel/source-sha")" != "$sha" ]; then
+  echo "Waiting for Intel Mac verification of $sha; older evidence is not reusable"
+  exit 0
+ fi
  test "$(cat "$stage/intel/architecture")" = X64
  intel_driver=$(cat "$stage/intel/test-driver-sha")
  intel_test_run=$(cat "$stage/intel/verified-test-run" 2>/dev/null || printf '%s' "$intel_run")
@@ -73,7 +86,10 @@ if ! jq -e '[.jobs[] | select(.name == "macOS Apple Silicon")] | length == 1 and
  apple_run=$(gh run list -w recover-apple-silicon.yml -b master -e workflow_dispatch -s success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
  if [ -n "$apple_run" ]; then
   gh run download "$apple_run" -n Chezweb-Apple-Silicon-verification -D "$stage/apple"
-  test "$(cat "$stage/apple/source-sha")" = "$sha"
+  if [ "$(cat "$stage/apple/source-sha")" != "$sha" ]; then
+   echo "Waiting for Apple Silicon verification of $sha; older evidence is not reusable"
+   exit 0
+  fi
   test "$(cat "$stage/apple/architecture")" = ARM64
   apple_driver=$(cat "$stage/apple/test-driver-sha")
   test "$(git show "$apple_driver:tests/normal-ex.sh" | git hash-object --stdin)" = "$(git rev-parse HEAD:tests/normal-ex.sh)"

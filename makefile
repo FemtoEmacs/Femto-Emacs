@@ -528,9 +528,20 @@ check-fuzz-editor: chezemax chezemax-sanitized
 	sh tests/fuzz-editor.sh -n 10
 # Deterministic simulation testing (23 December 2026): random walks of the
 # whole editor in a simulated world (src/sim.c), each run twice and compared
-.PHONY: check-sim-editor
+.PHONY: check-sim-editor check-sim-harness
+# CI runs the harness once, before builds, not once per platform.
+check-sim-harness:
+	sh tests/sim-harness-check.sh
+SIM_TEST_FLAGS ?= -s 1 -n 10 -k 400
 check-sim-editor: chezemax chezemax-sanitized
-	sh tests/sim-editor.sh -s 1 -n 10 -k 400
+	sh tests/sim-editor.sh $(SIM_TEST_FLAGS)
+# Differential testing (24 December 2026): the traces of 20 seeds, kept in
+# build/traces-SYSTEM (Darwin, Linux, CYGWIN...); tests/sim-compare.sh
+# compares those of two systems.
+.PHONY: sim-traces
+sim-traces: chezemax chezemax-sanitized
+	rm -rf build/traces-$$(uname -s)
+	sh tests/sim-editor.sh -s 1 -n 20 -k 300 -S -K build/traces-$$(uname -s)
 # Faults of the disk as fixed tests ($CHEZWEB_SIM_FAULTS, 24 December 2026)
 .PHONY: check-disk-faults
 check-disk-faults: chezemax chezemax.wasm chezemax.cwasm

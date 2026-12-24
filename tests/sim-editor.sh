@@ -27,16 +27,23 @@
 #
 #   sh tests/sim-editor.sh [-s SEED] [-n WALKS] [-k KEYS] [-f md|org|scm|txt] [-R] [-D] [-S]
 #
-# -R: no resizes; -D: no faults of the disk; -S: no shrinking.
+# -R: no resizes; -D: no faults of the disk; -S: no shrinking; -P: the
+# plain editor (./chezemax), without the sanitizers.
+# -K DIR: keep each walk's trace in DIR/trace-SEED (and DIR/failed-SEED for
+# a walk that failed), and go on after a failure: the traces of two builds
+# (Linux, macOS, Windows) are compared by tests/sim-compare.sh.
 set -eu
 cd "$(dirname "$0")/.."
 root=$(pwd)
-seed=$(date +%s) walks=1 keys=400 kind= shrinking=yes resize=1 disk=1
-while getopts s:n:k:f:RDS o; do
+seed=$(date +%s) walks=1 keys=400 kind= shrinking=yes resize=1 disk=1 traces= editor=chezemax-sanitized
+while getopts s:n:k:f:K:RDSP o; do
 	case $o in s) seed=$OPTARG ;; n) walks=$OPTARG ;; k) keys=$OPTARG ;; f) kind=$OPTARG ;;
-	           R) resize=0 ;; D) disk=0 ;; S) shrinking=no ;; *) exit 2 ;; esac
+	           K) traces=$OPTARG ;; R) resize=0 ;; D) disk=0 ;; S) shrinking=no ;; P) editor=chezemax ;; *) exit 2 ;; esac
 done
-[ -x ./chezemax-sanitized ] || { echo 'make chezemax-sanitized first (make check-sim-editor does)'; exit 2; }
+[ -n "${CHEZWEB_SIM_EDITOR:-}" ] || [ -x "./$editor" ] || { echo "make $editor first (make check-sim-editor does)"; exit 2; }
+# $CHEZWEB_SIM_EDITOR: another program in the editor's place, for
+# tests/sim-harness-check.sh (an editor that always fails)
+editor_path=${CHEZWEB_SIM_EDITOR:-$root/$editor}
 work=$(mktemp -d "${TMPDIR:-/tmp}/chezweb-sim.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 cc=${CC:-cc}
@@ -48,13 +55,22 @@ export LC_ALL=C.UTF-8 CHEZWEB_CHECK=1
 
 # the checkpoints (tests/fuzz-editor.scm), compiled into the editor once, as
 # a user's script: the same home as tests/fuzz-editor.sh
-template="$root/build/fuzz-editor-home"
-if [ ! -s "$template/.chezemax/chezemax.cwasm" ] || [ chezemax.wasm -nt "$template/.chezemax/chezemax.wasm" ] ||
-   [ tests/fuzz-editor.scm -nt "$template/.chezemax/chezemax.wasm" ]; then
-	echo "Compiling the checkpoints into the editor (a few minutes, once)"
-	rm -rf "$template"; mkdir -p "$template/.chezemax/users"
-	cp tests/fuzz-editor.scm "$template/.chezemax/users/fuzz.scm"
-	HOME="$template" ./chezemax --compile-scripts > "$work/compile.txt" 2>&1 || { cat "$work/compile.txt"; exit 1; }
+# A supplied mock editor never loads Scheme: give it disposable fixtures
+# instead of compiling checkpoints or depending on an editor build.
+if [ -n "${CHEZWEB_SIM_EDITOR:-}" ]; then
+	template="$work/mock-home"
+	mkdir -p "$template/.chezemax"
+	: > "$template/.chezemax/chezemax.wasm"
+	: > "$template/.chezemax/chezemax.cwasm"
+else
+	template="$root/build/fuzz-editor-home"
+	if [ ! -s "$template/.chezemax/chezemax.cwasm" ] || [ chezemax.wasm -nt "$template/.chezemax/chezemax.wasm" ] ||
+	   [ tests/fuzz-editor.scm -nt "$template/.chezemax/chezemax.wasm" ]; then
+		echo "Compiling the checkpoints into the editor (a few minutes, once)"
+		rm -rf "$template"; mkdir -p "$template/.chezemax/users"
+		cp tests/fuzz-editor.scm "$template/.chezemax/users/fuzz.scm"
+		HOME="$template" ./chezemax --compile-scripts > "$work/compile.txt" 2>&1 || { cat "$work/compile.txt"; exit 1; }
+	fi
 fi
 
 # run the units of $2 on a fresh copy of $1/orig.KIND, with seed $3, in $4
@@ -68,7 +84,7 @@ run_once() {
 	(cd "$run" && HOME="$run/home" CHEZWEB_CHECK_FILE="$run/check.txt" CHEZWEB_SIM_KEYS="$run/keys" \
 		CHEZWEB_SIM_SEED="$3" CHEZWEB_SIM_TRACE="$run/trace" CHEZWEB_SIM_RESIZE=$resize \
 		CHEZWEB_SIM_DISK=$disk TMPDIR="$run/tmp" \
-		"$work/pty" "$run/script" 300 "$run/screen" "$root/chezemax-sanitized" "t.$k" > "$run/pty.txt" 2>&1) || status=$?
+		"$work/pty" "$run/script" 300 "$run/screen" "$editor_path" "t.$k" > "$run/pty.txt" 2>&1) || status=$?
 	echo "$status" > "$run/status"
 }
 # what broke, in a few words (empty: nothing), so that shrinking keeps a
@@ -119,7 +135,7 @@ shrink() {
 	done
 }
 
-w=0 events=0
+w=0 events=0 failures=0
 while [ "$w" -lt "$walks" ]; do
 	s=$((seed + w))
 	dir="$work/walk-$s"; mkdir -p "$dir"
@@ -128,6 +144,13 @@ while [ "$w" -lt "$walks" ]; do
 	"$work/walk" file "$s" "$k" > "$dir/orig.$k"
 	"$work/walk" units "$s" "$keys" > "$dir/units"
 	why=$(run_units "$dir" "$dir/units" "$s")
+	if [ -n "$traces" ]; then
+		mkdir -p "$traces"
+		t="$dir/run/trace"; [ -s "$dir/first/trace" ] && t="$dir/first/trace"
+		cp "$t" "$traces/trace-$s" 2>/dev/null || : > "$traces/trace-$s"
+		rm -f "$traces/failed-$s"
+		if [ -n "$why" ]; then echo "$why" > "$traces/failed-$s"; echo "FAIL walk seed $s (.$k file): $why"; failures=$((failures + 1)); w=$((w + 1)); continue; fi
+	fi
 	if [ -n "$why" ]; then
 		keep="$root/sim-editor-$s"
 		echo "FAIL walk seed $s (.$k file): $why"
@@ -155,4 +178,15 @@ while [ "$w" -lt "$walks" ]; do
 	echo "ok   walk seed $s: $keys keys on a .$k file, $n_ok checkpoints OK, $n_idle pauses of 30 s or more, $n_resize resizes, $n_save saves, $n_fault faults of the disk, $n_other changes by another program, $n_asked questions; twice, the same trace"
 	w=$((w + 1))
 done
-echo "PASS sim-editor: $walks simulated walks of $keys keys, deterministic, under the sanitizers and CHEZWEB_CHECK$( [ "$disk" = 1 ] && echo ', with faults of the disk')"
+# with -K a failed walk does not stop the others, but the run still fails
+if [ "$failures" -gt 0 ]; then
+	echo "FAIL sim-editor: $failures of $walks walks failed (their traces and reasons are in $traces)"
+	exit 1
+fi
+checks='under the sanitizers and CHEZWEB_CHECK'
+if [ -n "${CHEZWEB_SIM_EDITOR:-}" ]; then
+	checks='with the supplied test program'
+elif [ "$editor" = chezemax ]; then
+	checks='with CHEZWEB_CHECK, without sanitizers'
+fi
+echo "PASS sim-editor: $walks simulated walks of $keys keys, deterministic, $checks$( [ "$disk" = 1 ] && echo ', with faults of the disk')"

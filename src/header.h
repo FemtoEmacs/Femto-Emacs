@@ -33,7 +33,7 @@
    1.42-3.2, patch 2 of 1.42-3.  From 24 December 2026 the count starts
    again: 1.41.5 1.41.6 1.41.7 1.41.8 1.41.9 1.42 are shown 1.42-5
    1.42-4 1.42-3 1.42-2 1.42-1 1.42.  C-x v reads the parentheses. */
-#define VERSION	 "Chezweb 1.41.5 (1.42-5), compiled Scheme, Public Domain"
+#define VERSION	 "Chezweb 1.41.6 (1.42-4), compiled Scheme, Public Domain"
 #define EXIT_OK         0               /* Success */
 #define EXIT_ERROR      1               /* Unknown error. */
 #define EXIT_USAGE      2               /* Usage */

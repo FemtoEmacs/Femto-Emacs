@@ -3,17 +3,20 @@
 Chezweb is a small Emacs-style editor with terminal, graphical and browser
 interfaces. Its C core runs editing commands written in compiled Scheme.
 
-**Current version: 1.41.5**, shown in the editor as **1.42-5**
-(five bugs to 1.42). This release improves file-save safety, buffer ownership
-and UTF-8 navigation, with deterministic native and browser simulation tests.
+**Current version: 1.41.6**, shown in the editor as **1.42-4**
+(four bugs to 1.42). This release adds differential testing between builds,
+keeps buffer text after a failed reload or recovery, and preserves the cause
+of an automatic-save failure.
 
 ## Download
 
-[Chezweb 1.41.5 release, sources and checksums](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.5)
+Installers are published after all required platform checks pass.
 
-- [Windows x86-64: Chezweb-1.41.5-Windows-x86_64-Setup.exe](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.5/Chezweb-1.41.5-Windows-x86_64-Setup.exe)
-- [Linux AMD64 (Intel/AMD): chezweb_1.41.5_amd64.deb](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.5/chezweb_1.41.5_amd64.deb)
-- [Linux ARM64: chezweb_1.41.5_arm64.deb](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.5/chezweb_1.41.5_arm64.deb)
+[Chezweb 1.41.6 release, sources and checksums](https://github.com/FemtoEmacs/Femto-Emacs/releases/tag/v1.41.6)
+
+- [Windows x86-64: Chezweb-1.41.6-Windows-x86_64-Setup.exe](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.6/Chezweb-1.41.6-Windows-x86_64-Setup.exe)
+- [Linux AMD64 (Intel/AMD): chezweb_1.41.6_amd64.deb](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.6/chezweb_1.41.6_amd64.deb)
+- [Linux ARM64: chezweb_1.41.6_arm64.deb](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.6/chezweb_1.41.6_arm64.deb)
 
 **Windows:** run the installer. It installs for your account and adds
 Chezweb, Chezweb GUI and Uninstall to the Start menu.
@@ -22,16 +25,16 @@ Chezweb, Chezweb GUI and Uninstall to the Start menu.
 (`dpkg --print-architecture` identifies it), then install it:
 
 ```sh
-sudo apt install ./chezweb_1.41.5_amd64.deb
+sudo apt install ./chezweb_1.41.6_amd64.deb
 ```
 
-For ARM64, use `chezweb_1.41.5_arm64.deb` instead. Start `chezweb` in a
+For ARM64, use `chezweb_1.41.6_arm64.deb` instead. Start `chezweb` in a
 terminal or choose Chezweb from the applications menu.
 
 ## Build on macOS or Linux
 
 The same commands work on **macOS Apple Silicon and Intel**.
-Download the [1.41.5 source archive](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.5/Chezweb-1.41.5-source.tar.gz)
+Download the [1.41.6 source archive](https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.6/Chezweb-1.41.6-source.tar.gz)
 or clone this repository.
 
 Install the build tools and **Emscripten before building Chezweb**.

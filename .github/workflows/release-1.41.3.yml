@@ -1,9 +1,7 @@
 name: Publish Chezweb 1.41.3
+# Historical release recovery only; release-current.yml owns new publications.
 on:
-  workflow_run:
-    workflows: [Portable build, Linux packages, Windows preview]
-    branches: [master, windows]
-    types: [completed]
+  workflow_dispatch:
 permissions:
   actions: read
   contents: write
@@ -12,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

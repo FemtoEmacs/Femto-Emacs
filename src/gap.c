@@ -405,7 +405,8 @@ int insert_file(char *fn, int modflag)
 		curbp->b_gap -= len;
 		(void) fclose(fp);
 		if (!modflag) curbp->b_disk = 2;
-		msg("Could not read all of %s (%ld of %lld bytes); C-x C-v reads it again",
+		msg(modflag ? "Could not read all of %s (%ld of %lld bytes)"
+		            : "Could not read all of %s (%ld of %lld bytes); C-x C-v reads it again",
 		    fn, (long) len, (long long) sb.st_size);
 		return (FALSE);
 	}

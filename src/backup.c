@@ -45,6 +45,34 @@
 #include <dirent.h>
 
 extern void fe_delete_region(long start, long end);     /* interface.c */
+extern void fe_insert_bytes(long p, char *bytes, long len);
+
+/*
+ * The text of BP, to put back if what replaces it cannot be read: M-x
+ * recover-file and :e! deleted the text, and when the file then read short
+ * (a failing drive, a file another program was shortening) the buffer was
+ * left empty or half full; only C-/ brought the text back (found by
+ * comparing the traces of two builds, tests/sim-compare.sh, seed 14).
+ */
+static char *text_copy(buffer_t *bp, long *len)
+{
+	long a = (long) (bp->b_gap - bp->b_buf), z = (long) (bp->b_ebuf - bp->b_egap);
+	char *copy = malloc((size_t) (a + z) + 1);
+	if (copy == NULL) return NULL;
+	memcpy(copy, bp->b_buf, (size_t) a);
+	memcpy(copy + a, bp->b_egap, (size_t) z);
+	*len = a + z;
+	return copy;
+}
+
+static void text_back(buffer_t *bp, char *copy, long len, point_t point, int modified)
+{
+	fe_delete_region(0, document_size(bp));
+	fe_insert_bytes(0, copy, len);
+	bp->b_point = point;
+	if (modified) bp->b_flags |= B_MODIFIED; else bp->b_flags &= ~B_MODIFIED;
+	free(copy);
+}
 extern long long file_time_ns(const struct stat *sb);   /* gap.c */
 
 #define AUTOSAVE_LIMIT (10L * 1024 * 1024)
@@ -366,7 +394,7 @@ static int autosave_all(const char *why)
 {
 	buffer_t *bp, *one = NULL;
 	char name[PATH_MAX + 16];
-	int n = 0, failed = 0;
+	int n = 0, failed = 0, reason = 0;
 	long long t0 = now_ms();
 
 	for (bp = bheadp; bp != NULL; bp = bp->b_next) {
@@ -376,8 +404,9 @@ static int autosave_all(const char *why)
 			long oldlen;
 			char *old = sim_disk() ? sim_snapshot(name, &oldlen) : NULL;
 			ok = write_by_rename(bp, name, 0600) == 1;
+			if (!ok && !reason) reason = errno ? errno : EIO;
 			if (sim_disk()) sim_file_check(bp, name, "auto-save", old, oldlen, ok, 0);
-		}
+		} else if (!reason) reason = ENAMETOOLONG;
 		if (ok) {
 			bp->b_autosaved = bp->b_changes;
 			one = bp;
@@ -387,7 +416,11 @@ static int autosave_all(const char *why)
 			failed++;
 		}
 	}
-	if (failed) msg("Auto-save failed (%s): check ~/.chezemax/auto-save", strerror(errno));
+	/* the reason of the first failure, kept when it happened: errno, read
+	   here, was what the later buffers' calls left (mkdir's "File exists"
+	   on macOS, "Invalid argument" on Linux, for a full disk), found by
+	   comparing the traces of the two systems (tests/sim-compare.sh) */
+	if (failed) msg("Auto-save failed (%s): check ~/.chezemax/auto-save", strerror(reason));
 	else if (n == 1) msg("Auto-saving %s...done", one->b_bname);
 	else if (n > 1) msg("Auto-saving %d buffers...done", n);
 	if (n && backdoor_on)
@@ -491,11 +524,22 @@ void recover_file(void)
 	screen_mvaddstr(MSGLINE, 0, question);
 	screen_clrtoeol();
 	if (!yesno(FALSE)) { msg("Not recovered"); return; }
-	fe_delete_region(0, document_size(curbp));
-	curbp->b_point = 0;
-	if (insert_file(name, TRUE)) {
+	{
+		long len = 0;
+		point_t point = curbp->b_point;
+		int modified = (curbp->b_flags & B_MODIFIED) != 0;
+		char *copy = text_copy(curbp, &len);
+		if (copy == NULL) { msg("Not recovered: no memory to keep the text"); return; }
+		fe_delete_region(0, document_size(curbp));
 		curbp->b_point = 0;
-		msg("Recovered from the auto-save; C-x C-s saves it, C-/ undoes it");
+		if (insert_file(name, TRUE)) {
+			free(copy);
+			curbp->b_point = 0;
+			msg("Recovered from the auto-save; C-x C-s saves it, C-/ undoes it");
+		} else {
+			text_back(curbp, copy, len, point, modified);
+			msg("Not recovered: the auto-save could not be read whole; the text is as it was");
+		}
 	}
 }
 
@@ -657,9 +701,17 @@ int fe_revert_buffer(void)
 	if (!curbp->b_fname[0]) return 0;
 	if (curbp->b_shard || curbp->b_narrowed) return -1;
 	if (stat(curbp->b_fname, &st) != 0 || !S_ISREG(st.st_mode)) return -2;
-	fe_delete_region(0, document_size(curbp));
-	curbp->b_point = 0;
-	if (!insert_file(curbp->b_fname, TRUE)) return -3;
+	{
+		long len = 0;
+		point_t point = curbp->b_point;
+		int modified = (curbp->b_flags & B_MODIFIED) != 0;
+		char *copy = text_copy(curbp, &len);
+		if (copy == NULL) return -3;
+		fe_delete_region(0, document_size(curbp));
+		curbp->b_point = 0;
+		if (!insert_file(curbp->b_fname, TRUE)) { text_back(curbp, copy, len, point, modified); return -3; }
+		free(copy);
+	}
 	curbp->b_point = 0;
 	curbp->b_flags &= ~B_MODIFIED;
 	return 1;
