@@ -55,8 +55,8 @@ emcc --version
 Then build the browser editor and native versions together:
 
 ```sh
-git clone https://github.com/FemtoEmacs/Femto-Emacs.git
-cd Femto-Emacs
+git clone https://github.com/FemtoEmacs/Femto-Emacs.git ~/chezmoi
+cd ~/chezmoi
 make browser-rebuild && make && make check
 ./chezweb notes.md
 ```
@@ -73,7 +73,7 @@ browser editor in Google Chrome. On macOS, `make app` creates Chezweb.app.
 An unchanged release also includes a ready-made browser bundle: users who
 want to use it without installing Emscripten can run `make && make check`.
 
-Keep the executable with its scripts and runtime. To run it from any
+Keep the executable, its scripts, and runtime. To run it from any
 folder, add the checkout folder to your PATH. For example, from that
 folder on macOS:
 
