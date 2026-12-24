@@ -6,15 +6,17 @@ set -eu
 cd "$(dirname "$0")/.."
 root=$(pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/chezweb-ex.XXXXXX")
-trap '[ -n "${KEEP:-}" ] || rm -rf "$work"' EXIT HUP INT TERM
+trap '[ -n "${KEEP:-}${CHEZWEB_NORMAL_EX_KEEP:-}" ] || rm -rf "$work"' EXIT HUP INT TERM
 cc=${CC:-cc}
 $cc -O2 tests/pty-keys.c -o "$work/pty" -lutil 2>/dev/null ||
  $cc -O2 tests/pty-keys.c -o "$work/pty"
 mkdir -p "$work/home/.chezemax"
 printf 'one\n  two\nthree\nfour\n' > "$work/a.txt"
 printf 'other file\n' > "$work/b.txt"
-fail() { [ -n "${KEEP:-}" ] && echo "$work"; echo "FAIL $1"; exit 1; }
-run() { (cd "$work"; HOME="$work/home" CHEZEMAX_NO_INIT=1 LC_ALL=C.UTF-8 SHELL=/bin/sh "$work/pty" "$work/keys" 150 "$work/screen" "$root/chezemax" "$@"); }
+fail() { [ -n "${KEEP:-}${CHEZWEB_NORMAL_EX_KEEP:-}" ] && echo "$work"; echo "FAIL $1"; exit 1; }
+# Each probe compiles an M-: expression. Nine probes exceeded 150 s on
+# a busy Intel Mac runner; keep every assertion and allow 300 s per session.
+run() { (cd "$work"; HOME="$work/home" CHEZEMAX_NO_INIT=1 LC_ALL=C.UTF-8 SHELL=/bin/sh "$work/pty" "$work/keys" "${CHEZWEB_NORMAL_EX_TIMEOUT:-300}" "$work/screen" "$root/chezemax" "$@"); }
 # PROBE TAG: writes TAG.out in $work: point, line, windows, buffer, modified
 probe() { printf 'keys \\e:\nwait 200\nkeys (call-with-output-file "%s.out" (lambda (o) (write (list (point) (line-number (point)) (window-count) (get-buffer-name) (buffer-modified-p)) o)))\\r\nawait-file %s/%s.out\n' "$1" "$work" "$1"; }
 # EXPECT TAG VALUE

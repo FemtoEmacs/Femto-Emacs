@@ -28,9 +28,24 @@ fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
 gh run view "$portable_run" --json jobs > "$stage/jobs.json"
-if ! jq -e '[.jobs[] | select(.name == "Linux Intel" or .name == "Linux ARM64" or .name == "macOS Intel")] | length == 3 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
- echo "Waiting for Linux and Intel Mac checks on $sha"
+if ! jq -e '[.jobs[] | select(.name == "Linux Intel" or .name == "Linux ARM64")] | length == 2 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
+ echo "Waiting for Linux checks on $sha"
  exit 0
+fi
+intel_run=
+intel_driver=
+if ! jq -e '[.jobs[] | select(.name == "macOS Intel")] | length == 1 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
+ intel_run=$(gh run list -w recover-intel-mac.yml -b master -e workflow_dispatch -s success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+ if [ -z "$intel_run" ]; then
+  echo "Waiting for full Intel Mac verification on $sha"
+  exit 0
+ fi
+ gh run download "$intel_run" -n Chezweb-Intel-Mac-verification -D "$stage/intel"
+ test "$(cat "$stage/intel/source-sha")" = "$sha"
+ test "$(cat "$stage/intel/architecture")" = X64
+ intel_driver=$(cat "$stage/intel/test-driver-sha")
+ # The source archive must contain the exact test driver that passed.
+ test "$(git show "$intel_driver:tests/normal-ex.sh" | git hash-object --stdin)" = "$(git rev-parse HEAD:tests/normal-ex.sh)"
 fi
 # The maintained Windows branch can be corrected while the master matrix
 # is still running. Its own workflow runs the same reusable installer and
@@ -90,7 +105,7 @@ cp "$installer" "$stage/release/Chezweb-$version-Windows-x86_64-Setup.exe"
 source_sha=$(git rev-parse HEAD)
 for file in $(git diff --name-only "$sha" "$source_sha"); do
  case $file in
-  README.md|git/release-current.sh|.github/workflows/recover-apple-silicon.yml) ;;
+  README.md|git/release-current.sh|.github/workflows/recover-apple-silicon.yml|.github/workflows/recover-intel-mac.yml|tests/normal-ex.sh) ;;
   *) echo "Untested source change: $file" >&2; exit 1 ;;
  esac
 done
@@ -108,6 +123,8 @@ Chezweb $version ($shown) improves file-save safety, buffer ownership and UTF-8 
 On macOS Apple Silicon and Intel, install Emscripten first, then run \`make browser-rebuild && make && make check\`. Unchanged source releases also include the matching browser bundle for ordinary \`make\` builds.
 
 Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows installer passed their build and test jobs. [Portable build](https://github.com/$GH_REPO/actions/runs/$portable_run), [Linux packages](https://github.com/$GH_REPO/actions/runs/$linux_run).
+
+Intel Mac recovery run (when needed): [${intel_run:-not needed}](https://github.com/$GH_REPO/actions/runs/${intel_run:-$portable_run}). Normal-mode test driver commit: ${intel_driver:-$sha}.
 
 Apple Silicon recovery run (when needed): [${apple_run:-not needed}](https://github.com/$GH_REPO/actions/runs/${apple_run:-$portable_run}).
 
