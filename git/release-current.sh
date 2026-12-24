@@ -105,7 +105,7 @@ cp "$installer" "$stage/release/Chezweb-$version-Windows-x86_64-Setup.exe"
 source_sha=$(git rev-parse HEAD)
 for file in $(git diff --name-only "$sha" "$source_sha"); do
  case $file in
-  README.md|git/release-current.sh|.github/workflows/recover-apple-silicon.yml|.github/workflows/recover-intel-mac.yml|tests/normal-ex.sh) ;;
+  README.md|git/release-current.sh|.github/workflows/recover-apple-silicon.yml|.github/workflows/recover-intel-mac.yml|.github/workflows/release-current.yml|tests/normal-ex.sh) ;;
   *) echo "Untested source change: $file" >&2; exit 1 ;;
  esac
 done

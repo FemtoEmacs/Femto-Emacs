@@ -7,7 +7,7 @@ on:
         type: string
         required: false
   workflow_run:
-    workflows: [Portable build, Linux packages]
+    workflows: [Portable build, Linux packages, Verify Apple Silicon release, Verify Intel Mac release]
     branches: [master]
     types: [completed]
 permissions:
@@ -30,4 +30,33 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SOURCE_SHA: ${{ inputs.source_sha }}
-        run: sh git/release-current.sh "$SOURCE_SHA"
+        run: |
+          if [ -z "$SOURCE_SHA" ]; then
+            SOURCE_SHA=$(gh run list -w linux-deb.yml -b master -e push -s success --limit 1 --json headSha --jq '.[0].headSha // empty')
+          fi
+          test -n "$SOURCE_SHA"
+          echo "SOURCE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
+          sh git/release-current.sh "$SOURCE_SHA"
+      - name: Verify the public release and all three installer downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(git show "$SOURCE_SHA:src/header.h" | awk '$1 == "#define" && $2 == "VERSION" {print $4; exit}')
+          tag="v$version"
+          if ! gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null | grep -qx false; then
+            echo "$tag is waiting for platform verification; no release was published."
+            exit 0
+          fi
+          gh release view "$tag" --json isDraft,isPrerelease | jq -e '(.isDraft | not) and (.isPrerelease | not)'
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "$tag"
+          public=$(mktemp -d)
+          trap 'rm -rf "$public"' EXIT
+          base="https://github.com/$GH_REPO/releases/download/$tag"
+          curl -fLsS --retry 3 --retry-all-errors --max-time 120 "$base/SHA256SUMS" -o "$public/SHA256SUMS"
+          for name in "Chezweb-$version-Windows-x86_64-Setup.exe" "chezweb_${version}_amd64.deb" "chezweb_${version}_arm64.deb"; do
+            awk -v name="./$name" '$2 == name {n++} END {exit n != 1}' "$public/SHA256SUMS"
+            curl -fLsS --retry 3 --retry-all-errors --max-time 120 "$base/$name" -o "$public/$name"
+          done
+          (cd "$public" && sha256sum --check --ignore-missing SHA256SUMS)
