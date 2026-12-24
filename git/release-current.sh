@@ -28,9 +28,27 @@ fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
 gh run view "$portable_run" --json jobs > "$stage/jobs.json"
-if ! jq -e '[.jobs[] | select(.name == "Linux Intel" or .name == "Linux ARM64" or .name == "macOS Intel" or .name == "Windows x86_64 installer / installer")] | length == 4 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
- echo "Waiting for Linux, Intel Mac and Windows checks on $sha"
+if ! jq -e '[.jobs[] | select(.name == "Linux Intel" or .name == "Linux ARM64" or .name == "macOS Intel")] | length == 3 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
+ echo "Waiting for Linux and Intel Mac checks on $sha"
  exit 0
+fi
+# The maintained Windows branch can be corrected while the master matrix
+# is still running. Its own workflow runs the same reusable installer and
+# installed-app checks. Accept that successful run only when its source
+# includes this exact tested master revision; validate the archived source
+# and installer checksums below as usual.
+windows_run=$portable_run
+if ! jq -e '[.jobs[] | select(.name == "Windows x86_64 installer / installer")] | length == 1 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
+ windows_run=$(gh run list -w windows-preview.yml -b windows -e push -s success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+ if [ -z "$windows_run" ]; then
+  echo "Waiting for successful Windows installer and installed-app checks"
+  exit 0
+ fi
+ windows_head=$(gh run view "$windows_run" --json headSha --jq .headSha)
+ case $(gh api "repos/$GH_REPO/compare/$sha...$windows_head" --jq .status) in
+  ahead|identical) ;;
+  *) echo "Waiting for a verified Windows port that includes $sha"; exit 0 ;;
+ esac
 fi
 apple_run=
 if ! jq -e '[.jobs[] | select(.name == "macOS Apple Silicon")] | length == 1 and all(.[]; .conclusion == "success")' "$stage/jobs.json" >/dev/null; then
@@ -45,8 +63,8 @@ if ! jq -e '[.jobs[] | select(.name == "macOS Apple Silicon")] | length == 1 and
 fi
 gh run download "$linux_run" -n chezweb-amd64-deb -D "$stage/amd64"
 gh run download "$linux_run" -n chezweb-arm64-deb -D "$stage/arm64"
-gh run download "$portable_run" -n Chezweb-Windows-x86_64-test -D "$stage/windows"
-gh run download "$portable_run" -n Chezweb-Windows-corresponding-source -D "$stage/windows-source"
+gh run download "$windows_run" -n Chezweb-Windows-x86_64-test -D "$stage/windows"
+gh run download "$windows_run" -n Chezweb-Windows-corresponding-source -D "$stage/windows-source"
 mkdir "$stage/release"
 for arch in amd64 arm64; do
  set -- "$stage/$arch/chezweb_${version}"+*_"$arch".deb
@@ -93,7 +111,7 @@ Linux AMD64, Linux ARM64, macOS Apple Silicon, macOS Intel and the Windows insta
 
 Apple Silicon recovery run (when needed): [${apple_run:-not needed}](https://github.com/$GH_REPO/actions/runs/${apple_run:-$portable_run}).
 
-Tested editor source commit $sha. Source archives and installation instructions: $source_sha. Windows source commit $windows_sha.
+Tested editor source commit $sha. Source archives and installation instructions: $source_sha. Windows source commit $windows_sha. [Windows installer and installed-app checks](https://github.com/$GH_REPO/actions/runs/$windows_run).
 NOTES
 if ! gh release view "$tag" >/dev/null 2>&1; then
  gh release create "$tag" --draft --target "$source_sha" --title "Chezweb $version ($shown)" --notes-file "$stage/notes"
