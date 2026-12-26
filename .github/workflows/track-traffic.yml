@@ -1,0 +1,64 @@
+name: Track Daily Traffic
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: daily-traffic
+  cancel-in-progress: false
+jobs:
+  log-traffic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+          persist-credentials: false
+      - name: Check traffic merging
+        run: sh .github/tests/traffic.sh
+      - name: Update the traffic archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          source="$GITHUB_WORKSPACE"
+          logs="$RUNNER_TEMP/traffic-logs"
+          mkdir "$logs"
+          cd "$logs"
+          git init -q
+          git remote add origin "https://github.com/$REPO.git"
+          gh auth setup-git
+          git ls-remote --heads origin refs/heads/traffic-logs > "$RUNNER_TEMP/traffic-ref"
+          if test -s "$RUNNER_TEMP/traffic-ref"; then
+            git fetch --depth=1 origin refs/heads/traffic-logs
+            git checkout -b traffic-logs FETCH_HEAD
+          else
+            git checkout --orphan traffic-logs
+            # Preserve the initial 14-day window using the maintainer's
+            # recorded snapshot, even before TRAFFIC_TOKEN is configured.
+            sh "$source/.github/scripts/collect-traffic.sh" "$logs" "$source/.github/traffic-seed.json"
+          fi
+          sh "$source/.github/scripts/collect-traffic.sh" "$logs"
+          cp "$source/.github/TRAFFIC.md" README.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- README.md clones.csv views.csv traffic-windows.csv downloads.csv latest-clones.json latest-views.json summary.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record daily repository traffic [skip ci]'
+            git push origin HEAD:refs/heads/traffic-logs
+          fi
+          {
+            echo '## Repository traffic'
+            echo "History: https://github.com/$REPO/tree/traffic-logs"
+            jq -r '"Release asset downloads (cumulative): \(.release_asset_downloads)",
+              "Clones refreshed: \(.clones_refreshed); views refreshed: \(.views_refreshed)"' summary.json
+            if test -z "$TRAFFIC_TOKEN"; then
+              echo 'Clones/views need TRAFFIC_TOKEN (Administration: read); saved data is retained.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

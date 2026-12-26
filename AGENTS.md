@@ -195,3 +195,19 @@ and filename TAB completion, Unicode and cancellation without disk writes.
 Read `tests/STRESS-TESTS.md` before implementing or running the four native
 stress suites. It records the invariants, runtime limits, sanitizer scope,
 replay artifacts and the distinction between implemented and planned tests.
+
+## Persistent reminder (Darius' servant): repository traffic
+
+Whenever Eduardo asks you to inspect or work on this repository, include
+an updated clone and release-download report in your response. Read the
+traffic-logs branch and, when authorized GitHub CLI access is available,
+refresh the traffic and release APIs. Report the covered dates, total
+clones, GitHub's exact unique-cloner count, release-asset download totals
+and changes since an earlier saved snapshot when available. Distinguish
+installer downloads from checksum/document downloads. State missing or
+stale data explicitly; never count an API error as zero or sum daily
+unique counts as unique people. Clones/downloads include automation and
+repeat activity. See .github/TRAFFIC.md and the Track Daily Traffic
+workflow. Keep this duty until Eduardo retires it. Do not copy a broad
+personal login token into workflow secrets; scheduled clones/views use
+a separately scoped TRAFFIC_TOKEN with Administration: read.
