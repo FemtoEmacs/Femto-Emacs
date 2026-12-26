@@ -1,0 +1,439 @@
+{
+  "repository": "FemtoEmacs/Femto-Emacs",
+  "collected_on": "2026-12-26",
+  "clones": {
+    "count": 521,
+    "uniques": 171,
+    "clones": [
+      {
+        "timestamp": "2026-12-12T00:00:00Z",
+        "count": 23,
+        "uniques": 4
+      },
+      {
+        "timestamp": "2026-12-13T00:00:00Z",
+        "count": 33,
+        "uniques": 6
+      },
+      {
+        "timestamp": "2026-12-14T00:00:00Z",
+        "count": 4,
+        "uniques": 4
+      },
+      {
+        "timestamp": "2026-12-15T00:00:00Z",
+        "count": 90,
+        "uniques": 32
+      },
+      {
+        "timestamp": "2026-12-16T00:00:00Z",
+        "count": 61,
+        "uniques": 28
+      },
+      {
+        "timestamp": "2026-12-17T00:00:00Z",
+        "count": 17,
+        "uniques": 10
+      },
+      {
+        "timestamp": "2026-12-18T00:00:00Z",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-19T00:00:00Z",
+        "count": 2,
+        "uniques": 2
+      },
+      {
+        "timestamp": "2026-12-20T00:00:00Z",
+        "count": 3,
+        "uniques": 3
+      },
+      {
+        "timestamp": "2026-12-21T00:00:00Z",
+        "count": 19,
+        "uniques": 5
+      },
+      {
+        "timestamp": "2026-12-22T00:00:00Z",
+        "count": 50,
+        "uniques": 20
+      },
+      {
+        "timestamp": "2026-12-23T00:00:00Z",
+        "count": 63,
+        "uniques": 25
+      },
+      {
+        "timestamp": "2026-12-24T00:00:00Z",
+        "count": 116,
+        "uniques": 33
+      },
+      {
+        "timestamp": "2026-12-25T00:00:00Z",
+        "count": 39,
+        "uniques": 18
+      }
+    ],
+    "collected_on": "2026-12-26"
+  },
+  "views": {
+    "count": 189,
+    "uniques": 28,
+    "views": [
+      {
+        "timestamp": "2026-12-12T00:00:00Z",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-13T00:00:00Z",
+        "count": 9,
+        "uniques": 3
+      },
+      {
+        "timestamp": "2026-12-14T00:00:00Z",
+        "count": 2,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-15T00:00:00Z",
+        "count": 22,
+        "uniques": 5
+      },
+      {
+        "timestamp": "2026-12-16T00:00:00Z",
+        "count": 10,
+        "uniques": 2
+      },
+      {
+        "timestamp": "2026-12-17T00:00:00Z",
+        "count": 3,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-18T00:00:00Z",
+        "count": 5,
+        "uniques": 2
+      },
+      {
+        "timestamp": "2026-12-19T00:00:00Z",
+        "count": 6,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-20T00:00:00Z",
+        "count": 15,
+        "uniques": 3
+      },
+      {
+        "timestamp": "2026-12-21T00:00:00Z",
+        "count": 2,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-22T00:00:00Z",
+        "count": 18,
+        "uniques": 5
+      },
+      {
+        "timestamp": "2026-12-23T00:00:00Z",
+        "count": 34,
+        "uniques": 2
+      },
+      {
+        "timestamp": "2026-12-24T00:00:00Z",
+        "count": 34,
+        "uniques": 7
+      },
+      {
+        "timestamp": "2026-12-25T00:00:00Z",
+        "count": 28,
+        "uniques": 6
+      }
+    ],
+    "collected_on": "2026-12-26"
+  },
+  "clones_refreshed": false,
+  "views_refreshed": false,
+  "release_asset_downloads": 768,
+  "releases": [
+    {
+      "tag_name": "v1.41.6",
+      "downloads": 15
+    },
+    {
+      "tag_name": "v1.41.5",
+      "downloads": 10
+    },
+    {
+      "tag_name": "chezweb-windows-preview-64b163a2a5ec58f71d0292cd88b3df59690c0fac",
+      "downloads": 4
+    },
+    {
+      "tag_name": "chezweb-windows-preview-22a162dc2e55b69129b9cbecdb192c064d042905",
+      "downloads": 4
+    },
+    {
+      "tag_name": "chezweb-windows-preview-0575268b84ada7a1692a33559af7ec531b4079ac",
+      "downloads": 4
+    },
+    {
+      "tag_name": "v1.41.3.2",
+      "downloads": 11
+    },
+    {
+      "tag_name": "chezweb-windows-preview-d12ece90da2db327d624dedb659e413294740e46",
+      "downloads": 3
+    },
+    {
+      "tag_name": "v1.41.3",
+      "downloads": 12
+    },
+    {
+      "tag_name": "v1.41.2",
+      "downloads": 10
+    },
+    {
+      "tag_name": "chezweb-windows-preview-1faa8f3b361907c2b49e2743379d527ef45c5b9e",
+      "downloads": 4
+    },
+    {
+      "tag_name": "v1.29",
+      "downloads": 17
+    },
+    {
+      "tag_name": "chezweb-windows-preview-a63722ab2b40155151081d77c943ad2368e4738c",
+      "downloads": 9
+    },
+    {
+      "tag_name": "v1.28",
+      "downloads": 20
+    },
+    {
+      "tag_name": "chezweb-windows-preview-914881b27dad81a3f51d5eeded0164f5970aa93f",
+      "downloads": 9
+    },
+    {
+      "tag_name": "v1.27",
+      "downloads": 27
+    },
+    {
+      "tag_name": "v1.26",
+      "downloads": 17
+    },
+    {
+      "tag_name": "chezweb-windows-preview-f311da42d41b60329bf651d1c84546e57dc32cef",
+      "downloads": 8
+    },
+    {
+      "tag_name": "chezweb-windows-preview-429a1147e699a950ca265a21ce0349a99a9ba828",
+      "downloads": 8
+    },
+    {
+      "tag_name": "v1.25",
+      "downloads": 16
+    },
+    {
+      "tag_name": "chezweb-windows-preview-ac098ad3de84ae696f67db97845eae6c548ba174",
+      "downloads": 9
+    },
+    {
+      "tag_name": "chezweb-windows-preview-658f031709d52b48407525641fc92e9b0a64e0f2",
+      "downloads": 8
+    },
+    {
+      "tag_name": "v1.22",
+      "downloads": 17
+    },
+    {
+      "tag_name": "v1.21",
+      "downloads": 16
+    },
+    {
+      "tag_name": "chezweb-windows-preview-0b07d503dd5a736ff0be206613415067731fda4c",
+      "downloads": 8
+    },
+    {
+      "tag_name": "v1.20",
+      "downloads": 18
+    },
+    {
+      "tag_name": "chezweb-windows-preview-eaea7b219b678926122f9d8e445bb9f96bb649cc",
+      "downloads": 9
+    },
+    {
+      "tag_name": "v1.19",
+      "downloads": 16
+    },
+    {
+      "tag_name": "v1.18",
+      "downloads": 18
+    },
+    {
+      "tag_name": "chezweb-windows-preview-44d82da16148a42af393df3b95daa3ee131f1a7a",
+      "downloads": 8
+    },
+    {
+      "tag_name": "chezweb-windows-preview-1ece6cffc0c1a804f60990c8bfe5d31c8089aa0c",
+      "downloads": 8
+    },
+    {
+      "tag_name": "v1.17",
+      "downloads": 19
+    },
+    {
+      "tag_name": "chezweb-windows-preview-fd19dd3ff99df3a10a5bc3deedb19384b8256dbe",
+      "downloads": 7
+    },
+    {
+      "tag_name": "chezweb-windows-preview-70117607f389cb5133506bb00ac288257d8724c0",
+      "downloads": 7
+    },
+    {
+      "tag_name": "v1.16",
+      "downloads": 18
+    },
+    {
+      "tag_name": "chezweb-windows-preview-de7d0960997db2dcddf4dbe8c875ad9f7fbf7e60",
+      "downloads": 9
+    },
+    {
+      "tag_name": "chezweb-windows-preview-4de775f6062076336b595b6a463c4cd83cb55b52",
+      "downloads": 10
+    },
+    {
+      "tag_name": "v1.15",
+      "downloads": 9
+    },
+    {
+      "tag_name": "chezweb-windows-preview-9e66192c6bc4b6e26c45f1795b228b270fa37a0e",
+      "downloads": 9
+    },
+    {
+      "tag_name": "v1.14",
+      "downloads": 9
+    },
+    {
+      "tag_name": "chezweb-windows-preview-e700f662a672c8a860057318d1afc445dc82e569",
+      "downloads": 10
+    },
+    {
+      "tag_name": "v1.12",
+      "downloads": 16
+    },
+    {
+      "tag_name": "chezweb-windows-preview-59fb8664768f1ce78b1c3525c82817b831c2d48e",
+      "downloads": 12
+    },
+    {
+      "tag_name": "v1.10",
+      "downloads": 12
+    },
+    {
+      "tag_name": "chezweb-windows-preview-8cc0f6560da4b5a143493469fe7ad721a1832b92",
+      "downloads": 12
+    },
+    {
+      "tag_name": "v1.09",
+      "downloads": 9
+    },
+    {
+      "tag_name": "chezweb-windows-preview-7815f22f3749720bcaa3511380232c8291667d13",
+      "downloads": 9
+    },
+    {
+      "tag_name": "chezweb-windows-preview-2e2fbeba9a1e640c8dae8f25c790d6798f8770e4",
+      "downloads": 12
+    },
+    {
+      "tag_name": "chezweb-windows-preview-2c4f6504e7178ad429dc40087f9b5a0e75dc19c7",
+      "downloads": 12
+    },
+    {
+      "tag_name": "chezweb-windows-preview-c53e7f64f9dfdb3ac8392996b5f47839ecc5df85",
+      "downloads": 12
+    },
+    {
+      "tag_name": "v1.07",
+      "downloads": 13
+    },
+    {
+      "tag_name": "v1.06",
+      "downloads": 11
+    },
+    {
+      "tag_name": "chezweb-windows-preview-6660379b0324721ec92b9351a82defebfb09b499",
+      "downloads": 9
+    },
+    {
+      "tag_name": "chezweb-windows-preview-03ac17a9ff3f4f6211ac1223cf5ba36c920df53a",
+      "downloads": 9
+    },
+    {
+      "tag_name": "v1.05",
+      "downloads": 14
+    },
+    {
+      "tag_name": "v1.04",
+      "downloads": 6
+    },
+    {
+      "tag_name": "chezweb-windows-preview-25d3c7f2fb0f081feac7860264e3b22db8433ffb",
+      "downloads": 20
+    },
+    {
+      "tag_name": "chezweb-windows-preview-10e769e1cb032768532649a03be2bf8fa0b955b2",
+      "downloads": 10
+    },
+    {
+      "tag_name": "v1.03",
+      "downloads": 6
+    },
+    {
+      "tag_name": "chezweb-windows-preview-d6a660b",
+      "downloads": 10
+    },
+    {
+      "tag_name": "chezweb-windows-preview-ba6d0662af11d6c7d33cb9b0dbbe36dc9fad41be",
+      "downloads": 11
+    },
+    {
+      "tag_name": "chezweb-windows-preview-9f36c1d",
+      "downloads": 9
+    },
+    {
+      "tag_name": "chezweb-windows-preview-31bfe5f",
+      "downloads": 9
+    },
+    {
+      "tag_name": "chezweb-windows-preview-0a5fbc6",
+      "downloads": 10
+    },
+    {
+      "tag_name": "chezweb-windows-org-terminal-test-2026-11-11",
+      "downloads": 21
+    },
+    {
+      "tag_name": "chezweb-linux",
+      "downloads": 1
+    },
+    {
+      "tag_name": "chezweb-windows-0.1-2026-11-07",
+      "downloads": 15
+    },
+    {
+      "tag_name": "chezweb-windows-0.1",
+      "downloads": 11
+    },
+    {
+      "tag_name": "windows-installer",
+      "downloads": 11
+    },
+    {
+      "tag_name": "codemacs-test-2026-10-08",
+      "downloads": 6
+    }
+  ]
+}
