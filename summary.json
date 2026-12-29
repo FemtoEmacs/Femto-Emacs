@@ -1,6 +1,6 @@
 {
   "repository": "FemtoEmacs/Femto-Emacs",
-  "collected_on": "2026-12-28",
+  "collected_on": "2026-12-29",
   "clones": {
     "count": 521,
     "uniques": 171,
@@ -157,11 +157,11 @@
   },
   "clones_refreshed": false,
   "views_refreshed": false,
-  "release_asset_downloads": 768,
+  "release_asset_downloads": 769,
   "releases": [
     {
       "tag_name": "v1.41.6",
-      "downloads": 15
+      "downloads": 16
     },
     {
       "tag_name": "v1.41.5",
