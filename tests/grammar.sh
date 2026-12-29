@@ -450,6 +450,31 @@ session "$work/lg" "$work/k13" lg.md
 if screen_has "$work/k13.screen" 'Grammar checking: LinkGram and RASP'; then echo "PASS Link Grammar not found: says so"; else echo "FAIL Link Grammar not found"; failed=1; fi
 if screen_has "$work/k13.screen" 'x m: the grammar checker is off'; then echo "PASS Link Grammar not found: the checker stays off"; else echo "FAIL Link Grammar not found: the checker turned on"; failed=1; fi
 
+# 8a. the cursor on an empty line (29 December 2026): the test for a heading
+# read the first byte of a line that has none, and C-x g and C-x m stopped
+# with "Compiled Scheme: an index out of range".  Empty lines: between two
+# paragraphs, and the last one of the text.
+printf 'These tools helps me.\n\nThe cats ran.\n\n' > "$work/empty-line.md"
+mkdir -p "$work/empty/.chezemax"
+echo "$work/rasp-unbuilt" > "$work/empty/.chezemax/rasp-folder"
+for key in g m; do
+	for place in '\e<^N' '\e>'; do
+		cat > "$work/kempty" <<EOF
+await-screen [SAVE]
+keys \\extoggle-grammar\\r
+await-screen is not built
+keys $place^X$key
+await-screen no sentence here
+keys ^X^C
+wait 300
+EOF
+		session "$work/empty" "$work/kempty" empty-line.md
+		if screen_has "$work/kempty.screen" 'out of range'; then echo "FAIL empty line: C-x $key ($place) stops with an error"; failed=1
+		elif screen_has "$work/kempty.screen" "x $key: no sentence here"; then echo "PASS empty line: C-x $key ($place) says there is no sentence"
+		else echo "FAIL empty line: C-x $key ($place)"; failed=1; fi
+	done
+done
+
 # 8b. one parser at a time (1 December 2026): toggle-linkgrammar turns RASP
 # off, toggle-rasp turns Link Grammar off, and C-x l writes the file of the
 # one that is on
@@ -561,4 +586,5 @@ for want in '1 not checked; 1 rejected' '- Best partial parse omitted: The' 'Sen
 done
 check "timeout is not underlined as a rejection" 1 "$(cat "$work/diag-marks.txt")"
 sh tests/grammar-help.sh || failed=1
+sh tests/add-link.sh || failed=1
 exit $failed
