@@ -61,6 +61,9 @@ USE
 C-x m  Select the sentence at the cursor.
 C-x g  Check that sentence and open the results.
 C-x r  Check the text you have selected and open the results.
+C-x a  Add link: list the rules that would make LinkGram accept the
+       sentence at the cursor. Type a number to add that rule, or q.
+       Press C-x a there again to take the rule away.
 C-x l  Record selected sentences that you know are correct.
        This saves examples for Claude or Codex to improve the grammar.
        LinkGram saves them in ~/.chezemax/lnkgram-correct.scm;
@@ -308,6 +311,7 @@ subscribe to them.")
      ("C-x m" "select the sentence at the cursor")
      ("C-x g" "check that sentence")
      ("C-x r" "check the selected text")
+     ("C-x a" "add a rule so that LinkGram accepts the sentence")
      ("C-x l" "record selected sentences known to be correct"))
     ("Scheme"
      ("C-x C-e" "evaluate the expression before the cursor")

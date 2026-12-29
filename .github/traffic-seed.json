@@ -1,0 +1,2108 @@
+{
+  "repository": "FemtoEmacs/Femto-Emacs",
+  "date": "2026-12-26",
+  "clones": {
+    "count": 521,
+    "uniques": 171,
+    "clones": [
+      {
+        "timestamp": "2026-12-12T00:00:00Z",
+        "count": 23,
+        "uniques": 4
+      },
+      {
+        "timestamp": "2026-12-13T00:00:00Z",
+        "count": 33,
+        "uniques": 6
+      },
+      {
+        "timestamp": "2026-12-14T00:00:00Z",
+        "count": 4,
+        "uniques": 4
+      },
+      {
+        "timestamp": "2026-12-15T00:00:00Z",
+        "count": 90,
+        "uniques": 32
+      },
+      {
+        "timestamp": "2026-12-16T00:00:00Z",
+        "count": 61,
+        "uniques": 28
+      },
+      {
+        "timestamp": "2026-12-17T00:00:00Z",
+        "count": 17,
+        "uniques": 10
+      },
+      {
+        "timestamp": "2026-12-18T00:00:00Z",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-19T00:00:00Z",
+        "count": 2,
+        "uniques": 2
+      },
+      {
+        "timestamp": "2026-12-20T00:00:00Z",
+        "count": 3,
+        "uniques": 3
+      },
+      {
+        "timestamp": "2026-12-21T00:00:00Z",
+        "count": 19,
+        "uniques": 5
+      },
+      {
+        "timestamp": "2026-12-22T00:00:00Z",
+        "count": 50,
+        "uniques": 20
+      },
+      {
+        "timestamp": "2026-12-23T00:00:00Z",
+        "count": 63,
+        "uniques": 25
+      },
+      {
+        "timestamp": "2026-12-24T00:00:00Z",
+        "count": 116,
+        "uniques": 33
+      },
+      {
+        "timestamp": "2026-12-25T00:00:00Z",
+        "count": 39,
+        "uniques": 18
+      }
+    ]
+  },
+  "views": {
+    "count": 189,
+    "uniques": 28,
+    "views": [
+      {
+        "timestamp": "2026-12-12T00:00:00Z",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-13T00:00:00Z",
+        "count": 9,
+        "uniques": 3
+      },
+      {
+        "timestamp": "2026-12-14T00:00:00Z",
+        "count": 2,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-15T00:00:00Z",
+        "count": 22,
+        "uniques": 5
+      },
+      {
+        "timestamp": "2026-12-16T00:00:00Z",
+        "count": 10,
+        "uniques": 2
+      },
+      {
+        "timestamp": "2026-12-17T00:00:00Z",
+        "count": 3,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-18T00:00:00Z",
+        "count": 5,
+        "uniques": 2
+      },
+      {
+        "timestamp": "2026-12-19T00:00:00Z",
+        "count": 6,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-20T00:00:00Z",
+        "count": 15,
+        "uniques": 3
+      },
+      {
+        "timestamp": "2026-12-21T00:00:00Z",
+        "count": 2,
+        "uniques": 1
+      },
+      {
+        "timestamp": "2026-12-22T00:00:00Z",
+        "count": 18,
+        "uniques": 5
+      },
+      {
+        "timestamp": "2026-12-23T00:00:00Z",
+        "count": 34,
+        "uniques": 2
+      },
+      {
+        "timestamp": "2026-12-24T00:00:00Z",
+        "count": 34,
+        "uniques": 7
+      },
+      {
+        "timestamp": "2026-12-25T00:00:00Z",
+        "count": 28,
+        "uniques": 6
+      }
+    ]
+  },
+  "releases": [
+    {
+      "tag_name": "v1.41.6",
+      "assets": [
+        {
+          "id": 938028192,
+          "name": "Chezweb-1.41.6-Apple-Silicon-verification-logs.tar.gz",
+          "download_count": 2
+        },
+        {
+          "id": 938020787,
+          "name": "Chezweb-1.41.6-Apple-Silicon-verification.json",
+          "download_count": 1
+        },
+        {
+          "id": 938020769,
+          "name": "Chezweb-1.41.6-Apple-Silicon-verification.md",
+          "download_count": 1
+        },
+        {
+          "id": 938020768,
+          "name": "Chezweb-1.41.6-source.tar.gz",
+          "download_count": 1
+        },
+        {
+          "id": 938020770,
+          "name": "Chezweb-1.41.6-source.zip",
+          "download_count": 1
+        },
+        {
+          "id": 938020778,
+          "name": "Chezweb-1.41.6-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 938020853,
+          "name": "chezweb_1.41.6_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 938020864,
+          "name": "chezweb_1.41.6_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 938020834,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        },
+        {
+          "id": 938020837,
+          "name": "Windows-corresponding-source.zip",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.41.5",
+      "assets": [
+        {
+          "id": 934182452,
+          "name": "Chezweb-1.41.5-Apple-Silicon-verification.json",
+          "download_count": 1
+        },
+        {
+          "id": 934182451,
+          "name": "Chezweb-1.41.5-Apple-Silicon-verification.md",
+          "download_count": 1
+        },
+        {
+          "id": 934182439,
+          "name": "Chezweb-1.41.5-source.tar.gz",
+          "download_count": 1
+        },
+        {
+          "id": 934182441,
+          "name": "Chezweb-1.41.5-source.zip",
+          "download_count": 1
+        },
+        {
+          "id": 934182453,
+          "name": "Chezweb-1.41.5-Windows-x86_64-Setup.exe",
+          "download_count": 1
+        },
+        {
+          "id": 934182588,
+          "name": "chezweb_1.41.5_amd64.deb",
+          "download_count": 1
+        },
+        {
+          "id": 934182581,
+          "name": "chezweb_1.41.5_arm64.deb",
+          "download_count": 1
+        },
+        {
+          "id": 934182527,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        },
+        {
+          "id": 934182538,
+          "name": "Windows-corresponding-source.zip",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-64b163a2a5ec58f71d0292cd88b3df59690c0fac",
+      "assets": [
+        {
+          "id": 933075766,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 1
+        },
+        {
+          "id": 933075765,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 933075768,
+          "name": "installed-packages.txt",
+          "download_count": 0
+        },
+        {
+          "id": 933075763,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-22a162dc2e55b69129b9cbecdb192c064d042905",
+      "assets": [
+        {
+          "id": 933621650,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 1
+        },
+        {
+          "id": 933621651,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 933621657,
+          "name": "installed-packages.txt",
+          "download_count": 0
+        },
+        {
+          "id": 933621652,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-0575268b84ada7a1692a33559af7ec531b4079ac",
+      "assets": [
+        {
+          "id": 933172248,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 1
+        },
+        {
+          "id": 933172247,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 933172246,
+          "name": "installed-packages.txt",
+          "download_count": 0
+        },
+        {
+          "id": 933172251,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.41.3.2",
+      "assets": [
+        {
+          "id": 931155702,
+          "name": "Chezweb-1.41.3.2-source.tar.gz",
+          "download_count": 1
+        },
+        {
+          "id": 931155700,
+          "name": "Chezweb-1.41.3.2-source.zip",
+          "download_count": 1
+        },
+        {
+          "id": 931155703,
+          "name": "Chezweb-1.41.3.2-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 931155787,
+          "name": "chezweb_1.41.3.2_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 931155818,
+          "name": "chezweb_1.41.3.2_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 931155705,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        },
+        {
+          "id": 931155706,
+          "name": "Windows-corresponding-source.zip",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-d12ece90da2db327d624dedb659e413294740e46",
+      "assets": [
+        {
+          "id": 931141878,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 1
+        },
+        {
+          "id": 931141877,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 1
+        },
+        {
+          "id": 931141888,
+          "name": "installed-packages.txt",
+          "download_count": 0
+        },
+        {
+          "id": 931141879,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.41.3",
+      "assets": [
+        {
+          "id": 924240891,
+          "name": "Chezweb-1.41.3-source.tar.gz",
+          "download_count": 1
+        },
+        {
+          "id": 924240894,
+          "name": "Chezweb-1.41.3-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 924240913,
+          "name": "Chezweb-1.41.3-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 924240898,
+          "name": "chezweb_1.41.3_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 924240897,
+          "name": "chezweb_1.41.3_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 924241050,
+          "name": "SHA256SUMS",
+          "download_count": 1
+        },
+        {
+          "id": 924241055,
+          "name": "Windows-corresponding-source.zip",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.41.2",
+      "assets": [
+        {
+          "id": 918769344,
+          "name": "Chezweb-1.41.2-source.tar.gz",
+          "download_count": 1
+        },
+        {
+          "id": 918769342,
+          "name": "Chezweb-1.41.2-source.zip",
+          "download_count": 1
+        },
+        {
+          "id": 918769341,
+          "name": "Chezweb-1.41.2-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 918769325,
+          "name": "chezweb_1.41.2_amd64.deb",
+          "download_count": 1
+        },
+        {
+          "id": 918769343,
+          "name": "chezweb_1.41.2_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 918769472,
+          "name": "SHA256SUMS",
+          "download_count": 1
+        },
+        {
+          "id": 918769480,
+          "name": "Windows-corresponding-source.zip",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-1faa8f3b361907c2b49e2743379d527ef45c5b9e",
+      "assets": [
+        {
+          "id": 918764187,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 1
+        },
+        {
+          "id": 918764181,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 1
+        },
+        {
+          "id": 918764185,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 918764189,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.29",
+      "assets": [
+        {
+          "id": 882734175,
+          "name": "Chezweb-1.29-source.tar.gz",
+          "download_count": 2
+        },
+        {
+          "id": 882734172,
+          "name": "Chezweb-1.29-source.zip",
+          "download_count": 3
+        },
+        {
+          "id": 882637874,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 882637945,
+          "name": "chezweb_amd64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 882637995,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 882734171,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        },
+        {
+          "id": 882637877,
+          "name": "Windows-corresponding-source.zip",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-a63722ab2b40155151081d77c943ad2368e4738c",
+      "assets": [
+        {
+          "id": 882643752,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 882643751,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 882643753,
+          "name": "installed-packages.txt",
+          "download_count": 2
+        },
+        {
+          "id": 882643755,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.28",
+      "assets": [
+        {
+          "id": 822491977,
+          "name": "Chezweb-1.28-source.tar.gz",
+          "download_count": 3
+        },
+        {
+          "id": 822491983,
+          "name": "Chezweb-1.28-source.zip",
+          "download_count": 4
+        },
+        {
+          "id": 822491979,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 822492042,
+          "name": "chezweb_amd64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 822492044,
+          "name": "chezweb_arm64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 822491980,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        },
+        {
+          "id": 822491976,
+          "name": "Windows-corresponding-source.zip",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-914881b27dad81a3f51d5eeded0164f5970aa93f",
+      "assets": [
+        {
+          "id": 822420579,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 822420591,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 822420577,
+          "name": "installed-packages.txt",
+          "download_count": 2
+        },
+        {
+          "id": 822420592,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.27",
+      "assets": [
+        {
+          "id": 817946541,
+          "name": "Chezweb-1.27-source.tar.gz",
+          "download_count": 2
+        },
+        {
+          "id": 817946540,
+          "name": "Chezweb-1.27-source.zip",
+          "download_count": 4
+        },
+        {
+          "id": 817946535,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 11
+        },
+        {
+          "id": 817946587,
+          "name": "chezweb_amd64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 817946598,
+          "name": "chezweb_arm64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 817946539,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        },
+        {
+          "id": 817946543,
+          "name": "Windows-corresponding-source.zip",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.26",
+      "assets": [
+        {
+          "id": 804403405,
+          "name": "Chezweb-1.26-source.tar.gz",
+          "download_count": 3
+        },
+        {
+          "id": 804403408,
+          "name": "Chezweb-1.26-source.zip",
+          "download_count": 4
+        },
+        {
+          "id": 804460398,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 804424480,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 804424479,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 804460396,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-f311da42d41b60329bf651d1c84546e57dc32cef",
+      "assets": [
+        {
+          "id": 802855614,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 802855618,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 802855615,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 802855617,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-429a1147e699a950ca265a21ce0349a99a9ba828",
+      "assets": [
+        {
+          "id": 804467162,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 804467166,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 804467163,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 804467165,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.25",
+      "assets": [
+        {
+          "id": 802494330,
+          "name": "Chezweb-1.25-source.tar.gz",
+          "download_count": 3
+        },
+        {
+          "id": 802494319,
+          "name": "Chezweb-1.25-source.zip",
+          "download_count": 4
+        },
+        {
+          "id": 803400179,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 802513319,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 802513321,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 803400178,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-ac098ad3de84ae696f67db97845eae6c548ba174",
+      "assets": [
+        {
+          "id": 798254722,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 3
+        },
+        {
+          "id": 798254724,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 798254721,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 798254719,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-658f031709d52b48407525641fc92e9b0a64e0f2",
+      "assets": [
+        {
+          "id": 802541963,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 802541968,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 802541964,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 802541967,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.22",
+      "assets": [
+        {
+          "id": 798218260,
+          "name": "Chezweb-1.22-source.tar.gz",
+          "download_count": 3
+        },
+        {
+          "id": 798218261,
+          "name": "Chezweb-1.22-source.zip",
+          "download_count": 4
+        },
+        {
+          "id": 798257632,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 798231522,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 798238373,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 798257630,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.21",
+      "assets": [
+        {
+          "id": 797404721,
+          "name": "Chezweb-1.21-source.tar.gz",
+          "download_count": 3
+        },
+        {
+          "id": 797404724,
+          "name": "Chezweb-1.21-source.zip",
+          "download_count": 4
+        },
+        {
+          "id": 797456996,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 797432543,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 797432545,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 797456994,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-0b07d503dd5a736ff0be206613415067731fda4c",
+      "assets": [
+        {
+          "id": 797453570,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 797453576,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 797453572,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 797453573,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.20",
+      "assets": [
+        {
+          "id": 792617282,
+          "name": "Chezweb-1.20-source.tar.gz",
+          "download_count": 3
+        },
+        {
+          "id": 792617283,
+          "name": "Chezweb-1.20-source.zip",
+          "download_count": 4
+        },
+        {
+          "id": 792667921,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 792643421,
+          "name": "chezweb_amd64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 792643420,
+          "name": "chezweb_arm64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 792667924,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-eaea7b219b678926122f9d8e445bb9f96bb649cc",
+      "assets": [
+        {
+          "id": 792663856,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 792663855,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 792663857,
+          "name": "installed-packages.txt",
+          "download_count": 2
+        },
+        {
+          "id": 792663854,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.19",
+      "assets": [
+        {
+          "id": 788322754,
+          "name": "Chezweb-1.19-source.tar.gz",
+          "download_count": 3
+        },
+        {
+          "id": 788322742,
+          "name": "Chezweb-1.19-source.zip",
+          "download_count": 4
+        },
+        {
+          "id": 788380520,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 788347599,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 788347598,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 788380524,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.18",
+      "assets": [
+        {
+          "id": 787745806,
+          "name": "Chezweb-1.18-source.tar.gz",
+          "download_count": 4
+        },
+        {
+          "id": 787745807,
+          "name": "Chezweb-1.18-source.zip",
+          "download_count": 5
+        },
+        {
+          "id": 787745805,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 787745808,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 787745804,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 787745878,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-44d82da16148a42af393df3b95daa3ee131f1a7a",
+      "assets": [
+        {
+          "id": 788378931,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 788378932,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 788378933,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 788378929,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-1ece6cffc0c1a804f60990c8bfe5d31c8089aa0c",
+      "assets": [
+        {
+          "id": 787507527,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 787507525,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 787507522,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 787507526,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.17",
+      "assets": [
+        {
+          "id": 782939909,
+          "name": "Chezweb-1.17-source.tar.gz",
+          "download_count": 3
+        },
+        {
+          "id": 782939910,
+          "name": "Chezweb-1.17-source.zip",
+          "download_count": 4
+        },
+        {
+          "id": 783220044,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 782965320,
+          "name": "chezweb_amd64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 782965315,
+          "name": "chezweb_arm64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 783220049,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-fd19dd3ff99df3a10a5bc3deedb19384b8256dbe",
+      "assets": [
+        {
+          "id": 783024923,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 783024925,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 783024921,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 783024924,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-70117607f389cb5133506bb00ac288257d8724c0",
+      "assets": [
+        {
+          "id": 783217101,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 783217094,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 783217095,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 783217105,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.16",
+      "assets": [
+        {
+          "id": 780721201,
+          "name": "Chezweb-1.16-source.tar.gz",
+          "download_count": 4
+        },
+        {
+          "id": 780721196,
+          "name": "Chezweb-1.16-source.zip",
+          "download_count": 5
+        },
+        {
+          "id": 780725004,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 780721198,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 780721203,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 780725029,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-de7d0960997db2dcddf4dbe8c875ad9f7fbf7e60",
+      "assets": [
+        {
+          "id": 780633043,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 780633041,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 780633044,
+          "name": "installed-packages.txt",
+          "download_count": 2
+        },
+        {
+          "id": 780633042,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-4de775f6062076336b595b6a463c4cd83cb55b52",
+      "assets": [
+        {
+          "id": 780721927,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 780721931,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 780721934,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 780721926,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.15",
+      "assets": [
+        {
+          "id": 775708659,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 775691234,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 775691235,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 775708658,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-9e66192c6bc4b6e26c45f1795b228b270fa37a0e",
+      "assets": [
+        {
+          "id": 775704869,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 775704871,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 775704868,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 775704870,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.14",
+      "assets": [
+        {
+          "id": 772924318,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 772894270,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 772894271,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 772924321,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-e700f662a672c8a860057318d1afc445dc82e569",
+      "assets": [
+        {
+          "id": 772922159,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 3
+        },
+        {
+          "id": 772922160,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 772922158,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 772922161,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.12",
+      "assets": [
+        {
+          "id": 769291091,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 769291089,
+          "name": "chezweb_amd64.deb",
+          "download_count": 4
+        },
+        {
+          "id": 769291090,
+          "name": "chezweb_arm64.deb",
+          "download_count": 4
+        },
+        {
+          "id": 769291088,
+          "name": "SHA256SUMS",
+          "download_count": 4
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-59fb8664768f1ce78b1c3525c82817b831c2d48e",
+      "assets": [
+        {
+          "id": 769288022,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 3
+        },
+        {
+          "id": 769288028,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 769288026,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 769288027,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 4
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.10",
+      "assets": [
+        {
+          "id": 763773634,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 763773637,
+          "name": "chezweb_amd64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 763773635,
+          "name": "chezweb_arm64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 763773633,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-8cc0f6560da4b5a143493469fe7ad721a1832b92",
+      "assets": [
+        {
+          "id": 763770603,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 3
+        },
+        {
+          "id": 763770606,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 763770607,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 763770605,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 4
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.09",
+      "assets": [
+        {
+          "id": 760228291,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 760228303,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 760228307,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 760228299,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-7815f22f3749720bcaa3511380232c8291667d13",
+      "assets": [
+        {
+          "id": 754751765,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 754751766,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 754751764,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 754751762,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-2e2fbeba9a1e640c8dae8f25c790d6798f8770e4",
+      "assets": [
+        {
+          "id": 754892882,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 754892874,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 6
+        },
+        {
+          "id": 754892873,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 754892880,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-2c4f6504e7178ad429dc40087f9b5a0e75dc19c7",
+      "assets": [
+        {
+          "id": 753170611,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 753170609,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 5
+        },
+        {
+          "id": 753170610,
+          "name": "installed-packages.txt",
+          "download_count": 2
+        },
+        {
+          "id": 753170612,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-c53e7f64f9dfdb3ac8392996b5f47839ecc5df85",
+      "assets": [
+        {
+          "id": 750915926,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 750915916,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 5
+        },
+        {
+          "id": 750915918,
+          "name": "installed-packages.txt",
+          "download_count": 2
+        },
+        {
+          "id": 750915915,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.07",
+      "assets": [
+        {
+          "id": 747688109,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 5
+        },
+        {
+          "id": 747688110,
+          "name": "chezweb_amd64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 747688114,
+          "name": "chezweb_arm64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 747688112,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.06",
+      "assets": [
+        {
+          "id": 746854771,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 746854772,
+          "name": "chezweb_amd64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 746854775,
+          "name": "chezweb_arm64.deb",
+          "download_count": 3
+        },
+        {
+          "id": 746854774,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-6660379b0324721ec92b9351a82defebfb09b499",
+      "assets": [
+        {
+          "id": 747686584,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 747686588,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 747686586,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 747686582,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-03ac17a9ff3f4f6211ac1223cf5ba36c920df53a",
+      "assets": [
+        {
+          "id": 746853377,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 746853382,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 746853379,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 746853378,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.05",
+      "assets": [
+        {
+          "id": 745713765,
+          "name": "Chezweb-macOS-arm64.zip",
+          "download_count": 3
+        },
+        {
+          "id": 745713766,
+          "name": "Chezweb-macOS-x86_64.zip",
+          "download_count": 3
+        },
+        {
+          "id": 745713763,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 2
+        },
+        {
+          "id": 745713764,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 745713767,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 745713828,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.04",
+      "assets": [
+        {
+          "id": 743739662,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 743739661,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 743739660,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-25d3c7f2fb0f081feac7860264e3b22db8433ffb",
+      "assets": [
+        {
+          "id": 743737849,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 8
+        },
+        {
+          "id": 743737848,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 6
+        },
+        {
+          "id": 743737850,
+          "name": "installed-packages.txt",
+          "download_count": 2
+        },
+        {
+          "id": 743737851,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 4
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-10e769e1cb032768532649a03be2bf8fa0b955b2",
+      "assets": [
+        {
+          "id": 745553852,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 745553854,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 745553853,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 745553856,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.03",
+      "assets": [
+        {
+          "id": 740822505,
+          "name": "chezweb_amd64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 740822501,
+          "name": "chezweb_arm64.deb",
+          "download_count": 2
+        },
+        {
+          "id": 740822506,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-d6a660b",
+      "assets": [
+        {
+          "id": 740061109,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 740061115,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 5
+        },
+        {
+          "id": 740061106,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 740061104,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-ba6d0662af11d6c7d33cb9b0dbbe36dc9fad41be",
+      "assets": [
+        {
+          "id": 740820274,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 740820280,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 5
+        },
+        {
+          "id": 740820275,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 740820276,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-9f36c1d",
+      "assets": [
+        {
+          "id": 740360655,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 740360647,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 740360656,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 740360654,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-31bfe5f",
+      "assets": [
+        {
+          "id": 739778301,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 739778295,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 739778303,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 739778292,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-preview-0a5fbc6",
+      "assets": [
+        {
+          "id": 739561817,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 739561813,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 5
+        },
+        {
+          "id": 739561821,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 739561816,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-org-terminal-test-2026-11-11",
+      "assets": [
+        {
+          "id": 737813722,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 737813719,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 13
+        },
+        {
+          "id": 737813721,
+          "name": "installed-packages.txt",
+          "download_count": 2
+        },
+        {
+          "id": 737813720,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 2
+        },
+        {
+          "id": 737813724,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-linux",
+      "assets": [
+        {
+          "id": 937403333,
+          "name": "chezweb_amd64.deb",
+          "download_count": 0
+        },
+        {
+          "id": 937403331,
+          "name": "chezweb_arm64.deb",
+          "download_count": 0
+        },
+        {
+          "id": 937403336,
+          "name": "SHA256SUMS",
+          "download_count": 1
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-0.1-2026-11-07",
+      "assets": [
+        {
+          "id": 721752511,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 3
+        },
+        {
+          "id": 721752510,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 4
+        },
+        {
+          "id": 721752514,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 721752513,
+          "name": "RELEASE-SHA256SUMS",
+          "download_count": 4
+        },
+        {
+          "id": 721752512,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "chezweb-windows-0.1",
+      "assets": [
+        {
+          "id": 711189696,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 3
+        },
+        {
+          "id": 711189699,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 3
+        },
+        {
+          "id": 711189702,
+          "name": "installed-packages.txt",
+          "download_count": 2
+        },
+        {
+          "id": 711189701,
+          "name": "SHA256SUMS",
+          "download_count": 3
+        }
+      ]
+    },
+    {
+      "tag_name": "windows-installer",
+      "assets": [
+        {
+          "id": 711219187,
+          "name": "Chezweb-Windows-corresponding-source.zip",
+          "download_count": 2
+        },
+        {
+          "id": 711219185,
+          "name": "Chezweb-Windows-x86_64-Setup.exe",
+          "download_count": 6
+        },
+        {
+          "id": 711219192,
+          "name": "installed-packages.txt",
+          "download_count": 1
+        },
+        {
+          "id": 711219186,
+          "name": "SHA256SUMS",
+          "download_count": 2
+        }
+      ]
+    },
+    {
+      "tag_name": "codemacs-test-2026-10-08",
+      "assets": [
+        {
+          "id": 620720598,
+          "name": "codemacs-2.0-Windows-x86_64-Setup.exe",
+          "download_count": 6
+        }
+      ]
+    }
+  ]
+}

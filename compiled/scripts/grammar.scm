@@ -9,6 +9,9 @@
 ;;;;   C-x m                mark the sentence under the cursor
 ;;;;   C-x r                check the region with RASP's parser (*grammar*)
 ;;;;   C-x g                check the sentence under the cursor (C-x m, C-x r)
+;;;;   C-x a                add link: the rules that would make Link Grammar
+;;;;                        accept the sentence under the cursor; the user
+;;;;                        chooses one, or none (29 December 2026)
 ;;;;   C-x l                record the sentences of the region as correct,
 ;;;;                        in ~/.chezemax/rasp-correct.scm (RASP) or
 ;;;;                        ~/.chezemax/lnkgram-correct.scm (Link Grammar)
@@ -504,9 +507,11 @@ there."
 
 (define (grammar-heading-text text i le)
   "The title of the heading line [I, LE) of TEXT (* Title, # Title): the
-offset where its text starts, or #f when the line is no heading."
-  (let ((b (bytevector-u8-ref text i)))
-    (and (< i le) (memv b '(42 35))
+offset where its text starts, or #f when the line is no heading.  An empty
+line has no first byte to read (29 December 2026: C-x g on one stopped
+with \"an index out of range\")."
+  (let ((b (if (< i le) (bytevector-u8-ref text i) 0)))
+    (and (memv b '(42 35))
          (let marks ((k i))
            (cond ((>= k le) #f)
                  ((= (bytevector-u8-ref text k) b) (marks (+ k 1)))
@@ -992,8 +997,10 @@ is (titles, list items): the tree, under T/frag, holds a single phrase
   (let ((unknown (grammar-diagnostic-values s "unknown"))
         (guessed (grammar-diagnostic-values s "guessed"))
         (omitted (grammar-diagnostic-values s "omitted"))
-        (timed (grammar-diagnostic-values s "timed-out")))
+        (timed (grammar-diagnostic-values s "timed-out"))
+        (added (grammar-diagnostic-values s "added-rule")))
     (append
+     (map (lambda (title) (cons (string-append "- Accepted by a rule you added: " title "\n") 'all)) added)
      (if (equal? timed '("yes"))
          (list (cons "- Search reached its time limit.\n" 'all)) '())
      (if (pair? unknown)
@@ -1045,7 +1052,11 @@ exclamation, statement (RASP's own top rule is the same for all)."
           (cons (cond ((grammar-inconclusive? s)
                        "- Checking stopped: time limit or parser failure.\n")
                       ((= parses 0)
-                    (string-append (grammar-parser-name) " could not join these parts into one sentence; if it is\ncorrect, C-x l records it.\n"))
+                    (string-append (grammar-parser-name) " could not join these parts into one sentence; if it is\ncorrect, "
+                                   (if (eq? *grammar-parser* 'linkgram)
+                                       "C-x a offers rules that accept it, and "
+                                       "")
+                                   "C-x l records it.\n"))
                       (else (string-append (grammar-parser-name) " accepts it; its chosen reading below.\n")))
                 'all)
           (if (= parses 0)
@@ -1475,6 +1486,182 @@ that ends in a colon with what it announces."
               (goto-char (car s)) (set-mark end)
               (grammar-check (car s) end))))))
 
+;;; ------------------------------------------------------------------
+;;; C-x a: add link (29 December 2026)
+;;; ------------------------------------------------------------------
+;;;
+;;; linkgram-rasp --suggest writes the rules that would make a rejected
+;;; sentence acceptable (linkgram, src/added-rules.lisp):
+;;;
+;;;   (|link-rules| |rejected|)      or |accepted|, or |added|: accepted by
+;;;                                  rules the user added, which follow
+;;;   (|link-rule| TITLE (EXAMPLE ...) (WRONG ...) RULE)
+;;;
+;;; The page *add-link* numbers them.  Only a number typed there adds a
+;;; rule (or takes one away): linkgram-rasp --add-rule, --remove-rule,
+;;; with RULE on its input.  Link Grammar reads the rules when it starts,
+;;; so the next check has them, with no make.
+
+(define *add-link-buffer* "*add-link*")
+
+(define (grammar-data str)
+  "The data of STR, as grammar-read gives them."
+  (let loop ((ts (grammar-tokens str)) (out '()))
+    (if (null? ts) (reverse out)
+        (let ((r (grammar-read ts))) (loop (cdr r) (cons (car r) out))))))
+
+(define (add-link-run option input)
+  "What linkgram-rasp OPTION answers for INPUT, as data, or a string
+saying what failed."
+  (let ((r (guard (e (#t #f)) (run-program *linkgram-program* (list option) (string-append input "\n") 60 #f))))
+    (cond ((not (pair? r)) "Link Grammar could not be run")
+          ((not (eqv? (caddr r) 0))
+           (let ((err (cadr r)))
+             (string-append "Link Grammar failed: "
+                            (if (and (string? err) (> (string-length err) 0)) (add-link-last-line err) "no message"))))
+          (else (grammar-data (car r))))))
+
+(define (add-link-last-line text)
+  "The last line of TEXT that is not empty, not too long for the message
+line: Link Grammar's own warnings come before the reason."
+  (let* ((lines (filter (lambda (l) (> (string-length (trim l)) 0)) (grammar-split-string text #\newline)))
+         (line (if (null? lines) "" (list-ref lines (- (length lines) 1)))))
+    (substring line 0 (min 160 (string-length line)))))
+
+(define (add-link-offer? d)
+  (and (pair? d) (equal? (car d) "link-rule") (= (length d) 5)
+       (string? (cadr d)) (string? (list-ref d 4))))
+
+(define (add-link-wrap text margin)
+  "TEXT on lines of some 76 columns, each after the first moved MARGIN
+columns to the right."
+  (let loop ((words (grammar-split-string text #\space)) (column margin) (out ""))
+    (if (null? words) out
+        (let* ((w (car words)) (n (string-length w)))
+          (cond ((string=? out "") (loop (cdr words) (+ margin n) w))
+                ((> (+ column 1 n) 76)
+                 (loop (cdr words) (+ margin n) (string-append out "\n" (make-string margin #\space) w)))
+                (else (loop (cdr words) (+ column 1 n) (string-append out " " w))))))))
+
+(define (add-link-page text offers added)
+  "The page for the sentence TEXT, and the line each offer starts at."
+  (let loop ((os offers) (k 1) (starts '())
+             (page (string-append
+                    (if added "Rules you added that make this sentence acceptable:\n\n"
+                        "Rules that would make this sentence acceptable:\n\n")
+                    "  " (add-link-wrap text 2) "\n\n"
+                    (if added "Type the number of a rule to take it away; q: leave them.\n"
+                        "Type the number of the rule to add; q: add none.\n"))))
+    (if (null? os) (cons page (reverse starts))
+        (let* ((o (car os))
+               (lines (lambda (label sentences)
+                        (apply string-append
+                               (map (lambda (s) (string-append "     " label " " (add-link-wrap s 7) "\n")) sentences))))
+               (piece (string-append "\n" (number->string k) "  " (add-link-wrap (cadr o) 5) "\n"
+                                     (lines "it would also accept:" (caddr o))
+                                     (lines "WRONG, but it would accept:" (cadddr o)))))
+          (loop (cdr os) (+ k 1)
+                (cons (+ 1 (length (grammar-split-string page #\newline))) starts)
+                (string-append page piece))))))
+
+(define (add-link-choose text offers added)
+  "Show OFFERS and wait: the one chosen, by its number or by RET on it, or
+#f.  The text's buffer and cursor are as before afterwards."
+  (let* ((origin (get-buffer-name)) (here (point))
+         (made (add-link-page text offers added)) (starts (cdr made))
+         (n (length offers)) (chosen #f))
+    (dynamic-wind
+     (lambda () #f)
+     (lambda ()
+       (select-buffer *add-link-buffer*)
+       (set-buffer-read-only! #f)
+       (erase-buffer)
+       (insert (car made))
+       (goto-char 0)
+       (fe-set-modified 0)
+       (set-buffer-read-only! #t)
+       (goto-line (car starts))
+       (clear-message-line)
+       (let loop ()
+         (update-display)
+         (let* ((key (get-key))
+                (name (if (string=? key "") (get-key-name) ""))
+                (binding (if (string=? key "") (get-key-binding) ""))
+                (number (and (= (string-length key) 1) (string->number key))))
+           (cond ((and number (>= number 1) (<= number n)) (set! chosen (list-ref offers (- number 1))))
+                 ((or (member key '("q" "Q")) (member name '("C-g" "C-c q"))) #f)
+                 ((string=? name "C-c")
+                  (let ((next (get-key))) (unless (member next '("q" "Q")) (loop))))
+                 ((or (member key '("\r" "\n")) (member name '("RET" "C-m")))
+                  ;; the offer whose lines the cursor is on
+                  (let ((line (+ 1 (grammar-line-number))))
+                    (let find-offer ((os offers) (ls starts) (at #f))
+                      (if (and (pair? os) (>= line (car ls)))
+                          (find-offer (cdr os) (cdr ls) (car os))
+                          (if at (set! chosen at)
+                              (begin (message "Move to a rule, or type its number") (loop)))))))
+                 ((string=? binding "mouse")
+                  (fe-mouse-event)
+                  (let back ((k 0))
+                    (when (and (< k (fe-window-count)) (not (string=? (get-buffer-name) *add-link-buffer*)))
+                      (fe-other-window) (back (+ k 1))))
+                  (loop))
+                 ((member binding '("next-line" "previous-line" "forward-character" "backward-character"
+                                    "forward-page" "backward-page" "beginning-of-buffer" "end-of-buffer"
+                                    "beginning-of-line" "end-of-line"))
+                  (execute-builtin binding) (loop))
+                 (else (message "Type a number from 1 to " (number->string n) ", or q") (loop))))))
+     (lambda ()
+       (select-buffer origin)
+       (kill-buffer *add-link-buffer*)
+       (goto-char here)
+       (clear-message-line)))
+    chosen))
+
+(define (add-link-change! offer added from to)
+  "Add the rule of OFFER, or take it away when it is one of those ADDED."
+  (let ((r (add-link-run (if added "--remove-rule" "--add-rule") (list-ref offer 4))))
+    (cond ((string? r) (message r))
+          ((not (find (lambda (d) (and (pair? d) (member (car d) '("rule-added" "rule-removed")))) r))
+           (message "Link Grammar did not say that the rule was changed"))
+          (added (message "Rule taken away: " (cadr offer)))
+          (else
+           ;; accepted from now on: no longer underlined
+           (grammar-set-marks! (fe-buffer-id) (get-buffer-name) from to '())
+           (message "Rule added: " (cadr offer) ". C-x a here again takes it away")))))
+
+(defcommand (grammar-add-link)
+  "C-x a: add link.  The rules that would make Link Grammar accept the
+sentence under the cursor; the number typed adds that one, q none.  On a
+sentence that such a rule already accepts, it takes the rule away."
+  (cond
+    ((not *grammar-on*) (grammar-off-message "C-x a"))
+    ((not (eq? *grammar-parser* 'linkgram))
+     (message "C-x a adds rules to Link Grammar: M-x toggle-linkgrammar first"))
+    ((not *linkgram-program*) (message "Link Grammar is not built: run make in linkgram"))
+    (else
+     (let ((s (grammar-sentence-or-title-at (point))))
+       (if (not s) (message "C-x a: no sentence here (a blank line, a table or code)")
+           (let* ((from (car s)) (to (cadr s))
+                  (text (trim (grammar-sentence-lines (grammar-check-prose (buffer-bytes from to))))))
+             (message "Looking for rules that accept this sentence...")
+             (update-display)
+             (let* ((r (add-link-run "--suggest" text))
+                    (head (and (pair? r) (find (lambda (d) (and (pair? d) (equal? (car d) "link-rules") (pair? (cdr d)))) r)))
+                    (status (and head (cadr head)))
+                    (offers (if (pair? r) (filter add-link-offer? r) '()))
+                    (added (equal? status "added")))
+               (cond ((string? r) (message r))
+                     ;; an older linkgram checks the sentence and offers nothing
+                     ((not status) (message "C-x a needs linkgram L-2.17j or later: run make in linkgram"))
+                     ((equal? status "accepted") (message "Link Grammar already accepts this sentence"))
+                     ((null? offers) (message "No rule found; C-x l records the sentence"))
+                     (else
+                      (let ((offer (add-link-choose text (if (> (length offers) 9) (list-head offers 9) offers) added)))
+                        (if offer (add-link-change! offer added from to)
+                            (message (if added "No rule taken away" "No rule added")))))))))))))
+
+(global-set-key "C-x a" 'grammar-add-link)
 (global-set-key "C-x m" 'grammar-mark-sentence)
 (global-set-key "C-x r" 'grammar-check-region)
 (global-set-key "C-x g" 'grammar-check-sentence)

@@ -1,0 +1,430 @@
+{
+  "release": "1.41.6",
+  "kind": "local-verification",
+  "source_sha": "de116ab4433743fc253a1d6012bf68121bbab2c9",
+  "source_tree_sha": "e0a3202802e30010450d231ebd38795fdefd5d0a",
+  "architecture": "arm64",
+  "os": "macOS 26.7.3",
+  "os_build": "25G342",
+  "verified_by": "Codex-run verification on the maintainer Apple Silicon machine",
+  "recorded_at": "2026-12-25T02:22:47Z",
+  "passed": {
+    "browser_rebuild": true,
+    "native_build": true,
+    "full_make_check": true,
+    "ui_checks": true,
+    "selfhost_checks": true,
+    "simulated_walks": true
+  },
+  "simulation": {
+    "first_seed": 1,
+    "walks": 10,
+    "keys_per_walk": 400,
+    "replays_per_walk": 2
+  },
+  "differential": {
+    "first_seed": 1,
+    "walks_per_build": 20,
+    "keys_per_walk": 300,
+    "replays_per_walk": 2,
+    "builds": [
+      "sanitized",
+      "ordinary"
+    ],
+    "matching_trace_pairs": 20,
+    "differences": 0,
+    "missing": 0,
+    "failed_walks": 0
+  },
+  "checkpoint_counts_by_seed": {
+    "simulation": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "differential_sanitized": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      7,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "differential_plain": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      7,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "optional_checks_skipped": [
+    {
+      "log": "ui.log",
+      "message": "SKIP: the seven-page fixture ttfy/benedetto.pdf is missing"
+    }
+  ],
+  "logs": [
+    {
+      "name": "logs/harness.log",
+      "sha256": "bcad0ac3946d68e72b8116c0d8a41097b30a2b6556d7c564bdb5778a477b1fbc"
+    },
+    {
+      "name": "logs/browser.log",
+      "sha256": "cd79ab1f0ea4f98e7beafc2632351934605dec37aaef4d3e97a4c6bf97ae6f02"
+    },
+    {
+      "name": "logs/build.log",
+      "sha256": "4345e6a62d2b17cf5996999ea4714da5dfdf2b02da3de2a24c09a2476fd6f60a"
+    },
+    {
+      "name": "logs/check.log",
+      "sha256": "a1aaadd4757082474adeddea83283e3bb48f31641141afe9f9c1d488debcbf76"
+    },
+    {
+      "name": "logs/ui.log",
+      "sha256": "b39699f611ec8f63f271ac37cc28f36b42a376a9bb3a8d2f3e317f11d4df2180"
+    },
+    {
+      "name": "logs/selfhost.log",
+      "sha256": "bb7d9c53ed739d96409ce9faf7103b62841eb6684d2c8e09faf50650b85982c6"
+    },
+    {
+      "name": "logs/simulation.log",
+      "sha256": "55487c7385c29034d637147fbe5a4115fc09109b2c5cc228c759f0989a7d577b"
+    },
+    {
+      "name": "logs/differential_sanitized.log",
+      "sha256": "6b296a30a74b451438ce8377b9b0b7d89aa59bc912863399f04bb0de865943e7"
+    },
+    {
+      "name": "logs/differential_plain.log",
+      "sha256": "6be702075b5389b2d34b35f811aea29cc05ed4c11b3575d54175be7b30a9a21a"
+    },
+    {
+      "name": "logs/compare.log",
+      "sha256": "52650f149fc415590c6d51271960a2855dd340de180139224de1476a74b7b59d"
+    },
+    {
+      "name": "logs/package.log",
+      "sha256": "c0a682d5362fd1fcd353aba828b5cd28bb5ea0e4433cfff45b5cca8dea755301"
+    },
+    {
+      "name": "logs/assets.log",
+      "sha256": "07d451085e78062b487b1277403cf657c2391a6341b8b2591bb45f282507a6c8"
+    }
+  ],
+  "stages": [
+    {
+      "name": "harness",
+      "command": [
+        "make",
+        "check-sim-harness"
+      ],
+      "started_at": "2026-12-25T01:50:22Z",
+      "completed_at": "2026-12-25T01:50:24Z",
+      "seconds": 1.68,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "harness.log",
+      "sha256": "bcad0ac3946d68e72b8116c0d8a41097b30a2b6556d7c564bdb5778a477b1fbc"
+    },
+    {
+      "name": "browser",
+      "command": [
+        "make",
+        "browser-rebuild"
+      ],
+      "started_at": "2026-12-25T01:50:24Z",
+      "completed_at": "2026-12-25T01:50:27Z",
+      "seconds": 3.39,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "browser.log",
+      "sha256": "cd79ab1f0ea4f98e7beafc2632351934605dec37aaef4d3e97a4c6bf97ae6f02"
+    },
+    {
+      "name": "build",
+      "command": [
+        "make",
+        "-j2"
+      ],
+      "started_at": "2026-12-25T01:50:27Z",
+      "completed_at": "2026-12-25T01:50:28Z",
+      "seconds": 0.09,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "build.log",
+      "sha256": "4345e6a62d2b17cf5996999ea4714da5dfdf2b02da3de2a24c09a2476fd6f60a"
+    },
+    {
+      "name": "check",
+      "command": [
+        "make",
+        "check"
+      ],
+      "started_at": "2026-12-25T01:50:28Z",
+      "completed_at": "2026-12-25T02:18:17Z",
+      "seconds": 1669.03,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "check.log",
+      "sha256": "a1aaadd4757082474adeddea83283e3bb48f31641141afe9f9c1d488debcbf76"
+    },
+    {
+      "name": "ui",
+      "command": [
+        "make",
+        "check-ui"
+      ],
+      "started_at": "2026-12-25T02:18:17Z",
+      "completed_at": "2026-12-25T02:18:33Z",
+      "seconds": 16.78,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "ui.log",
+      "sha256": "b39699f611ec8f63f271ac37cc28f36b42a376a9bb3a8d2f3e317f11d4df2180"
+    },
+    {
+      "name": "selfhost",
+      "command": [
+        "make",
+        "check-selfhost"
+      ],
+      "started_at": "2026-12-25T02:18:33Z",
+      "completed_at": "2026-12-25T02:18:50Z",
+      "seconds": 16.45,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "selfhost.log",
+      "sha256": "bb7d9c53ed739d96409ce9faf7103b62841eb6684d2c8e09faf50650b85982c6"
+    },
+    {
+      "name": "simulation",
+      "command": [
+        "make",
+        "check-sim-editor",
+        "SIM_TEST_FLAGS=-s 1 -n 10 -k 400 -S"
+      ],
+      "started_at": "2026-12-25T02:18:50Z",
+      "completed_at": "2026-12-25T02:19:57Z",
+      "seconds": 67.27,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "simulation.log",
+      "sha256": "55487c7385c29034d637147fbe5a4115fc09109b2c5cc228c759f0989a7d577b"
+    },
+    {
+      "name": "differential_sanitized",
+      "command": [
+        "sh",
+        "tests/sim-editor.sh",
+        "-s",
+        "1",
+        "-n",
+        "20",
+        "-k",
+        "300",
+        "-S",
+        "-K",
+        "/tmp/chezweb-1.41.6-local-verification.sPUZI5/traces-sanitized"
+      ],
+      "started_at": "2026-12-25T02:19:57Z",
+      "completed_at": "2026-12-25T02:21:01Z",
+      "seconds": 63.82,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "differential_sanitized.log",
+      "sha256": "6b296a30a74b451438ce8377b9b0b7d89aa59bc912863399f04bb0de865943e7"
+    },
+    {
+      "name": "differential_plain",
+      "command": [
+        "sh",
+        "tests/sim-editor.sh",
+        "-s",
+        "1",
+        "-n",
+        "20",
+        "-k",
+        "300",
+        "-S",
+        "-P",
+        "-K",
+        "/tmp/chezweb-1.41.6-local-verification.sPUZI5/traces-plain"
+      ],
+      "started_at": "2026-12-25T02:21:01Z",
+      "completed_at": "2026-12-25T02:21:47Z",
+      "seconds": 45.92,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "differential_plain.log",
+      "sha256": "6be702075b5389b2d34b35f811aea29cc05ed4c11b3575d54175be7b30a9a21a"
+    },
+    {
+      "name": "compare",
+      "command": [
+        "sh",
+        "tests/sim-compare.sh",
+        "/tmp/chezweb-1.41.6-local-verification.sPUZI5/traces-sanitized",
+        "/tmp/chezweb-1.41.6-local-verification.sPUZI5/traces-plain"
+      ],
+      "started_at": "2026-12-25T02:21:47Z",
+      "completed_at": "2026-12-25T02:21:47Z",
+      "seconds": 0.14,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "compare.log",
+      "sha256": "52650f149fc415590c6d51271960a2855dd340de180139224de1476a74b7b59d"
+    },
+    {
+      "name": "package",
+      "command": [
+        "sh",
+        "-c",
+        "make app && bash tools/bundle-macos-libraries.sh Chezweb.app && codesign --force --deep --sign - Chezweb.app && codesign --verify --deep --strict Chezweb.app && test \"$(/usr/bin/lipo -archs Chezweb.app/Contents/MacOS/chezweb-gui)\" = arm64 && ./chezweb --version"
+      ],
+      "started_at": "2026-12-25T02:21:47Z",
+      "completed_at": "2026-12-25T02:21:48Z",
+      "seconds": 0.83,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "package.log",
+      "sha256": "c0a682d5362fd1fcd353aba828b5cd28bb5ea0e4433cfff45b5cca8dea755301"
+    },
+    {
+      "name": "assets",
+      "command": [
+        "make",
+        "check-browser-assets"
+      ],
+      "started_at": "2026-12-25T02:21:48Z",
+      "completed_at": "2026-12-25T02:21:48Z",
+      "seconds": 0.05,
+      "exit_status": 0,
+      "timed_out": false,
+      "log": "assets.log",
+      "sha256": "07d451085e78062b487b1277403cf657c2391a6341b8b2591bb45f282507a6c8"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "chezemax",
+      "sha256": "5749d69fe0f0e59d198d7427426f4c434a825d90fea59eb50ce15f08ecc3c024"
+    },
+    {
+      "name": "chezemax-gui",
+      "sha256": "8b07d095e68a5f996773a601ca1dc662a12e468a0b5478781dd0e8e607e33cdc"
+    },
+    {
+      "name": "chezemax.wasm",
+      "sha256": "9ce476523ee3d78a357329a0cdc276628871aecf1cf4497161686226269cf4cf"
+    },
+    {
+      "name": "chezemax.cwasm",
+      "sha256": "09f8b55b24d905962336abc7a3486713adbf208f1a447be4d8923c1e041f2b67"
+    },
+    {
+      "name": "build/chezweb.js",
+      "sha256": "72eaa7e36472a5027cbc679cb822c1068b246e923e149a1d4a20397ce801f140"
+    },
+    {
+      "name": "build/chezweb.wasm",
+      "sha256": "a394aabe105edf3804bc703e73fdfa560ff54cd349409454d3347130d955835d"
+    },
+    {
+      "name": "runtime/wasmtime/lib/libwasmtime.dylib",
+      "sha256": "5ba1ebe3e4285ed8e132a5a44e421e8ddb10986da03f285739248ba71b01404e"
+    },
+    {
+      "name": "Chezweb.app/Contents/MacOS/chezweb-gui",
+      "sha256": "360b5d648e89b5b0c73fb48ed3f3df2cecdf92a056df31988a34f71d44b19467"
+    }
+  ],
+  "source_archive_check": {
+    "passed": true,
+    "without_git": true,
+    "archive_commit": "de116ab4433743fc253a1d6012bf68121bbab2c9",
+    "archive_sha256": "ad46fdb7a4f6bb4dfdb699609aa22be0627b5c6fc5d8b2375044916a9836e258",
+    "input_snapshot_before_sha256": "c27eed181512d6d11ec59cdef6ff01338ed2ea54d5b50d2e3e6ce93d64312498",
+    "input_snapshot_after_sha256": "c27eed181512d6d11ec59cdef6ff01338ed2ea54d5b50d2e3e6ce93d64312498",
+    "rebuilt_generated_outputs": [
+
+    ]
+  },
+  "evidence_archive": {
+    "name": "Chezweb-1.41.6-Apple-Silicon-verification-logs.tar.gz",
+    "sha256": "fbfe1215be861d5e4bce9bfb7a9c6ec57eb8e733a3c49d8e868642b3cc95d938",
+    "url": "https://github.com/FemtoEmacs/Femto-Emacs/releases/download/v1.41.6/Chezweb-1.41.6-Apple-Silicon-verification-logs.tar.gz"
+  },
+  "environment": [
+    "ProductName:\t\tmacOS",
+    "ProductVersion:\t\t26.7.3",
+    "BuildVersion:\t\t25G342",
+    "arm64",
+    "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+    "Target: arm64-apple-darwin25.6.0",
+    "Thread model: posix",
+    "InstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+    "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13-git",
+    "Copyright (C) 2026 the Emscripten authors (see AUTHORS.txt)",
+    "This is free and open source software under the MIT license.",
+    "There is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "",
+    "2.32.74",
+    "2.24.0",
+    "/tmp/chezweb-1.41.6-local-verification.sPUZI5/source/chezemax:                               Mach-O 64-bit executable arm64",
+    "/tmp/chezweb-1.41.6-local-verification.sPUZI5/source/runtime/wasmtime/lib/libwasmtime.dylib: Mach-O 64-bit dynamically linked shared library arm64",
+    "arm64"
+  ],
+  "verification_driver_correction": {
+    "initial_attempt": "An inherited CHEZEMAX_NO_INIT=1 disabled the fixture-defined undo-off mode in check-visit-memory. That attempt stopped and is preserved in the evidence archive.",
+    "correction": "Removed the global flag, retained an isolated HOME, confirmed the focused test, and restarted every verification stage. No release source or test assertion was changed."
+  },
+  "hosted_results": {
+    "portable_run": 51688327101,
+    "passed": [
+      "Linux Intel",
+      "Linux ARM64",
+      "macOS Intel",
+      "Windows x86_64 installer / installer"
+    ],
+    "apple_silicon": "Cancelled before any steps: hosted runner capacity; local evidence does not change that job result."
+  }
+}
